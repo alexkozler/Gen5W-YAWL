@@ -1,0 +1,172 @@
+[nemesis]
+version=1.3
+id=yawl.wireless
+name=YAWL Wireless
+favicon=files/icon.png
+type=application
+package-version=0.3.0
+changelog="First YAWL build: new name and icons, settings carried over"
+short-desc="Wireless CarPlay and Android Auto on the factory apps."
+detailed-desc="Yet Another Wireless Library. Wireless CarPlay and Android Auto through the car's own apps: connects by itself after a restart, sound through the car. Turn-by-turn on the cluster and display sizes are switches. Replaces the separate projection packages."
+os=any
+models=any
+; replaces the split projection packages: install it instead of them, not with them. Its own old names
+; (phone.projection, ev.features) are not listed: pre.sh stops for them, after it has saved their settings
+depends=usb-handler@>=1.17.4,!wireless.projection,!projection.carplay-aa,!projection.turn-by-turn,!projection.wifi-recovery,!projection.ev-routing,!projection.carplay-ultra,!enhanced.projection,!wireless.carplay.aa,!wireless-carplay-aa,!projection.tbt
+preinstall=scripts/pre.sh
+postinstall=scripts/post.sh
+preuninstall=scripts/preun.sh
+postuninstall=scripts/postun.sh
+
+; the control app: status, switches, logs
+[app.0]
+kind=apk
+path=app/YawlWireless.apk
+package=com.yawl.wireless
+component=com.yawl.wireless/.MainActivity
+
+; root daemon: hotspot, firewall, settings, timeline (svc/daemon.sh execs app_process)
+[service.0]
+name=daemon
+kind=sh
+path=svc/daemon.sh
+uid=root
+mode=restart
+
+; each model's list of features to drop: keep wireless CarPlay, wireless Android Auto and the hotspot
+[patch.1]
+target=/system/onebin/*/featurexml.cfg
+engine=exec
+tool=bin/edit.sh
+args=model
+optional=1
+
+[patch.2]
+target=/system/etc/wifi/wpa_supplicant.conf
+engine=exec
+tool=bin/edit.sh
+args=wpa
+optional=1
+
+[patch.3]
+target=/system/etc/wifi/wpa_supplicant_overlay.conf
+engine=exec
+tool=bin/edit.sh
+args=overlay
+optional=1
+
+; wireless CarPlay audio formats, and a longer wait for the rest of a screen frame on Wi-Fi.
+; 260903's files only: any other file is refused with what was found, and the install stops.
+[patch.9]
+target=/system/lib/libCarPlayCore.so
+engine=exec
+tool=bin/cplib
+args=core
+stop=com.daudio.app.dipo
+
+; CarPlay audio through Android's audio server: our own libCarPlayAudio.so in place of 260903's
+; (it also offers the Wi-Fi formats). Calls go to the hands-free chip, as Bluetooth calls do.
+; On any other file the factory audio stays, passed through.
+[patch.10]
+target=/system/lib/libCarPlayAudio.so
+engine=exec
+tool=bin/cplib
+args=audio
+stop=com.daudio.app.dipo
+
+; The factory audio service no longer turns Android's output and microphone off for CarPlay music,
+; ring, Siri and calls, so [patch.10]'s audio is heard. Loaded by system_server: a reboot applies it.
+; On any other file the factory service stays, passed through.
+[patch.11]
+target=/system/framework/automotive-service.odex
+engine=exec
+tool=bin/cplib
+args=service
+optional=1
+
+; Android Auto's video: the decoder without its frame delay (as the factory CarPlay decoder runs),
+; and 4 ms instead of 20 ms waits for the next frame. On any other file the factory video stays.
+[patch.12]
+target=/system/lib/libautoreceiver_infobank.so
+engine=exec
+tool=bin/cplib
+args=aa
+stop=com.google.android.projection.sink
+optional=1
+
+[file.4]
+target=/system/etc/permissions/com.hkmc.software.connectivity.carplay_wireless.xml
+source=files/permissions/com.hkmc.software.connectivity.carplay_wireless.xml
+
+[file.5]
+target=/system/etc/permissions/com.hkmc.software.connectivity.androidauto_wireless.xml
+source=files/permissions/com.hkmc.software.connectivity.androidauto_wireless.xml
+
+[file.6]
+target=/system/etc/permissions/com.hkmc.software.wifihotspot.xml
+source=files/permissions/com.hkmc.software.wifihotspot.xml
+
+; the factory Wi-Fi service starts the projection hotspot at boot only with the Wi-Fi module declared
+[file.7]
+target=/system/etc/permissions/com.hkmc.software.wifi.module.xml
+source=files/permissions/com.hkmc.software.wifi.module.xml
+
+[file.8]
+target=/system/etc/permissions/android.hardware.wifi.xml
+source=files/permissions/android.hardware.wifi.xml
+
+[prop.1]
+key=persist.ium.support
+value=carplay
+
+[prop.2]
+key=persist.wifi.state
+value=3
+
+[patch.20]
+target=/system/app/Bluetooth.odex
+engine=dex
+pack=files/porter
+app=Bluetooth
+stop=com.android.bluetooth
+optional=1
+
+[patch.21]
+target=/system/app/Iap2ServerApp.odex
+engine=dex
+pack=files/porter
+app=Iap2ServerApp
+stop=com.tcc.iap2server
+optional=1
+
+[patch.22]
+target=/system/app/HKMC_DiPO.odex
+engine=dex
+pack=files/porter
+app=HKMC_DiPO
+stop=com.daudio.app.dipo
+optional=1
+
+[patch.23]
+target=/system/app/PhoneProjection.odex
+engine=dex
+pack=files/porter
+app=PhoneProjection
+stop=com.daudio.app.phoneprojection
+optional=1
+
+[patch.24]
+target=/system/app/HKMC_GPM.odex
+engine=dex
+pack=files/porter
+app=HKMC_GPM
+stop=com.google.android.projection.sink
+optional=1
+
+[patch.25]
+target=/system/app/HKMC_Navi_ExSL.odex
+engine=dex
+pack=files/porter
+app=HKMC_Navi_ExSL
+stop=com.mnsoft.navi
+optional=1

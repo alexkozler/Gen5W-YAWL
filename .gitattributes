@@ -1,0 +1,7 @@
+# the head unit and the build container read these with LF only
+* text=auto eol=lf
+*.png binary
+# finished parts, byte for byte
+yawl-*/pkg/files/porter/** -text
+yawl-*/pkg/files/*.bin -text
+yawl-wireless/pkg/bin/cplib -text

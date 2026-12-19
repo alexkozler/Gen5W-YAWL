@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.yawl.wireless"
+    android:versionCode="30"
+    android:versionName="0.3.0">
+    <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="19" />
+    <!-- the car's activity manager asks for it when an app closes its screen: without it, closing crashed the app -->
+    <uses-permission android:name="android.permission.GET_TASKS" />
+    <application
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_launcher"
+        android:theme="@style/Yawl"
+        android:allowBackup="false">
+        <!-- newer Android holds an app that targets 19 to 1.86:1; the head unit's screen is wider. KitKat ignores this. -->
+        <meta-data android:name="android.max_aspect" android:value="4.0" />
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask">
+        </activity>
+    </application>
+</manifest>

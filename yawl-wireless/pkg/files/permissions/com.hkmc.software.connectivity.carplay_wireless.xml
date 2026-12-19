@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YAWL Wireless: declares com.hkmc.software.connectivity.carplay_wireless -->
+<permissions>
+    <feature name="com.hkmc.software.connectivity.carplay_wireless" />
+</permissions>

@@ -1,0 +1,204 @@
+package com.yawl.hooks.gpm;
+
+import com.yawl.hooks.Turns;
+
+import java.io.ByteArrayOutputStream;
+
+/** Host tests for the Android Auto hooks' pure parts: cluster arrows, distance units, density. */
+public final class GpmTests {
+	private static int failed;
+
+	public static int run() {
+		failed = 0;
+		// anticlockwise roundabouts keep the factory's icons where they draw
+		arrow("straight on", 0x60, 0, 13, 2, 180, 2, false);
+		arrow("first exit right", 0x63, 90, 13, 2, 90, 1, false);
+		arrow("slight right", 0x61, 45, 13, 2, 135, 0, false);
+		arrow("sharp right", 0x64, 135, 13, 2, 45, 0, false);
+		arrow("back", 0x66, 180, 13, 2, 0, 0, false);
+		arrow("left", 0x69, 270, 13, 2, 270, 3, false);
+		// the two the factory picks that draw nothing take the next icon that does
+		arrow("sharp left", 0x68, 225, 13, 2, 315, 0, false);
+		arrow("slight left", 0x6b, 315, 13, 2, 225, 0, false);
+		// the phone's side no longer picks the family
+		arrow("phone says left, car anticlockwise", 0x63, 90, 13, 1, 90, 1, false);
+		// clockwise: mirrored, own family
+		arrow("clockwise first exit left", 0xc9, 270, 13, 1, 90, 1, true);
+		arrow("clockwise straight on", 0xc0, 0, 13, 1, 180, 2, true);
+		arrow("clockwise slight left", 0xcb, 315, 13, 1, 135, 0, true);
+		arrow("clockwise slight right", 0xc1, 45, 13, 1, 225, 0, true);
+		// no angle: the exit number
+		arrow("no angle, exit 1", 0x63, 90, 13, 2, -1, 1, false);
+		arrow("no angle, exit 2", 0x60, 0, 13, 2, -1, 2, false);
+		arrow("no angle, exit 3", 0x69, 270, 13, 2, -1, 3, false);
+		arrow("no angle, exit 3 clockwise", 0xc3, 90, 13, 2, -1, 3, true);
+		arrow("no angle, exit 5", 0x60, 0, 13, 2, -1, 5, false);
+		arrow("angle past 360", 0x63, 90, 13, 2, 450, 1, false);
+		// leaving a roundabout
+		arrowKeep("exit anticlockwise", 32, 12, 2, false);
+		arrowKeep("exit clockwise", 33, 12, 1, true);
+		// the spinner is never sent: a turn without a side goes straight, an unknown one not at all
+		long a = Tbt.arrow(64, 0, 4, 3, 0, 0, false);
+		eq("turn without side", 65, (int) a);
+		eq("unknown not sent", 1, (int) Tbt.arrow(64, 90, 0, 3, 0, 0, false) < 0 ? 1 : 0);
+		// other arrows pass through
+		long t = Tbt.arrow(67, 90, 4, 2, 0, 0, false);
+		eq("right turn type", 67, (int) t);
+		eq("right turn direction", 90, (int) (t >>> 32));
+		eq("destination", 3, (int) Tbt.arrow(3, 0, 19, 3, 0, 0, true));
+
+		// units: km keeps metres for the factory to show m/km
+		dist("km from miles", Tbt.units(1609, 1000, 4, Tbt.UNITS_KM), 1000, 1);
+		dist("km from feet", Tbt.units(100, 328000, 6, Tbt.UNITS_KM), 328000, 1);
+		dist("km already", Tbt.units(400, 400000, 1, Tbt.UNITS_KM), 400000, 1);
+		dist("miles from metres", Tbt.units(2012, 2000, 1, Tbt.UNITS_MI), 1300, 4);
+		dist("miles from km", Tbt.units(20000, 20000, 2, Tbt.UNITS_MI), 12000, 4);
+		dist("feet below a tenth of a mile", Tbt.units(100, 100000, 1, Tbt.UNITS_MI), 330000, 6);
+		dist("yards stay", Tbt.units(100, 109000, 7, Tbt.UNITS_MI), 109000, 7);
+		dist("phone's units", Tbt.units(100, 100000, 1, Tbt.UNITS_PHONE), 100000, 1);
+		dist("no distance", Tbt.units(-1, -1000, 1, Tbt.UNITS_MI), -1000, 1);
+		eq("want km", Tbt.UNITS_KM, Tbt.want("km", 1));
+		eq("want car miles", Tbt.UNITS_MI, Tbt.want("car", 1));
+		eq("want car unknown", Tbt.UNITS_PHONE, Tbt.want("car", -1));
+
+		// density: scaled for each screen size, factory when off or out of range
+		eq("density off", -1, Tbt.densityWanted("factory"));
+		eq("density junk", -1, Tbt.densityWanted("big"));
+		eq("density too low", -1, Tbt.densityWanted("100"));
+		eq("density 200", 200, Tbt.densityWanted(" 200 "));
+		eq("1920 screen", 200, Tbt.density(240, 200));
+		eq("1280 screen", 133, Tbt.density(160, 200));
+		eq("bigger", 213, Tbt.density(160, 320));
+		eq("factory", 160, Tbt.density(160, -1));
+		route();
+		return failed;
+	}
+
+	/** Protocol 1.6's route messages, put together here as the phone does. */
+	private static void route() {
+		Route r = new Route();
+		// right onto Main St, then (a second step, not shown) left; two destinations, the last one counts
+		byte[] step = join(block(1, join(block(1, num(1, 8)), block(2, text(1, "Main St")), block(4, text(1, "Turn right onto Main St")))),
+				block(1, block(1, num(1, 7))), block(2, text(1, "Stop, Elm")), block(2, text(1, "Café Nord\n1 Long Rd, Town")));
+		check("a step", r.read(0x8006, step));
+		eq("right", Turns.RIGHT, r.icon());
+		same("its road", "Main St", r.road);
+		same("the last destination, its first line", "Café Nord", r.destination);
+		byte[] place = join(block(1, join(block(1, join(num(1, 483), text(2, "0.3"), num(3, 5))), num(2, 41))),
+				block(2, join(block(1, join(num(1, 9000), text(2, "5.6"), num(3, 5))), text(2, "3:10 PM"), num(3, 600))),
+				block(2, join(block(1, join(num(1, 64374), text(2, "40"), num(3, 4))), text(2, "4:05 PM"), num(3, 3900))),
+				block(3, text(1, "Oak Ave")));
+		check("a place", r.read(0x8007, place));
+		eq("meters to the step", 483, (int) r.meters);
+		same("as the phone shows it", "0.3", r.shown);
+		eq("in miles", Turns.MILES, r.scale);
+		eq("meters to the last destination", 64374, (int) r.left);
+		same("as the phone shows it", "40", r.leftShown);
+		eq("seconds", 3900, (int) r.seconds);
+		eq("the step is still there", Turns.RIGHT, r.icon());
+		// a new step clears the old one's road; a cue stands in for it
+		check("a step with a cue only", r.read(0x8006, block(1, join(block(1, num(1, 3)), block(4, text(1, "Keep left"))))));
+		eq("keep left", Turns.SLIGHT_LEFT, r.icon());
+		same("the cue", "Keep left", r.road);
+		check("an empty one", r.read(0x8006, new byte[0]));
+		eq("changes nothing", Turns.SLIGHT_LEFT, r.icon());
+		// others, and broken ones: refused, never thrown
+		check("another message", !r.read(0x8004, step));
+		check("no bytes", !r.read(0x8006, null));
+		for (int n = 1; n < place.length; n++) r.read(0x8007, java.util.Arrays.copyOf(place, n));
+		for (int n = 1; n < step.length; n++) r.read(0x8006, java.util.Arrays.copyOf(step, n));
+		java.util.Random dice = new java.util.Random(16);
+		for (int n = 0; n < 20000; n++) {
+			byte[] b = (n % 2 == 0 ? step : place).clone();
+			b[dice.nextInt(b.length)] = (byte) dice.nextInt();
+			r.read(n % 2 == 0 ? 0x8006 : 0x8007, b);
+		}
+		check("a number where a block belongs", !new Route().read(0x8006, num(1, 5)));
+		// every type has an arrow the cluster draws
+		for (int t = -1; t < 60; t++) {
+			Route x = new Route();
+			x.type = t;
+			int i = x.icon();
+			if (i == 0x40 || i == 0xAD || i == 0xAE || i == 0xA0 || i < 0x41) fail("type " + t + " gave 0x" + Integer.toHexString(i));
+		}
+		// roundabouts: the angle runs along the way round, half of it is straight on
+		around("half way", 35, -1, 180, 0x60);
+		around("a quarter", 35, -1, 90, 0x63);
+		around("three quarters", 35, -1, 270, 0x69);
+		around("all the way", 35, -1, 360, 0x66);
+		around("clockwise, a quarter", 33, -1, 90, 0xC9);
+		around("clockwise, three quarters", 33, -1, 270, 0xC3);
+		around("first exit", 34, 1, -1, 0x63);
+		around("second exit", 34, 2, -1, 0x60);
+		around("third exit, clockwise", 32, 3, -1, 0xC3);
+	}
+
+	private static void around(String what, int type, int exit, int angle, int want) {
+		Route r = new Route();
+		r.type = type;
+		r.exit = exit;
+		r.angle = angle;
+		eq("roundabout, " + what, want, r.icon());
+	}
+
+	private static byte[] num(int field, long v) {
+		return join(varint(field << 3), varint(v));
+	}
+
+	private static byte[] text(int field, String s) {
+		try {
+			return block(field, s.getBytes("UTF-8"));
+		} catch (java.io.UnsupportedEncodingException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	private static byte[] block(int field, byte[] b) {
+		return join(varint(field << 3 | 2), varint(b.length), b);
+	}
+
+	private static byte[] varint(long v) {
+		ByteArrayOutputStream o = new ByteArrayOutputStream();
+		for (; v > 127; v >>>= 7) o.write((int) v & 127 | 128);
+		o.write((int) v);
+		return o.toByteArray();
+	}
+
+	private static byte[] join(byte[]... parts) {
+		ByteArrayOutputStream o = new ByteArrayOutputStream();
+		for (byte[] b : parts) o.write(b, 0, b.length);
+		return o.toByteArray();
+	}
+
+	private static void check(String what, boolean ok) {
+		if (!ok) fail(what);
+	}
+
+	private static void same(String what, String want, String got) {
+		if (!want.equals(got)) fail(what + ": want " + want + " got " + got);
+	}
+
+	private static void arrow(String what, int type, int dir, int event, int side, int angle, int exit, boolean cw) {
+		long v = Tbt.arrow(0, 0, event, side, angle, exit, cw);
+		eq(what + " type", type, (int) v);
+		eq(what + " direction", dir, (int) (v >>> 32));
+	}
+
+	private static void arrowKeep(String what, int type, int event, int side, boolean cw) {
+		eq(what, type, (int) Tbt.arrow(0, 0, event, side, 0, 0, cw));
+	}
+
+	private static void dist(String what, long got, int value, int units) {
+		eq(what + " value", value, (int) got);
+		eq(what + " units", units, (int) (got >>> 32));
+	}
+
+	private static void eq(String what, int want, int got) {
+		if (want != got) fail(what + ": want " + want + " (0x" + Integer.toHexString(want) + ") got " + got + " (0x" + Integer.toHexString(got) + ")");
+	}
+
+	private static void fail(String what) {
+		System.out.println("  " + what);
+		failed++;
+	}
+}
