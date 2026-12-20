@@ -3078,7 +3078,7 @@ N Lcom/yawl/hooks/proj/Proj$1; com/yawl/hooks/proj/Proj$1.smali 40
 .method constructor <init>()V
     .registers 1
 
-    .line 53
+    .line 54
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -3089,7 +3089,7 @@ N Lcom/yawl/hooks/proj/Proj$1; com/yawl/hooks/proj/Proj$1.smali 40
 .method public on(Ljava/lang/String;Landroid/content/Intent;)V
     .registers 3
 
-    .line 56
+    .line 57
     invoke-static {p1, p2}, Lcom/yawl/hooks/proj/Proj;->command(Ljava/lang/String;Landroid/content/Intent;)V
 
     return-void
@@ -3132,7 +3132,7 @@ N Lcom/yawl/hooks/proj/Proj$2; com/yawl/hooks/proj/Proj$2.smali 206
         }
     .end annotation
 
-    .line 260
+    .line 271
     iput-object p1, p0, Lcom/yawl/hooks/proj/Proj$2;->val$m:Lcom/broadcom/bt/hfdevice/hfbtcm/HfDeviceBTCMManager;
 
     iput-object p2, p0, Lcom/yawl/hooks/proj/Proj$2;->val$what:Ljava/lang/String;
@@ -3149,14 +3149,14 @@ N Lcom/yawl/hooks/proj/Proj$2; com/yawl/hooks/proj/Proj$2.smali 206
 .method public run()V
     .registers 8
 
-    .line 263
+    .line 274
     const-string v0, "Bluetooth "
 
     const-string v1, "proj"
 
     const/4 v2, 0x0
 
-    .line 265
+    .line 276
     :try_start_5
     iget-object v3, p0, Lcom/yawl/hooks/proj/Proj$2;->val$m:Lcom/broadcom/bt/hfdevice/hfbtcm/HfDeviceBTCMManager;
 
@@ -3182,7 +3182,7 @@ N Lcom/yawl/hooks/proj/Proj$2; com/yawl/hooks/proj/Proj$2.smali 206
     :catchall_15
     move-exception v3
 
-    .line 267
+    .line 278
     new-instance v4, Ljava/lang/StringBuilder;
 
     invoke-direct {v4, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
@@ -3197,7 +3197,7 @@ N Lcom/yawl/hooks/proj/Proj$2; com/yawl/hooks/proj/Proj$2.smali 206
 
     invoke-static {v1, v4, v3}, Lcom/yawl/hooks/Yawl;->warn(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 269
+    .line 280
     :cond_27
     :goto_27
     new-instance v3, Ljava/lang/StringBuilder;
@@ -3254,7 +3254,7 @@ N Lcom/yawl/hooks/proj/Proj$2; com/yawl/hooks/proj/Proj$2.smali 206
 
     invoke-static {v1, v0}, Lcom/yawl/hooks/Yawl;->step(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 270
+    .line 281
     new-instance v0, Ljava/lang/StringBuilder;
 
     invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -3302,7 +3302,7 @@ N Lcom/yawl/hooks/proj/Proj$2; com/yawl/hooks/proj/Proj$2.smali 206
     return-void
 .end method
 
-N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
+N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1973
 .class public final Lcom/yawl/hooks/proj/Proj;
 .super Ljava/lang/Object;
 .source "Proj.java"
@@ -3338,7 +3338,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 .method static constructor <clinit>()V
     .registers 1
 
-    .line 38
+    .line 39
     new-instance v0, Ljava/util/HashSet;
 
     invoke-direct {v0}, Ljava/util/HashSet;-><init>()V
@@ -3351,7 +3351,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 .method private constructor <init>()V
     .registers 1
 
-    .line 44
+    .line 45
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -3360,7 +3360,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 .method static synthetic access$000(Lcom/broadcom/bt/hfdevice/hfbtcm/HfDeviceBTCMManager;Ljava/lang/String;Ljava/lang/String;)Z
     .registers 3
 
-    .line 30
+    .line 31
     invoke-static {p0, p1, p2}, Lcom/yawl/hooks/proj/Proj;->call(Lcom/broadcom/bt/hfdevice/hfbtcm/HfDeviceBTCMManager;Ljava/lang/String;Ljava/lang/String;)Z
 
     move-result p0
@@ -3371,7 +3371,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 .method public static answer(Landroid/content/Intent;)Z
     .registers 8
 
-    .line 191
+    .line 192
     const-string v0, "proj"
 
     const/4 v1, 0x0
@@ -3383,7 +3383,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     return v1
 
-    .line 192
+    .line 193
     :cond_8
     const-string v2, "deviceAddress"
 
@@ -3391,14 +3391,14 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     move-result-object v2
 
-    .line 193
+    .line 194
     const-string v3, "deviceSerial"
 
     invoke-virtual {p0, v3}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v3
 
-    .line 194
+    .line 195
     sget-object v4, Lcom/yawl/hooks/proj/Proj;->askAddr:Ljava/lang/String;
 
     invoke-static {v2, v4}, Lcom/yawl/hooks/proj/Text;->same(Ljava/lang/String;Ljava/lang/String;)Z
@@ -3417,18 +3417,18 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     goto :goto_69
 
-    .line 195
+    .line 196
     :cond_25
     sput-boolean v1, Lcom/yawl/hooks/proj/Proj;->asking:Z
 
-    .line 196
+    .line 197
     const-string v4, "done"
 
     invoke-virtual {p0, v4, v1}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
 
     move-result p0
 
-    .line 197
+    .line 198
     const-string v4, "proj.answer"
 
     new-instance v5, Ljava/lang/StringBuilder;
@@ -3475,7 +3475,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     if-eqz p0, :cond_62
 
-    .line 198
+    .line 199
     const-string p0, "wired CarPlay chosen over Android Auto"
 
     goto :goto_64
@@ -3499,7 +3499,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :catchall_6a
     move-exception p0
 
-    .line 201
+    .line 202
     const-string v2, "answer"
 
     invoke-static {v0, v2, p0}, Lcom/yawl/hooks/Yawl;->warn(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
@@ -3523,7 +3523,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     if-eqz p2, :cond_12
 
-    .line 146
+    .line 147
     :try_start_9
     array-length v3, p2
 
@@ -3543,7 +3543,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :goto_13
     if-eqz p2, :cond_1d
 
-    .line 147
+    .line 148
     array-length v4, p2
 
     if-le v4, v2, :cond_1d
@@ -3554,7 +3554,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     const/4 v1, 0x1
 
-    .line 148
+    .line 149
     :cond_1d
     const-string p2, "proj.bt"
 
@@ -3603,7 +3603,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :catchall_4f
     move-exception p0
 
-    .line 150
+    .line 151
     const-string p1, "proj"
 
     const-string p2, "bt"
@@ -3613,10 +3613,49 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     return-void
 .end method
 
+.method private static btName(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    .registers 3
+
+    .line 256
+    :try_start_0
+    invoke-static {}, Landroid/bluetooth/BluetoothAdapter;->getDefaultAdapter()Landroid/bluetooth/BluetoothAdapter;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p0}, Landroid/bluetooth/BluetoothAdapter;->getRemoteDevice(Ljava/lang/String;)Landroid/bluetooth/BluetoothDevice;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Landroid/bluetooth/BluetoothDevice;->getName()Ljava/lang/String;
+
+    move-result-object p0
+
+    if-eqz p0, :cond_16
+
+    .line 257
+    invoke-virtual {p0}, Ljava/lang/String;->length()I
+
+    move-result v0
+    :try_end_12
+    .catchall {:try_start_0 .. :try_end_12} :catchall_16
+
+    if-nez v0, :cond_15
+
+    goto :goto_16
+
+    :cond_15
+    return-object p0
+
+    :catchall_16
+    :cond_16
+    :goto_16
+    return-object p1
+.end method
+
 .method public static button(Ljava/lang/String;Ljava/lang/String;)V
     .registers 7
 
-    .line 157
+    .line 158
     const-string v0, "proj"
 
     .line 0
@@ -3624,7 +3663,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     const-string v2, "addr="
 
-    .line 157
+    .line 158
     :try_start_6
     const-string v3, "proj.button"
 
@@ -3674,7 +3713,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     invoke-static {v3, p1}, Lcom/yawl/hooks/Yawl;->ev(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 158
+    .line 159
     new-instance p1, Ljava/lang/StringBuilder;
 
     invoke-direct {p1, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
@@ -3698,7 +3737,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :catchall_54
     move-exception p0
 
-    .line 160
+    .line 161
     const-string p1, "button"
 
     invoke-static {v0, p1, p0}, Lcom/yawl/hooks/Yawl;->warn(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
@@ -3709,7 +3748,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 .method private static call(Lcom/broadcom/bt/hfdevice/hfbtcm/HfDeviceBTCMManager;Ljava/lang/String;Ljava/lang/String;)Z
     .registers 4
 
-    .line 276
+    .line 287
     const-string v0, "bt-connect"
 
     invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -3724,7 +3763,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     return p0
 
-    .line 277
+    .line 288
     :cond_d
     const-string v0, "bt-disconnect"
 
@@ -3740,7 +3779,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     return p0
 
-    .line 278
+    .line 289
     :cond_1a
     const-string v0, "hf"
 
@@ -3756,7 +3795,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     return p0
 
-    .line 279
+    .line 290
     :cond_27
     const-string v0, "hf-off"
 
@@ -3772,7 +3811,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     return p0
 
-    .line 280
+    .line 291
     :cond_34
     const-string v0, "media"
 
@@ -3788,7 +3827,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     return p0
 
-    .line 281
+    .line 292
     :cond_41
     const-string v0, "media-off"
 
@@ -3804,7 +3843,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     return p0
 
-    .line 282
+    .line 293
     :cond_4e
     const-string p2, "bt-auto"
 
@@ -3833,21 +3872,21 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 .method static command(Ljava/lang/String;Landroid/content/Intent;)V
     .registers 11
 
-    .line 218
+    .line 219
     const-string v1, "proj"
 
     .line 0
     const-string v0, "ending "
 
-    .line 218
+    .line 219
     :try_start_4
     sget-object v2, Lcom/yawl/hooks/proj/Proj;->svc:Lcom/daudio/app/phoneprojection/wireless/service/WirelessPhoneProjectionService;
 
     if-nez v2, :cond_a
 
-    goto/16 :goto_c2
+    goto/16 :goto_c8
 
-    .line 220
+    .line 221
     :cond_a
     const-string v3, "addr"
 
@@ -3855,14 +3894,14 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     move-result-object v3
 
-    .line 221
+    .line 222
     const-string v4, "serial"
 
     invoke-virtual {p1, v4}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v4
 
-    .line 222
+    .line 223
     const-string v5, "connect"
 
     invoke-virtual {v5, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -3871,12 +3910,12 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     if-eqz v5, :cond_22
 
-    .line 223
+    .line 224
     invoke-static {v2, v3, v4}, Lcom/yawl/hooks/proj/Proj;->connect(Lcom/daudio/app/phoneprojection/wireless/service/WirelessPhoneProjectionService;Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
 
-    .line 224
+    .line 225
     :cond_22
     const-string v5, "hold"
 
@@ -3886,7 +3925,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     if-eqz v5, :cond_3a
 
-    .line 225
+    .line 226
     const-string v0, "1"
 
     const-string v2, "on"
@@ -3903,7 +3942,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     return-void
 
-    .line 226
+    .line 227
     :cond_3a
     invoke-static {p0}, Lcom/yawl/hooks/proj/Text;->profileCommand(Ljava/lang/String;)Z
 
@@ -3911,12 +3950,12 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     if-eqz v5, :cond_44
 
-    .line 227
+    .line 228
     invoke-static {v2, p0, v3}, Lcom/yawl/hooks/proj/Proj;->profile(Lcom/daudio/app/phoneprojection/wireless/service/WirelessPhoneProjectionService;Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
 
-    .line 228
+    .line 229
     :cond_44
     const-string v5, "ask"
 
@@ -3924,29 +3963,35 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     move-result v5
 
-    if-eqz v5, :cond_6a
-
-    .line 229
-    sput-object v3, Lcom/yawl/hooks/proj/Proj;->askAddr:Ljava/lang/String;
+    if-eqz v5, :cond_70
 
     .line 230
+    sput-object v3, Lcom/yawl/hooks/proj/Proj;->askAddr:Ljava/lang/String;
+
+    .line 231
     sput-object v4, Lcom/yawl/hooks/proj/Proj;->askSerial:Ljava/lang/String;
 
     const/4 v0, 0x1
 
-    .line 231
+    .line 232
     sput-boolean v0, Lcom/yawl/hooks/proj/Proj;->asking:Z
 
-    .line 233
-    const-string v0, "aaname"
+    .line 234
+    const-string v0, "aa"
 
     invoke-virtual {p1, v0}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p1
+
+    const-string v0, "Android Auto"
+
+    invoke-static {p1, v0}, Lcom/yawl/hooks/proj/Proj;->btName(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v7
 
-    const-string v0, "name"
+    const-string p1, "iPhone"
 
-    invoke-virtual {p1, v0}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {v3, p1}, Lcom/yawl/hooks/proj/Proj;->btName(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v8
 
@@ -3956,44 +4001,44 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     invoke-static/range {v2 .. v8}, Lcom/daudio/app/phoneprojection/wireless/a/f;->a(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;IILjava/lang/String;Ljava/lang/String;)V
 
-    .line 234
+    .line 235
     const-string p1, "asked: Android Auto or wired CarPlay"
 
     invoke-static {v1, p1}, Lcom/yawl/hooks/Yawl;->step(Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
 
-    .line 235
-    :cond_6a
+    .line 236
+    :cond_70
     const-string v5, "forget"
 
     invoke-virtual {v5, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v5
 
-    if-eqz v5, :cond_7b
-
-    .line 237
-    invoke-virtual {v2}, Lcom/daudio/app/phoneprojection/wireless/service/WirelessPhoneProjectionService;->dp()V
+    if-eqz v5, :cond_81
 
     .line 238
+    invoke-virtual {v2}, Lcom/daudio/app/phoneprojection/wireless/service/WirelessPhoneProjectionService;->dp()V
+
+    .line 239
     const-string p1, "phone list of the old profile cleared"
 
     invoke-static {v1, p1}, Lcom/yawl/hooks/Yawl;->step(Ljava/lang/String;Ljava/lang/String;)V
 
     return-void
 
-    .line 239
-    :cond_7b
+    .line 240
+    :cond_81
     const-string v5, "end"
 
     invoke-virtual {v5, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v5
 
-    if-eqz v5, :cond_c2
+    if-eqz v5, :cond_c8
 
-    .line 240
+    .line 241
     const-string v5, "type"
 
     invoke-virtual {p1, v5}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
@@ -4004,7 +4049,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     move-result v5
 
-    .line 241
+    .line 242
     const-string v6, "via"
 
     invoke-virtual {p1, v6}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
@@ -4015,7 +4060,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     move-result p1
 
-    .line 242
+    .line 243
     const-string v6, "phoneprojection"
 
     invoke-virtual {v2, v6}, Lcom/daudio/app/phoneprojection/wireless/service/WirelessPhoneProjectionService;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
@@ -4024,17 +4069,17 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     check-cast v2, Landroid/phoneprojection/PPManager;
 
-    if-eqz v2, :cond_c2
+    if-eqz v2, :cond_c8
 
-    if-gtz v5, :cond_a4
+    if-gtz v5, :cond_aa
 
-    goto :goto_c2
-
-    .line 244
-    :cond_a4
-    invoke-virtual {v2, v5, v3, v4, p1}, Landroid/phoneprojection/PPManager;->disconnectPP(ILjava/lang/String;Ljava/lang/String;I)V
+    goto :goto_c8
 
     .line 245
+    :cond_aa
+    invoke-virtual {v2, v5, v3, v4, p1}, Landroid/phoneprojection/PPManager;->disconnectPP(ILjava/lang/String;Ljava/lang/String;I)V
+
+    .line 246
     new-instance p1, Ljava/lang/StringBuilder;
 
     invoke-direct {p1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
@@ -4056,19 +4101,19 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     move-result-object p1
 
     invoke-static {v1, p1}, Lcom/yawl/hooks/Yawl;->step(Ljava/lang/String;Ljava/lang/String;)V
-    :try_end_c2
-    .catchall {:try_start_4 .. :try_end_c2} :catchall_c3
+    :try_end_c8
+    .catchall {:try_start_4 .. :try_end_c8} :catchall_c9
 
-    :cond_c2
-    :goto_c2
+    :cond_c8
+    :goto_c8
     return-void
 
-    :catchall_c3
+    :catchall_c9
     move-exception v0
 
     move-object p1, v0
 
-    .line 248
+    .line 249
     new-instance v0, Ljava/lang/StringBuilder;
 
     const-string v2, "command "
@@ -4095,7 +4140,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     if-eqz p1, :cond_d
 
-    .line 287
+    .line 298
     invoke-virtual {p1}, Ljava/lang/String;->length()I
 
     move-result v2
@@ -4116,7 +4161,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :goto_e
     if-eqz p2, :cond_18
 
-    .line 288
+    .line 299
     invoke-virtual {p2}, Ljava/lang/String;->length()I
 
     move-result v3
@@ -4136,16 +4181,16 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     return-void
 
-    .line 290
+    .line 301
     :cond_1d
     invoke-virtual {p0, p1, p2}, Lcom/daudio/app/phoneprojection/wireless/service/WirelessPhoneProjectionService;->c(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 291
+    .line 302
     new-instance v3, Landroid/os/Message;
 
     invoke-direct {v3}, Landroid/os/Message;-><init>()V
 
-    .line 292
+    .line 303
     iput v1, v3, Landroid/os/Message;->what:I
 
     if-eqz v0, :cond_2b
@@ -4154,7 +4199,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     goto :goto_45
 
-    .line 293
+    .line 304
     :cond_2b
     new-instance v0, Ljava/lang/StringBuilder;
 
@@ -4187,10 +4232,10 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     const-wide/16 v0, 0x0
 
-    .line 294
+    .line 305
     invoke-virtual {p0, v3, v0, v1}, Lcom/daudio/app/phoneprojection/wireless/service/WirelessPhoneProjectionService;->a(Landroid/os/Message;J)V
 
-    .line 295
+    .line 306
     new-instance p0, Ljava/lang/StringBuilder;
 
     const-string p2, "connect asked for "
@@ -4215,7 +4260,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     const-string p2, "addr="
 
-    .line 209
+    .line 210
     :try_start_2
     const-string v0, "proj.disconnect"
 
@@ -4262,7 +4307,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :catchall_30
     move-exception p0
 
-    .line 211
+    .line 212
     const-string p1, "proj"
 
     const-string p2, "disconnect"
@@ -4283,7 +4328,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     if-eqz p2, :cond_29
 
-    .line 171
+    .line 172
     :try_start_7
     const-string p2, "proj.request"
 
@@ -4315,7 +4360,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     return v2
 
-    .line 175
+    .line 176
     :cond_29
     sget-object p2, Lcom/yawl/hooks/proj/Proj;->holds:Ljava/util/Set;
 
@@ -4323,7 +4368,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :try_end_2c
     .catchall {:try_start_7 .. :try_end_2c} :catchall_8d
 
-    .line 176
+    .line 177
     :try_start_2c
     const-string v1, "*"
 
@@ -4360,7 +4405,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :goto_46
     const/4 v1, 0x1
 
-    .line 177
+    .line 178
     :goto_47
     monitor-exit p2
     :try_end_48
@@ -4370,7 +4415,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     return v2
 
-    .line 179
+    .line 180
     :cond_4b
     :try_start_4b
     const-string p2, "proj.held"
@@ -4401,7 +4446,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     invoke-static {p2, v0}, Lcom/yawl/hooks/Yawl;->ev(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 180
+    .line 181
     const-string p2, "proj"
 
     new-instance v0, Ljava/lang/StringBuilder;
@@ -4433,7 +4478,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :catchall_8a
     move-exception p0
 
-    .line 177
+    .line 178
     :try_start_8b
     monitor-exit p2
     :try_end_8c
@@ -4447,7 +4492,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :catchall_8d
     move-exception p0
 
-    .line 183
+    .line 184
     const-string p1, "proj"
 
     const-string p2, "held"
@@ -4462,7 +4507,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     if-eqz p0, :cond_52
 
-    .line 299
+    .line 310
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result v0
@@ -4471,7 +4516,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     goto :goto_52
 
-    .line 300
+    .line 311
     :cond_9
     const-string v0, "*"
 
@@ -4492,7 +4537,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     move-result-object v0
 
-    .line 301
+    .line 312
     :goto_1a
     sget-object v1, Lcom/yawl/hooks/proj/Proj;->holds:Ljava/util/Set;
 
@@ -4500,13 +4545,13 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     if-eqz p1, :cond_23
 
-    .line 302
+    .line 313
     :try_start_1f
     invoke-interface {v1, v0}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
 
     goto :goto_32
 
-    .line 303
+    .line 314
     :cond_23
     const-string v2, "*"
 
@@ -4520,17 +4565,17 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     goto :goto_32
 
-    .line 304
+    .line 315
     :cond_2f
     invoke-interface {v1, v0}, Ljava/util/Set;->remove(Ljava/lang/Object;)Z
 
-    .line 305
+    .line 316
     :goto_32
     monitor-exit v1
     :try_end_33
     .catchall {:try_start_1f .. :try_end_33} :catchall_4f
 
-    .line 306
+    .line 317
     const-string v0, "proj"
 
     new-instance v1, Ljava/lang/StringBuilder;
@@ -4562,7 +4607,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :catchall_4f
     move-exception p0
 
-    .line 305
+    .line 316
     :try_start_50
     monitor-exit v1
     :try_end_51
@@ -4578,7 +4623,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 .method public static key(Landroid/content/Context;)Z
     .registers 7
 
-    .line 69
+    .line 70
     const-string v0, "proj"
 
     .line 0
@@ -4586,7 +4631,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     const/4 v2, 0x0
 
-    .line 69
+    .line 70
     :try_start_5
     invoke-static {}, Lcom/daudio/app/phoneprojection/d;->dQ()Z
 
@@ -4594,7 +4639,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     if-nez v3, :cond_12
 
-    .line 70
+    .line 71
     invoke-static {}, Lcom/daudio/app/phoneprojection/d;->dT()Z
 
     move-result v4
@@ -4603,7 +4648,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     return v2
 
-    .line 71
+    .line 72
     :cond_12
     new-instance v4, Landroid/content/Intent;
 
@@ -4621,13 +4666,13 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     const/high16 v5, 0x10000000
 
-    .line 72
+    .line 73
     invoke-virtual {v4, v5}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
 
-    .line 73
+    .line 74
     invoke-virtual {p0, v4}, Landroid/content/Context;->sendBroadcast(Landroid/content/Intent;)V
 
-    .line 74
+    .line 75
     new-instance p0, Ljava/lang/StringBuilder;
 
     invoke-direct {p0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
@@ -4663,7 +4708,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :catchall_43
     move-exception p0
 
-    .line 77
+    .line 78
     const-string v1, "key"
 
     invoke-static {v0, v1, p0}, Lcom/yawl/hooks/Yawl;->warn(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
@@ -4678,7 +4723,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     if-ne p0, v0, :cond_6
 
-    .line 318
+    .line 329
     const-string p0, "CarPlay"
 
     return-object p0
@@ -4701,7 +4746,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 .method public static names(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
     .registers 4
 
-    .line 110
+    .line 111
     :try_start_0
     invoke-static {p0, p1, p2}, Lcom/yawl/hooks/proj/Text;->names(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
@@ -4714,7 +4759,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :catchall_5
     move-exception p1
 
-    .line 112
+    .line 113
     const-string p2, "proj"
 
     const-string v0, "names"
@@ -4733,7 +4778,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     return v0
 
-    .line 311
+    .line 322
     :cond_4
     :try_start_4
     invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
@@ -4755,7 +4800,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 .method private static profile(Lcom/daudio/app/phoneprojection/wireless/service/WirelessPhoneProjectionService;Ljava/lang/String;Ljava/lang/String;)V
     .registers 5
 
-    .line 258
+    .line 269
     const-string v0, "bt-auto"
 
     invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -4775,13 +4820,13 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :cond_10
     return-void
 
-    .line 259
+    .line 270
     :cond_11
     invoke-static {p0}, Lcom/broadcom/bt/hfdevice/hfbtcm/HfDeviceBTCMManager;->setInstance(Landroid/content/Context;)Lcom/broadcom/bt/hfdevice/hfbtcm/HfDeviceBTCMManager;
 
     move-result-object p0
 
-    .line 260
+    .line 271
     sget-object v0, Lcom/yawl/hooks/proj/Proj;->bt:Landroid/os/Handler;
 
     new-instance v1, Lcom/yawl/hooks/proj/Proj$2;
@@ -4796,19 +4841,19 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 .method public static profile(IZ)Z
     .registers 6
 
-    .line 85
+    .line 86
     const-string p1, "proj"
 
     .line 0
     const-string v0, "user="
 
-    .line 85
+    .line 86
     :try_start_4
     invoke-static {}, Lcom/daudio/app/phoneprojection/d;->dV()Z
 
     move-result v1
 
-    .line 86
+    .line 87
     const-string v2, "proj.profile"
 
     new-instance v3, Ljava/lang/StringBuilder;
@@ -4831,7 +4876,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     if-eqz v1, :cond_26
 
-    .line 87
+    .line 88
     const-string p0, "profile switch with a session up: its phone stays known"
 
     goto :goto_28
@@ -4849,7 +4894,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :catchall_2c
     move-exception p0
 
-    .line 90
+    .line 91
     const-string v0, "profile"
 
     invoke-static {p1, v0, p0}, Lcom/yawl/hooks/Yawl;->warn(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
@@ -4862,7 +4907,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 .method public static profiles()V
     .registers 3
 
-    .line 98
+    .line 99
     const-string v0, "proj"
 
     :try_start_2
@@ -4874,11 +4919,11 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     return-void
 
-    .line 100
+    .line 101
     :cond_9
     invoke-static {v1}, Lcom/daudio/app/phoneprojection/d;->h(Landroid/content/Context;)V
 
-    .line 101
+    .line 102
     const-string v1, "profile manager set up late"
 
     invoke-static {v0, v1}, Lcom/yawl/hooks/Yawl;->log(Ljava/lang/String;Ljava/lang/String;)V
@@ -4890,7 +4935,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :catchall_12
     move-exception v1
 
-    .line 103
+    .line 104
     const-string v2, "profiles"
 
     invoke-static {v0, v2, v1}, Lcom/yawl/hooks/Yawl;->warn(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
@@ -4901,23 +4946,23 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 .method public static start(Lcom/daudio/app/phoneprojection/wireless/service/WirelessPhoneProjectionService;)V
     .registers 4
 
-    .line 49
+    .line 50
     const-string v0, "proj"
 
     :try_start_2
     sput-object p0, Lcom/yawl/hooks/proj/Proj;->svc:Lcom/daudio/app/phoneprojection/wireless/service/WirelessPhoneProjectionService;
 
-    .line 50
+    .line 51
     new-instance v1, Landroid/os/HandlerThread;
 
     const-string v2, "yawl-bt-cmd"
 
     invoke-direct {v1, v2}, Landroid/os/HandlerThread;-><init>(Ljava/lang/String;)V
 
-    .line 51
+    .line 52
     invoke-virtual {v1}, Landroid/os/HandlerThread;->start()V
 
-    .line 52
+    .line 53
     new-instance v2, Landroid/os/Handler;
 
     invoke-virtual {v1}, Landroid/os/HandlerThread;->getLooper()Landroid/os/Looper;
@@ -4928,21 +4973,21 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     sput-object v2, Lcom/yawl/hooks/proj/Proj;->bt:Landroid/os/Handler;
 
-    .line 53
+    .line 54
     new-instance v1, Lcom/yawl/hooks/proj/Proj$1;
 
     invoke-direct {v1}, Lcom/yawl/hooks/proj/Proj$1;-><init>()V
 
     invoke-static {p0, v1}, Lcom/yawl/hooks/Yawl;->listen(Landroid/content/Context;Lcom/yawl/hooks/Yawl$Cmd;)V
 
-    .line 59
+    .line 60
     const-string p0, "proj.up"
 
     const-string v1, ""
 
     invoke-static {p0, v1}, Lcom/yawl/hooks/Yawl;->ev(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 60
+    .line 61
     const-string p0, "projection service up"
 
     invoke-static {v0, p0}, Lcom/yawl/hooks/Yawl;->step(Ljava/lang/String;Ljava/lang/String;)V
@@ -4954,7 +4999,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :catchall_2e
     move-exception p0
 
-    .line 62
+    .line 63
     const-string v1, "start"
 
     invoke-static {v0, v1, p0}, Lcom/yawl/hooks/Yawl;->warn(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
@@ -4965,7 +5010,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 .method public static status(Landroid/phoneprojection/WLDeviceInfo;I)V
     .registers 8
 
-    .line 120
+    .line 121
     const-string v0, "proj"
 
     .line 0
@@ -4975,19 +5020,19 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     goto/16 :goto_88
 
-    .line 121
+    .line 122
     :cond_8
     :try_start_8
     invoke-virtual {p0}, Landroid/phoneprojection/WLDeviceInfo;->getWLDType()I
 
     move-result v2
 
-    .line 122
+    .line 123
     invoke-virtual {p0}, Landroid/phoneprojection/WLDeviceInfo;->getWLTransferType()I
 
     move-result v3
 
-    .line 123
+    .line 124
     const-string v4, "proj.status"
 
     new-instance v5, Ljava/lang/StringBuilder;
@@ -5040,7 +5085,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     if-ne p1, p0, :cond_4f
 
-    .line 124
+    .line 125
     const-string p0, "connecting"
 
     goto :goto_5f
@@ -5075,7 +5120,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :goto_5f
     if-eqz p0, :cond_88
 
-    .line 125
+    .line 126
     new-instance p1, Ljava/lang/StringBuilder;
 
     invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
@@ -5117,7 +5162,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :catchall_89
     move-exception p0
 
-    .line 127
+    .line 128
     const-string p1, "status"
 
     invoke-static {v0, p1, p0}, Lcom/yawl/hooks/Yawl;->warn(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
@@ -5128,7 +5173,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 .method public static userEnded(Landroid/phoneprojection/WLDeviceInfo;)V
     .registers 5
 
-    .line 134
+    .line 135
     const-string v0, "proj"
 
     .line 0
@@ -5138,7 +5183,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     return-void
 
-    .line 135
+    .line 136
     :cond_7
     :try_start_7
     const-string v2, "proj.user-ended"
@@ -5191,7 +5236,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
 
     invoke-static {v2, v1}, Lcom/yawl/hooks/Yawl;->ev(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 136
+    .line 137
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
@@ -5223,7 +5268,7 @@ N Lcom/yawl/hooks/proj/Proj; com/yawl/hooks/proj/Proj.smali 1928
     :catchall_5d
     move-exception p0
 
-    .line 138
+    .line 139
     const-string v1, "user ended"
 
     invoke-static {v0, v1, p0}, Lcom/yawl/hooks/Yawl;->warn(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
@@ -5622,7 +5667,10 @@ D Lcom/daudio/app/phoneprojection/wireless/a/f;
 D Lcom/daudio/app/phoneprojection/wireless/service/WirelessPhoneProjectionService;
 D Lcom/daudio/app/phoneprojection/wireless/service/j;
 R Landroid/app/ActivityThread; currentApplication()Landroid/app/Application;
+R Landroid/bluetooth/BluetoothAdapter; getDefaultAdapter()Landroid/bluetooth/BluetoothAdapter;
+R Landroid/bluetooth/BluetoothAdapter; getRemoteDevice(Ljava/lang/String;)Landroid/bluetooth/BluetoothDevice;
 R Landroid/bluetooth/BluetoothDevice; getAddress()Ljava/lang/String;
+R Landroid/bluetooth/BluetoothDevice; getName()Ljava/lang/String;
 R Landroid/content/BroadcastReceiver; <init>()V
 R Landroid/content/Context; registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;Ljava/lang/String;Landroid/os/Handler;)Landroid/content/Intent;
 R Landroid/content/Context; sendBroadcast(Landroid/content/Intent;)V
@@ -5739,6 +5787,7 @@ R Lcom/yawl/hooks/proj/Proj; askSerial:Ljava/lang/String;
 R Lcom/yawl/hooks/proj/Proj; asking:Z
 R Lcom/yawl/hooks/proj/Proj; bt(Landroid/bluetooth/BluetoothDevice;I[Z)V
 R Lcom/yawl/hooks/proj/Proj; bt:Landroid/os/Handler;
+R Lcom/yawl/hooks/proj/Proj; btName(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 R Lcom/yawl/hooks/proj/Proj; button(Ljava/lang/String;Ljava/lang/String;)V
 R Lcom/yawl/hooks/proj/Proj; call(Lcom/broadcom/bt/hfdevice/hfbtcm/HfDeviceBTCMManager;Ljava/lang/String;Ljava/lang/String;)Z
 R Lcom/yawl/hooks/proj/Proj; command(Ljava/lang/String;Landroid/content/Intent;)V

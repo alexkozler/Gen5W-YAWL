@@ -1,6 +1,7 @@
 package com.yawl.wireless.daemon;
 
 import android.content.Intent;
+import android.os.FileObserver;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
@@ -35,8 +36,10 @@ import java.util.concurrent.TimeUnit;
  */
 final class Core {
 	private static final String TAG = "core";
-	/** Bluetooth addresses of the phones that offer CarPlay, one a line. */
+	/** Bluetooth addresses of the phones that offer CarPlay, one a line, the last one used last. */
 	private static final String CARPLAY_PHONES = Proto.HOME + "/carplay-phones";
+	/** Where the hotspot's address server writes down each address it gives out. */
+	private static final String LEASES = "/data/misc/dnsmasq";
 
 	final Handler h = new Handler(Looper.getMainLooper());
 	final Conf pp = new Conf(Proto.WIRELESS_CONF,
@@ -47,7 +50,8 @@ final class Core {
 			new Conf.Key("tbt.warnings", "live", "1", "0"),
 			new Conf.Key("aa.fps", "session", "factory", "30"),
 			new Conf.Key("aa.density", "session", "factory", "160", "180", "200", "220", "260", "280"),
-			new Conf.Key("cp.size", "session", "factory", "115", "125", "136", "150"));
+			new Conf.Key("cp.size", "session", "factory", "115", "125", "136", "150"),
+			new Conf.Key("cp.wifi", "live", "1", "0"));
 	final Hotspot hotspot = new Hotspot(this);
 	final Capture capture = new Capture(this);
 	final Link link = new Link(new Link.Out() {
@@ -63,7 +67,15 @@ final class Core {
 
 		@Override
 		public void carPlayPhone(String addr) {
-			Lg.append(new File(CARPLAY_PHONES), addr);
+			File f = new File(CARPLAY_PHONES);
+			StringBuilder all = new StringBuilder();
+			for (String a : Lg.read(f).split("\n")) if (a.length() > 0 && !a.equals(addr)) all.append(a).append('\n');
+			Lg.overwrite(f, all.append(addr).append('\n').toString());
+		}
+
+		@Override
+		public boolean on(String key) {
+			return pp.on(key);
 		}
 	});
 	final Firewall firewall = new Firewall(this, new Firewall.Shell() {
@@ -72,6 +84,19 @@ final class Core {
 			return Sys.run(cmd);
 		}
 	});
+	/** A phone that joined the hotspot got its address. One join writes several times: the first one counts (Link). */
+	private final FileObserver leases = new FileObserver(LEASES, FileObserver.MODIFY) {
+		@Override
+		public void onEvent(int event, String file) {
+			if (file == null || !file.endsWith(".leases")) return;
+			h.post(new Runnable() {
+				@Override
+				public void run() {
+					if (booted) link.leased();
+				}
+			});
+		}
+	};
 	private Conf ev;
 	private long evStamp = -1;
 	private boolean booted;
@@ -119,6 +144,7 @@ final class Core {
 		Lg.step("daemon", "Android is up");
 		link.booted();
 		dieWithSystem();
+		leases.startWatching();
 		hotspot.boot();
 		// netd's own INPUT setup is done long before boot completes
 		firewall.check("boot");

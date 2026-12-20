@@ -2,6 +2,7 @@ package com.yawl.hooks.proj;
 
 import android.app.ActivityThread;
 import android.app.Application;
+import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.content.Context;
 import android.content.Intent;
@@ -230,7 +231,7 @@ public final class Proj {
 				askSerial = serial;
 				asking = true;
 				// on USB, so the factory popup "disconnect [AA phone] and connect [iPhone] for Apple CarPlay?"
-				f.a(s, addr, serial, 1, 0, i.getStringExtra("aaname"), i.getStringExtra("name"));
+				f.a(s, addr, serial, 1, 0, btName(i.getStringExtra("aa"), "Android Auto"), btName(addr, "iPhone"));
 				Yawl.step(SRC, "asked: Android Auto or wired CarPlay");
 			} else if ("forget".equals(what)) {
 				// what the factory does at a profile switch, held back while a session was up
@@ -246,6 +247,16 @@ public final class Proj {
 			}
 		} catch (Throwable t) {
 			Yawl.warn(SRC, "command " + what, t);
+		}
+	}
+
+	/** The phone's name as Bluetooth knows it, for the popup. */
+	private static String btName(String addr, String other) {
+		try {
+			String n = BluetoothAdapter.getDefaultAdapter().getRemoteDevice(addr).getName();
+			return n == null || n.length() == 0 ? other : n;
+		} catch (Throwable t) {
+			return other; // no address, as for a phone only ever seen on the cable
 		}
 	}
 

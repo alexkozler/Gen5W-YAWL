@@ -160,6 +160,12 @@ public final class DaemonTests {
 	static final class Sent implements Link.Out {
 		final List<String> cmds = new ArrayList<String>();
 		int changes;
+		boolean off; // every switch
+
+		@Override
+		public boolean on(String key) {
+			return !off;
+		}
 
 		@Override
 		public void cmd(String pkg, String what, String... kv) {
@@ -429,10 +435,19 @@ public final class DaemonTests {
 		// P3, P4, B7: Android Auto
 		o = new Sent();
 		l = new Link(o);
+		ev(l, "bt.acl-up " + A + " cp=1");
 		ev(l, "bt.spp-up " + A);
+		o.take();
 		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=3");
-		check(o.take().equals("[proj hf addr=" + B + ", iap2 hold addr=" + A + "]"),
-				"AA without hands-free gets it; the other phone's CarPlay waits");
+		check(o.take().equals("[proj hf addr=" + B + ", iap2 link-end addr=" + A + "]"),
+				"AA without hands-free gets it; the other phone's CarPlay start ends");
+		ev(l, "bt.iap2-down " + A);
+		ev(l, "bt.spp-down " + A);
+		ev(l, "bt.services " + A + " cp=1");
+		ev(l, "bt.hf " + A + " 2 prev=1 cp=1");
+		ev(l, "bt.hf " + A + " 0 prev=2 cp=1");
+		ev(l, "proj.spp addr=" + A + " type=cp");
+		check(o.take().equals("[]"), "and waits without a word: no channel, no question, hands-free left to the AA phone");
 		ev(l, "bt.hf " + B + " 2 prev=1 cp=0");
 		ev(l, "proj.bt addr=" + B + " state=3 hf=0 media=0");
 		check(o.take().equals("[]"), "the app's passing hf=0 while Bluetooth has hands-free: nothing asked");
@@ -440,7 +455,9 @@ public final class DaemonTests {
 		ev(l, "proj.bt addr=" + B + " state=0 hf=0 media=0");
 		check(o.take().equals("[proj hf addr=" + B + "]"), "hands-free really gone during AA: asked again");
 		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=0");
-		check(o.take().equals("[iap2 hold-off addr=" + A + "]"), "AA ended: the other phone may offer CarPlay again");
+		check(o.take().equals("[iap2 spp addr=" + A + "]"), "AA ended: the other phone's CarPlay may start");
+		ev(l, "bt.acl-down " + A + " cp=1");
+		o.take();
 		ev(l, "proj.bt addr=" + B + " state=2 hf=1 media=1");
 		check(o.take().equals("[proj connect addr=" + B + " serial=]"), "a known AA phone on hands-free: AA asked for");
 		ev(l, "proj.bt addr=" + B + " state=2 hf=0 media=1");
@@ -454,6 +471,49 @@ public final class DaemonTests {
 		ev(l, "proj.up");
 		check(o.take().equals("[proj hold addr=* on=1]"), "projection app restarted: holds said again");
 
+		// P5 the other way: the iPhone picked in the car while Android Auto runs, then the Android phone again
+		o = new Sent();
+		l = new Link(o);
+		ev(l, "bt.acl-up " + B + " cp=0");
+		ev(l, "bt.hf " + B + " 2 prev=1 cp=0");
+		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=3");
+		o.take();
+		ev(l, "bt.acl-up " + A + " cp=1");
+		check(o.take().equals("[remember " + A + "]"), "an iPhone comes while Android Auto runs: nothing is started or asked");
+		ev(l, "proj.button addr=" + A + " serial=null cp=0 aa=1");
+		check(o.take().equals("[proj hold addr=" + B + " on=1, proj end type=2 addr=" + B + " serial= via=1]"), "picked in the car: Android Auto ends and waits");
+		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=4");
+		ev(l, "proj.bt addr=" + B + " state=2 hf=1 media=1");
+		check(o.take().equals("[iap2 spp addr=" + A + "]"), "then CarPlay starts, and Android Auto does not get in again");
+		ev(l, "bt.spp-up " + A);
+		ev(l, "dipo.session-started via=wireless addr=" + A);
+		check(o.take().equals("[proj hold addr=" + B + " on=0, iap2 cp-link addr=" + A + "]"), "CarPlay runs: the other phone's wait is over");
+		ev(l, "proj.button addr=" + B + " serial=null cp=1 aa=0");
+		ev(l, "dipo.session-ended via=wireless addr=" + A + " by=hu iap2=up");
+		ev(l, "bt.spp-down " + A);
+		ev(l, "bt.acl-down " + A + " cp=1");
+		ev(l, "bt.acl-up " + A + " cp=1");
+		check(o.take().equals("[dipo end addr=" + A + ", iap2 cp-link-end addr=" + A + ", iap2 link-end addr=" + A + ", proj connect addr=" + B + " serial=null]"),
+				"the Android phone picked: CarPlay ends and stays out of its way");
+		ev(l, "bt.acl-down " + B + " cp=0");
+		check(o.take().equals("[iap2 spp addr=" + A + "]"), "it left before it was up: the iPhone's turn");
+
+		// never both: the session that comes up second ends
+		o = new Sent();
+		l = new Link(o);
+		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=3");
+		o.take();
+		ev(l, "dipo.session-started via=wireless addr=" + A);
+		check(o.take().equals("[dipo end addr=" + A + "]"), "CarPlay past stopping when Android Auto came up: it ends");
+		ev(l, "dipo.session-ended via=wireless addr=" + A + " by=hu iap2=down");
+		check(l.state().startsWith("Android Auto"), "Android Auto goes on");
+		o = new Sent();
+		l = new Link(o);
+		ev(l, "dipo.session-started via=wireless addr=" + A);
+		o.take();
+		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=3");
+		check(o.take().equals("[proj end type=2 addr=" + B + " serial= via=1]"), "and the same the other way round");
+
 		// B14: a phone on the hotspot with no Bluetooth: Bluetooth asked, three times per car-on at most
 		o = new Sent();
 		l = new Link(o);
@@ -461,8 +521,8 @@ public final class DaemonTests {
 		ev(l, "bt.acl-down " + A + " cp=1");
 		o.take();
 		for (int i = 0; i < 4; i++) l.station(1);
-		check(o.take().equals("[proj bt-connect addr=" + A + ", proj bt-connect addr=" + A + ", proj bt-connect addr=" + A + "]"),
-				"phone on the hotspot without Bluetooth: connect, at most 3 times");
+		check(o.take().equals("[dipo wifi addr=" + A + ", proj bt-connect addr=" + A + ", proj bt-connect addr=" + A + ", proj bt-connect addr=" + A + "]"),
+				"phone on the hotspot without Bluetooth: CarPlay starts; connect, at most 3 times");
 		l.station(0);
 		check(o.take().equals("[]"), "nobody on the hotspot: nothing");
 
@@ -472,7 +532,7 @@ public final class DaemonTests {
 		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=3");
 		o.take();
 		ev(l, "dipo.wired-start aa=1 via=wired addr=" + A + " again=0");
-		check(o.take().equals("[proj ask addr=" + A + " serial= name= aaname=]"), "wired CarPlay over Android Auto: the owner is asked");
+		check(o.take().equals("[proj ask addr=" + A + " serial= aa=" + B + "]"), "wired CarPlay over Android Auto: the owner is asked");
 		ev(l, "proj.answer yes addr=" + A + " serial=-");
 		check(o.take().equals("[proj end type=2 addr=" + B + " serial= via=1]"), "yes: Android Auto ends");
 		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=0");
@@ -495,7 +555,7 @@ public final class DaemonTests {
 		check(o.take().equals("[dipo end addr=" + A + ", iap2 link-end addr=" + A + "]"), "refused twice: CarPlay link ended");
 		ev(l, "dipo.iap2-up wireless comp=4 id=" + A);
 		ev(l, "bt.spp-down " + A);
-		check(o.take().equals("[dipo end addr=" + A + "]"), "channel gone before a session: CarPlay stops waiting");
+		check(o.take().equals("[dipo end addr=" + A + " start=1]"), "channel gone before a session: CarPlay stops waiting");
 		ev(l, "dipo.session-started via=wireless addr=" + A);
 		ev(l, "dipo.guidance on");
 		boolean on = l.guidance().equals("carplay");
@@ -595,6 +655,130 @@ public final class DaemonTests {
 	}
 
 	/** Clear Log: a service log is cut to nothing in place, a missing one is fine, the app's timeline lines go. */
+	/** B22: the CarPlay phone is on the hotspot before its Bluetooth is ready: the CarPlay app starts from there, once. */
+	static void wifiFirst() {
+		int was = Lg.level;
+		Lg.level = Lg.ERROR;
+		String A = "AA:BB:CC:00:00:01", B = "AA:BB:CC:00:00:02", GO = "[dipo wifi addr=" + A + "]";
+
+		Sent o = new Sent();
+		Link l = new Link(o);
+		l.leased();
+		check(o.take().equals("[]"), "no CarPlay phone known: nothing to start");
+		l.known(B);
+		l.known(A);
+		l.leased();
+		check(o.take().equals(GO), "the hotspot gave the phone its address: CarPlay starts, for the last phone used");
+		l.leased();
+		l.station(1);
+		check(o.take().equals("[]"), "the same join told again: still one start");
+		ev(l, "dipo.wifi id=" + A + " result=started");
+		check(l.state().equals("Waiting for CarPlay"), "under way: waiting for CarPlay");
+		// Bluetooth a moment later: its channel as always, nothing more for the CarPlay app
+		ev(l, "bt.acl-up " + A + " cp=1");
+		check(o.take().equals("[iap2 spp addr=" + A + "]"), "Bluetooth meanwhile: its channel, no second start");
+		ev(l, "bt.hf " + A + " 2 prev=1");
+		ev(l, "bt.spp-up " + A);
+		ev(l, "bt.iap2-up " + A);
+		ev(l, "dipo.iap2-up wireless comp=4 id=" + A);
+		ev(l, "bt.iap2-down " + A);
+		ev(l, "bt.spp-down " + A);
+		check(o.take().equals("[]"), "that channel goes again: the start over Wi-Fi is not called off");
+		ev(l, "dipo.session-started via=wireless addr=" + A);
+		check(o.take().equals("[iap2 cp-link addr=" + A + "]"), "CarPlay runs: iAP2 starts inside it");
+		l.leased();
+		check(o.take().equals("[]"), "an address given again while it runs: nothing");
+
+		// nothing came of it: Bluetooth's turn, and the next join may try again
+		o = new Sent();
+		l = new Link(o);
+		l.known(A);
+		l.station(1);
+		check(o.take().equals(GO), "the factory's broadcast alone does it too");
+		ev(l, "dipo.wifi id=" + A + " result=none");
+		check(l.state().equals("idle") && o.take().equals("[]"), "it came to nothing: not asked again by itself");
+		ev(l, "bt.acl-up " + A + " cp=1");
+		check(o.take().equals("[iap2 spp addr=" + A + "]"), "Bluetooth's start as always");
+		ev(l, "bt.hf " + A + " 2 prev=1");
+		ev(l, "bt.spp-up " + A);
+		ev(l, "bt.iap2-up " + A);
+		ev(l, "dipo.iap2-up wireless comp=4 id=" + A);
+		l.station(0);
+		l.station(1);
+		check(o.take().equals("[]"), "Bluetooth has its iAP2: a join starts nothing");
+		ev(l, "bt.iap2-down " + A);
+		ev(l, "bt.spp-down " + A);
+		check(o.take().equals("[dipo end addr=" + A + " start=1]"), "its channel goes before a session: the waiting ends, not a session");
+
+		// the CarPlay app comes up after the phone
+		o = new Sent();
+		l = new Link(o);
+		l.known(A);
+		ev(l, "dipo.up");
+		check(o.take().equals("[]"), "the CarPlay app is up, no phone on the hotspot: nothing");
+		l.leased();
+		o.take();
+		ev(l, "dipo.up");
+		check(o.take().equals(GO), "it started (again) with the phone on the hotspot already: told again");
+		l.station(1);
+		l.station(0);
+		ev(l, "dipo.up");
+		check(o.take().equals("[]"), "the phone left the hotspot before that: nothing");
+
+		// when it must not
+		for (int i = 0; i < 6; i++) {
+			o = new Sent();
+			l = new Link(o);
+			l.known(A);
+			String why = null;
+			if (i == 0) {
+				why = "switched off";
+				o.off = true;
+			} else if (i == 1) {
+				why = "another phone is on Bluetooth";
+				ev(l, "bt.acl-up " + B + " cp=0");
+			} else if (i == 2) {
+				why = "the car is going off";
+				ev(l, "bt.power delay");
+			} else if (i == 3) {
+				why = "a phone on USB has CarPlay";
+				ev(l, "iap2.start comp=1 ok=1");
+			} else if (i == 4) {
+				why = "Android Auto runs";
+				ev(l, "proj.status addr=" + B + " type=aa via=wifi status=3");
+			} else {
+				why = "CarPlay runs";
+				ev(l, "dipo.session-started via=wireless addr=" + A);
+			}
+			o.take();
+			l.leased();
+			l.station(1);
+			check(!o.take().contains("dipo wifi"), why + ": no start over Wi-Fi");
+		}
+
+		// the car goes off in the middle of it; the last phone used is the one for the next start
+		o = new Sent();
+		l = new Link(o);
+		l.known(A);
+		l.known(B);
+		l.leased();
+		ev(l, "dipo.wifi id=" + B + " result=started");
+		o.take();
+		ev(l, "bt.power delay");
+		check(o.take().startsWith("[dipo end addr=" + B), "the car goes off: the start ends");
+		o = new Sent();
+		l = new Link(o);
+		l.known(A);
+		l.known(B);
+		ev(l, "bt.acl-up " + A + " cp=1");
+		ev(l, "dipo.session-started via=wireless addr=" + A);
+		check(o.take().contains("remember " + A), "another phone's CarPlay: that one is the last now");
+		ev(l, "dipo.session-ended via=wireless addr=" + A + " by=phone iap2=down");
+		ev(l, "dipo.session-started via=wireless addr=" + A);
+		check(!o.take().contains("remember"), "the same again: not written again");
+		Lg.level = was;
+	}
+
 	static void clear() throws Exception {
 		java.io.File f = java.io.File.createTempFile("svc", ".log");
 		java.io.FileOutputStream o = new java.io.FileOutputStream(f, true);
@@ -680,6 +864,7 @@ public final class DaemonTests {
 
 	public static int run() throws Exception {
 		link();
+		wifiFirst();
 		clear();
 		capture();
 		keeper();

@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # binpatch.sh <edits> <payload> <in> <out>: LivePatch exec tool. Puts the byte edits that
-# native/evlib.py made for one exact factory file, then checks the result by its MD5. The file may
+# were made for one exact factory file, then checks the result by its MD5. The file may
 # come here with YAWL Wireless's own change already in it: each "in" line is one file it takes
 # and what that one becomes.
 # Exit 0: <out> written. Exit 10: <in> passes through as it is (already patched, or another

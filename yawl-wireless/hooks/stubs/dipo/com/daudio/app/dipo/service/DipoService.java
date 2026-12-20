@@ -10,6 +10,19 @@ public class DipoService extends android.app.Service {
 	public final void bP() {
 	}
 
+	/** Posts one of the service's own messages, in place of the one waiting. */
+	public final void b(int what, long delay) {
+	}
+
+	/** Takes back one of the service's own messages. */
+	public final void d(int what) {
+	}
+
+	/** True while CarPlay may not start (an emergency call, Android Auto, valet mode). */
+	public final boolean dE() {
+		return false;
+	}
+
 	public final boolean er() {
 		return false;
 	}

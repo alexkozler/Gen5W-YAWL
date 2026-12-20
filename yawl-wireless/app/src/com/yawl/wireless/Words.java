@@ -108,6 +108,11 @@ final class Words {
 					+ "smaller picture and fills the screen with it, so bigger is also a little softer.",
 					"factory", "Factory", "115", "115%", "125", "125%", "136", "136%", "150", "150%"};
 		}
+		if (key.equals("cp.wifi")) {
+			return new String[] {"Start CarPlay over Wi-Fi first",
+					"CarPlay starts as soon as the iPhone is on the car's Wi-Fi, also when Bluetooth is not ready yet.",
+					"1", "On", "0", "Off"};
+		}
 		if (key.equals("log.level")) return null;
 		return new String[] {key, "", "1", "On", "0", "Off"};
 	}
@@ -131,6 +136,7 @@ final class Words {
 		if (key.equals("tbt") || key.startsWith("tbt.")) return "Turn-by-turn";
 		if (key.equals("aa.density") || key.equals("cp.size")) return "Display size";
 		if (key.startsWith("aa.")) return "Android Auto";
+		if (key.startsWith("cp.")) return "CarPlay";
 		return "Other";
 	}
 
