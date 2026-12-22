@@ -2,6 +2,11 @@ package android.phoneprojection;
 
 /** Compile-only stand-in: the car framework's projection device record. */
 public class WLDeviceInfo {
+	/** type and via as below. auto: may start by itself; on: used for projection; asked: its first question was shown. */
+	public WLDeviceInfo(String btAddr, String name, String mac, String serial, int user, int type, int via, boolean auto, boolean on, boolean asked) {
+		throw new RuntimeException("stub");
+	}
+
 	public String getWLDevBtAddr() {
 		throw new RuntimeException("stub");
 	}

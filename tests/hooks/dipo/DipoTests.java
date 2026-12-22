@@ -47,6 +47,31 @@ public final class DipoTests {
 		eq("off-ramp left-hand traffic", Turns.OFF_RAMP_LEFT, Maneuvers.icon(8, 1, 0, 0, false));
 		eq("newer type", Turns.STRAIGHT, Maneuvers.icon(60, 0, 0, 0, false));
 
+		// the words beside the arrow: a merge says what to do, the rest the road
+		same("merge", "Merge onto I-5 N", Maneuvers.label(51, "Merge onto I-5 N", "I-5 N"));
+		same("on-ramp", "Merge onto I-5 N", Maneuvers.label(9, "Merge onto I-5 N", "I-5 N"));
+		same("merge without words", "I-5 N", Maneuvers.label(53, "", "I-5 N"));
+		same("left turn", "Main St", Maneuvers.label(1, "Turn left onto Main St", "Main St"));
+		same("no road", null, Maneuvers.label(1, "Turn left", null));
+
+		// whose CarPlay opens by itself
+		String a = "AA:BB:CC:00:00:01", b = "AA:BB:CC:00:00:02";
+		opens("first in the list, another phone there too", true, DipoHook.choice(a, a + ";" + b + ";", b, a, null));
+		opens("first, written small", true, DipoHook.choice(a, a.toLowerCase() + ";" + b, a, b, null));
+		opens("second, another phone there too", false, DipoHook.choice(a, b + ";" + a + ";", b, a, null));
+		opens("second, the other one not there", true, DipoHook.choice(a, b + ";" + a + ";", a, null, null));
+		opens("second, picked in the car", true, DipoHook.choice(a, b + ";" + a + ";", b, a, a));
+		opens("the other one was picked", false, DipoHook.choice(a, b + ";" + a + ";", b, a, b));
+		opens("no order known, alone", true, DipoHook.choice(a, null, null, a, null));
+		opens("no order known, another phone there", false, DipoHook.choice(a, null, a, b, null));
+
+		// whether the car forgets that CarPlay had the sound
+		forgets("nothing else played", false, false, true, true);
+		forgets("nothing else played, another phone's turn or USB", false, false, false, true);
+		forgets("the radio played since", false, true, true, true);
+		forgets("the radio played, another phone's turn or USB", true, true, false, true);
+		forgets("the radio played, switched off", true, true, true, false);
+
 		// distance: the phone's own text when the units are the wanted ones
 		dist("phone km", Turns.distance("0.3", Maneuvers.scale(0), 300, Turns.UNITS_PHONE), 0.3f, Turns.KILOMETERS);
 		dist("phone meters", Turns.distance("250", Maneuvers.scale(2), 248, Turns.UNITS_KM), 250f, Turns.METERS);
@@ -61,6 +86,39 @@ public final class DipoTests {
 		dist("no text", Turns.distance(null, Maneuvers.scale(0), 4500, Turns.UNITS_PHONE), 4.5f, Turns.KILOMETERS);
 		dist("far", Turns.distance(null, Maneuvers.scale(0), 123456, Turns.UNITS_KM), 123f, Turns.KILOMETERS);
 		if (Turns.distance(null, Maneuvers.scale(0), -1, Turns.UNITS_KM) != null) fail("nothing to show");
+
+		// rounded: meters, feet and yards; never to nothing before the turn, never kilometers or miles
+		dist("off", Turns.rounded(new float[] {247, Turns.FEET}, 0), 247f, Turns.FEET);
+		dist("feet to 5", Turns.rounded(new float[] {247, Turns.FEET}, 5), 245f, Turns.FEET);
+		dist("feet to 10", Turns.rounded(new float[] {247, Turns.FEET}, 10), 250f, Turns.FEET);
+		dist("meters to 10", Turns.rounded(new float[] {84, Turns.METERS}, 10), 80f, Turns.METERS);
+		dist("just before the turn", Turns.rounded(new float[] {3, Turns.METERS}, 10), 10f, Turns.METERS);
+		dist("at the turn", Turns.rounded(new float[] {0, Turns.FEET}, 10), 0f, Turns.FEET);
+		dist("miles stay", Turns.rounded(new float[] {0.7f, Turns.MILES}, 10), 0.7f, Turns.MILES);
+		dist("kilometers stay", Turns.rounded(new float[] {12.3f, Turns.KILOMETERS}, 5), 12.3f, Turns.KILOMETERS);
+		if (Turns.rounded(null, 5) != null) fail("nothing to round");
+
+		// near a turn: the car's own turn types, the bar running down to the turn
+		own("straight on", Turns.STRAIGHT, 13, 0);
+		own("right", Turns.RIGHT, 13, 90);
+		own("slight left", Turns.SLIGHT_LEFT, 13, 315);
+		own("sharp right", Turns.SHARP_RIGHT, 13, 135);
+		own("U-turn", Turns.U_TURN_LEFT, 31, 270);
+		own("U-turn to the right", Turns.U_TURN_RIGHT, 31, 90);
+		own("exit right", Turns.OFF_RAMP_RIGHT, 17, 90);
+		own("exit left", Turns.OFF_RAMP_LEFT, 18, 270);
+		own("roundabout, right-hand traffic", Turns.roundabout(false, 90), 32, 90);
+		own("roundabout, left-hand traffic", Turns.roundabout(true, -90), 33, 270);
+		for (int d = 0; d < 360; d++) {
+			int way = Turns.ownWay(Turns.roundabout(false, d));
+			int off = Math.abs(way - d) % 360;
+			if (way % 45 != 0 || way >= 360 || Math.min(off, 360 - off) > 45) fail("roundabout exit " + d + " points " + way);
+		}
+		for (int icon : new int[] {Turns.MERGE, Turns.ON_RAMP, Turns.FERRY, Turns.ARRIVE, Turns.ARRIVE_LEFT,
+				Turns.ARRIVE_RIGHT, Turns.ARRIVED}) eq("no turn of its own: " + Turns.name(icon), -1, Turns.own(icon));
+		eq("bar far", 90, Turns.bar(Turns.NEAR - 1));
+		eq("bar halfway", 50, Turns.bar(Turns.NEAR / 2 + 1));
+		eq("bar at the turn", 10, Turns.bar(0));
 
 		// the units switch
 		eq("units km", Turns.UNITS_KM, Turns.units("km", 1));
@@ -97,6 +155,25 @@ public final class DipoTests {
 	private static void size(int w, int h, int pct, int wantW, int wantH) {
 		eq(pct + "% width", wantW, DipoHook.shrunk(w, pct));
 		eq(pct + "% height", wantH, DipoHook.shrunk(h, pct));
+	}
+
+	private static void same(String what, String want, String got) {
+		if (want == null ? got != null : !want.equals(got)) fail(what + ": want " + want + " got " + got);
+	}
+
+	private static void own(String what, int icon, int type, int way) {
+		eq(what + " own type", type, Turns.own(icon));
+		eq(what + " own way", way, Turns.ownWay(icon));
+	}
+
+	private static void forgets(String what, boolean want, boolean played, boolean own, boolean play) {
+		DipoHook.otherPlayed = played;
+		DipoHook.asStock = !own;
+		if (DipoHook.forgets(play) != want) fail(what + ": " + (want ? "remembered" : "forgotten"));
+	}
+
+	private static void opens(String what, boolean want, String got) {
+		if (want != (got != null)) fail(what + ": " + got);
 	}
 
 	private static void eq(String what, int want, int got) {

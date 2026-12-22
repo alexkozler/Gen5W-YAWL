@@ -61,7 +61,7 @@ final class FeaturesPage extends Page {
 			String value = sent.containsKey(key) ? sent.get(key) : e.getValue()[0];
 			out.add(row(key, words, value));
 		}
-		out.add(Row.note("Extras start off. Nothing here needs a restart of the head unit: a change waits at most for the "
+		out.add(Row.note("Nothing here needs a restart of the head unit: a change waits at most for the "
 				+ "phone's next connection, and with a phone connected the app offers to reconnect it."));
 		rows.show(out);
 	}

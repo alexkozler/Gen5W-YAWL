@@ -3,27 +3,17 @@ package com.yawl.ev;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * The units this app shows and takes values in. The files, the hooks and the phones always have metric
  * ones (Spec's); only what stands on the screen is converted.
  */
 final class Units {
-	/** A temperature difference, not a temperature: Spec's unit for one. */
-	static final String DEGREES = "+°C";
-
-	/** {metric, American, how many American ones a metric one is} */
-	private static final Object[][] AMERICAN = {
-		{"kg", "lb", 2.2046226}, {"kg/m³", "lb/ft³", 0.06242796},
-		{"N", "lbf", 0.22480894}, {"N per m/s", "lbf per mph", 0.10049939}, {"N per (m/s)²", "lbf per mph²", 0.044927247},
-	};
-	private static final Pattern VALUE = Pattern.compile("\\{(-?[0-9.]+) ([^}]+)\\}");
-
 	final boolean miles, fahrenheit, pounds;
 
-	/** pounds: weight and the driving resistance's forces too. */
+	/** How many pounds a kilogram is. */
+	private static final double POUNDS = 2.2046226;
+
 	Units(boolean miles, boolean fahrenheit, boolean pounds) {
 		this.miles = miles;
 		this.fahrenheit = fahrenheit;
@@ -39,38 +29,29 @@ final class Units {
 		return new Units(miles, fahrenheit == null ? us : fahrenheit, us && miles);
 	}
 
-	private Object[] american(String unit) {
-		if (pounds) for (Object[] u : AMERICAN) if (u[0].equals(unit)) return u;
-		return null;
-	}
-
-	private static boolean degrees(String unit) {
-		return unit.equals("°C") || unit.equals(DEGREES);
+	/** "miles, °F, lb": what these are, for the choice that leaves them to the car. */
+	String words() {
+		return (miles ? "miles" : "km") + ", " + name("°C") + ", " + name("kg");
 	}
 
 	/** The unit to show for a metric one. */
 	String name(String unit) {
-		if (degrees(unit)) return fahrenheit ? "°F" : "°C";
-		Object[] u = american(unit);
-		return u == null ? unit : (String) u[1];
+		return same(unit) ? unit : unit.equals("°C") ? "°F" : "lb";
+	}
+
+	private boolean same(String unit) {
+		return !(unit.equals("°C") ? fahrenheit : unit.equals("kg") && pounds);
 	}
 
 	/** A metric value as shown. */
 	private double shown(double v, String unit) {
-		if (degrees(unit)) return fahrenheit ? v * 1.8 + (unit.equals("°C") ? 32 : 0) : v;
-		Object[] u = american(unit);
-		return u == null ? v : v * (Double) u[2];
-	}
-
-	private boolean same(String unit) {
-		return degrees(unit) ? !fahrenheit : american(unit) == null;
+		return same(unit) ? v : unit.equals("°C") ? v * 1.8 + 32 : v * POUNDS;
 	}
 
 	/** A shown value as metric, as the files keep it. */
 	double metric(double v, String unit) {
 		if (same(unit)) return v;
-		Object[] u = american(unit);
-		double m = u != null ? v / (Double) u[2] : (v - (unit.equals("°C") ? 32 : 0)) / 1.8;
+		double m = unit.equals("°C") ? (v - 32) / 1.8 : v / POUNDS;
 		return new BigDecimal(m).setScale(6, RoundingMode.HALF_UP).doubleValue();
 	}
 
@@ -84,6 +65,11 @@ final class Units {
 		return text(v, unit).replace('-', '−') + " " + name(unit);
 	}
 
+	/** A temperature to look at, in whole degrees: the car gives it no finer. */
+	String degrees(double c) {
+		return Own.show(Math.rint(shown(c, "°C"))) + " " + name("°C");
+	}
+
 	/** A metric limit as shown, rounded to the side that stays within it. */
 	double limit(double v, String unit, boolean least) {
 		return same(unit) ? v : Double.parseDouble(round(shown(v, unit), 3, least ? RoundingMode.CEILING : RoundingMode.FLOOR));
@@ -92,14 +78,6 @@ final class Units {
 	private static String round(double v, int figures, RoundingMode how) {
 		BigDecimal d = new BigDecimal(v).round(new MathContext(9)).round(new MathContext(figures, how));
 		return d.signum() == 0 ? "0" : d.stripTrailingZeros().toPlainString();
-	}
-
-	/** A text with its {number unit} values in these units. */
-	String words(String s) {
-		Matcher m = VALUE.matcher(s);
-		StringBuffer b = new StringBuffer();
-		while (m.find()) m.appendReplacement(b, Matcher.quoteReplacement(say(Double.parseDouble(m.group(1)), m.group(2))));
-		return m.appendTail(b).toString();
 	}
 
 	String distance(double km) {

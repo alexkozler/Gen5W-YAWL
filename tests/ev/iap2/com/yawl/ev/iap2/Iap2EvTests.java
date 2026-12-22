@@ -2,15 +2,17 @@ package com.yawl.ev.iap2;
 
 import com.tcc.iap2.Iap2NotiMsg;
 
-import java.io.File;
+import com.yawl.ev.car.Energy;
+import com.yawl.ev.car.Expert;
+import com.yawl.ev.car.Learn;
+import com.yawl.ev.car.Plugs;
+
 import java.io.FileOutputStream;
 import java.util.Arrays;
-import java.util.Map;
 
 /**
- * Host tests for YAWL EV's CarPlay side: the identification rewrite, preconditioning decisions,
- * the charger guess, the switch file, and the library-change check against the changed libraries.
- * Library files come from system properties ev.stock.iap2 / ev.patched.iap2 (and .aa) when given.
+ * Host tests for YAWL EV's CarPlay side: the identification rewrite, the bytes of what Apple Maps gets, and
+ * what a route update says of the next stop. The status goes to the file ev.status for apple_maps.py.
  */
 public final class Iap2EvTests {
 	private static int failed;
@@ -18,12 +20,9 @@ public final class Iap2EvTests {
 	public static int run() throws Exception {
 		failed = 0;
 		ident();
-		precond();
-		charger();
-		conf();
-		eq("timeline source", "ev.iap2", Bus.src("com.yawl.ev.iap2.Bus"));
-		eq("timeline source, other copy", "ev.gpm", Bus.src("com.yawl.ev.gpm.Bus"));
-		lib();
+		params();
+		status();
+		stops();
 		eq("route guidance not wanted with preconditioning off (no switch file here)", null, Ev.routeWanted(null));
 		eq("vehicle status events off the path ignored", true, ignored());
 		return failed;
@@ -86,7 +85,9 @@ public final class Iap2EvTests {
 		eq("features with vehicle status", "[3, 17, 19]", Arrays.toString(ids(sub(root, Ident.FEATURES))));
 
 		out = Ident.electric(factory(true, false, null), false);
-		eq("no library change: warning only", "[1, 15]", Arrays.toString(ids(sub(out.getItemGroup(), Ident.VEHICLE_STATUS))));
+		eq("a library we do not know: the engine type alone", "[1, 12, 20, 43, 60, 100]", Arrays.toString(ids(out.getItemGroup())));
+		eq("with it in", "[1, 2, 6, 8]", Arrays.toString(ids(sub(out.getItemGroup(), Ident.VEHICLE_INFO))));
+		eq("and the features as they were", "[3, 17]", Arrays.toString(ids(sub(out.getItemGroup(), Ident.FEATURES))));
 
 		out = Ident.electric(factory(true, true, null), true);
 		info = sub(out.getItemGroup(), Ident.VEHICLE_INFO);
@@ -102,91 +103,88 @@ public final class Iap2EvTests {
 		eq("no vehicle info: status goes before the last item", "[1, 12, 43, 60, 21, 100]", Arrays.toString(ids(out.getItemGroup())));
 	}
 
-	private static void precond() {
-		Precond p = new Precond();
-		eq("switch off", Precond.NONE, p.decide(false, true, true, true, 12000, 600));
-		eq("why: switch", "switch off", p.why());
-		eq("not a charger", Precond.NONE, p.decide(true, true, true, false, 12000, 600));
-		eq("not ready", Precond.NONE, p.decide(true, false, true, true, 12000, 600));
-		eq("car setting off", Precond.NONE, p.decide(true, true, false, true, 12000, 600));
-		eq("why: car setting", "the car's conditioning setting is off", p.why());
-		eq("no distance", Precond.NONE, p.decide(true, true, true, true, -1, 600));
-		eq("start", Precond.START, p.decide(true, true, true, true, 12400, 630));
-		eq("km rounded", 12, p.km());
-		eq("minutes rounded", 11, p.minutes());
-		eq("same again: nothing", Precond.NONE, p.decide(true, true, true, true, 12100, 650));
-		eq("closer: update", Precond.UPDATE, p.decide(true, true, true, true, 9000, 500));
-		eq("update km", 9, p.km());
-		eq("arrived: zero is still an update", Precond.UPDATE, p.decide(true, true, true, true, 0, 0));
-		eq("not ready any more: end", Precond.END, p.decide(true, false, true, true, 0, 0));
-		eq("ended: nothing more", Precond.NONE, p.decide(true, false, true, true, 0, 0));
-		eq("again: start", Precond.START, p.decide(true, true, true, true, 5000000, -1));
-		eq("far: largest km that is a value", Precond.NO_KM - 1, p.km());
-		eq("time unknown: the no-value", Precond.NO_MIN, p.minutes());
-		eq("switch turned off mid-route: end", Precond.END, p.decide(false, true, true, true, 4000, 300));
-		eq("switch back on: start", Precond.START, p.decide(true, true, true, true, 4000, 300));
-		eq("route left the charger: end", Precond.END, p.decide(true, true, true, false, 4000, 300));
+	private static void params() {
+		eq("each kind", "0004001e 0005000b02 00060003ffff 00080016000129f8 0007001a484900",
+				hex(new Params().flag(30).bytes()) + " " + hex(new Params().u8(11, 2).bytes()) + " " + hex(new Params().u16(3, 65535).bytes())
+						+ " " + hex(new Params().u32(22, 76280).bytes()) + " " + hex(new Params().text(26, "HI").bytes()));
+		byte[] b = new Params().u8(1, 7).flag(4).u32(22, 5).bytes();
+		eq("found", "4 9 13 -1", Params.find(b, 0, b.length, 1) + " " + Params.find(b, 0, b.length, 4) + " " + Params.find(b, 0, b.length, 22)
+				+ " " + Params.find(b, 0, b.length, 5));
+		eq("a length that leads out of it", -1, Params.find(new byte[] {0, 9, 0, 1, 2}, 0, 5, 1));
+		eq("a length of nothing", -1, Params.find(new byte[] {0, 0, 0, 1, 2}, 0, 5, 1));
+		// CCS1 and J1772, 235 and 11 kW
+		eq("plugs, North America", "0005000b00 0005000b02 0008000c000395f8 0008000e00002af8".replace(" ", ""), hex(Maps.plugs(Plugs.CCS1, 235)));
+		eq("plugs, Europe", "0005000b01 0005000b04 0008000d000395f8 0008001000002af8".replace(" ", ""), hex(Maps.plugs(Plugs.CCS2, 235)));
+		eq("plugs not known", null, Maps.plugs(Plugs.UNKNOWN, 235));
+		eq("the offer", "0004000300040006000400150004001e", hex(Maps.offer()));
+		eq("the range alone", "0006000b01f40005000f01", hex(Maps.range(500, true)));
+		eq("no range", "0005000f00", hex(Maps.range(-1, false)));
+		eq("fastest charging: ours, and by size", "235.0 96.0", Maps.fastest(Expert.NONE, 77400) + " " + Maps.fastest(Expert.NONE, 64000));
 	}
 
-	private static void charger() {
-		yes("Electrify America - Walmart 1234");
-		yes("EVgo Fast Charging Station");
-		yes("Tesla Supercharger");
-		yes("IONITY Aire de Beaune");
-		yes("DC Fast Charger, Main St");
-		yes("Hyundai E-pit Seoul");
-		yes("Fastned Amsterdam");
-		yes("Schnellladestation Aral pulse");
-		no("Walmart Supercenter");
-		no("ChargePoint Charging Station");
-		no("Fast Food Restaurant");
-		no("Starbucks");
-		no("");
-		no(null);
-	}
-
-	private static void yes(String n) {
-		eq("DC charger: " + n, true, Charger.dc(n));
-	}
-
-	private static void no(String n) {
-		eq("not a DC charger: " + n, false, Charger.dc(n));
-	}
-
-	private static void conf() throws Exception {
-		File f = File.createTempFile("evconf", ".conf");
-		FileOutputStream o = new FileOutputStream(f);
-		o.write("ev.carplay=0\nev.plugs = ccs2\nnot a setting\n=x\n".getBytes("UTF-8"));
+	private static void status() throws Exception {
+		Energy n = new Energy();
+		n.wh = 49014;
+		n.full = 70000;
+		n.size = 77400;
+		n.drain = 2600;
+		byte[] b = Maps.status(n, 140, 310, false, Expert.NONE, Learn.NONE);
+		FileOutputStream o = new FileOutputStream(System.getProperty("ev.status"));
+		o.write(b);
 		o.close();
-		Map<String, String> m = Conf.read(f.getPath());
-		eq("switch read", "0", m.get("ev.carplay"));
-		eq("spaces trimmed", "ccs2", m.get("ev.plugs"));
-		eq("only the settings", 2, m.size());
-		f.delete();
-		eq("no file: no settings", 0, Conf.read(f.getPath()).size());
+		n.wh = 49038;
+		eq("a few Wh more say nothing new", true, Arrays.equals(b, Maps.status(n, 140, 310, false, Expert.NONE, Learn.NONE)));
+		n.wh = 49060;
+		eq("a step of 0.1 kWh does", false, Arrays.equals(b, Maps.status(n, 140, 310, false, Expert.NONE, Learn.NONE)));
+		eq("no energy known: the range, both ways", "000600030136000500060000" + "06000b01360005000f00", hex(Maps.status(null, 140, 310, false, Expert.NONE, Learn.NONE)));
+		Energy other = new Energy();
+		other.wh = 5000;
+		other.full = other.size = 64000;
+		b = Maps.status(other, 16, 20, true, Expert.NONE, Learn.NONE);
+		eq("nearly empty: no range when full from it", -1, Params.find(b, 0, b.length, 30));
+		eq("draw not known yet: our figure", true, new String(b, "US-ASCII").contains("\"vehicle_auxiliary_power_w\":400,"));
 	}
 
-	private static void lib() {
-		byte[][] t = new byte[Lib.IAP2_AT.length][];
-		for (int i = 0; i < t.length; i++) t[i] = Lib.IAP2_TYPE;
-		have("iap2", Lib.IAP2_AT, t);
-		have("aa", Lib.AA_AT, Lib.AA_BYTES);
-		eq("missing file: change not in", false, Lib.has("/nonexistent/lib.so", Lib.AA_AT, Lib.AA_BYTES));
+	/** Route updates: 22 what the stop is, 23 each of its plugs (0 type, 1 volts, 2 watts). */
+	private static void stops() {
+		eq("a fast charger by its plug", true, Maps.fast(stop(1, plug(0, 0))));
+		eq("by its power", true, Maps.fast(stop(3, plug(8, 150000))));
+		eq("the second plug is the fast one", true, Maps.fast(stop(2, plug(2, 7000), plug(1, 0))));
+		eq("a slow one", false, Maps.fast(stop(1, plug(2, 11000), plug(8, 19000))));
+		eq("a charging station that does not say more", null, Maps.fast(stop(1)));
+		eq("not a charging station", null, Maps.fast(stop(0, plug(0, 150000))));
+		eq("nothing about a stop", null, Maps.fast(new Params().u8(1, 1).bytes()));
+		eq("cut short", null, Maps.fast(new byte[] {0, 5, 0, 22}));
 	}
 
-	private static void have(String k, long[] at, byte[][] want) {
-		String stock = System.getProperty("ev.stock." + k), patched = System.getProperty("ev.patched." + k);
-		if (stock == null || patched == null) {
-			System.out.println("     (no " + k + " library files given: check skipped)");
-			return;
+	private static byte[] plug(int type, long watts) {
+		Params p = new Params().u8(0, type).u16(1, 400);
+		return (watts > 0 ? p.u32(2, watts) : p).bytes();
+	}
+
+	private static byte[] stop(int what, byte[]... plugs) {
+		java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+		byte[] b = new Params().u8(1, 1).u8(22, what).bytes();
+		o.write(b, 0, b.length);
+		for (byte[] p : plugs) {
+			o.write(0);
+			o.write(p.length + 4);
+			o.write(0);
+			o.write(23);
+			o.write(p, 0, p.length);
 		}
-		eq(k + ": stock library has no change", false, Lib.has(stock, at, want));
-		eq(k + ": changed library has it", true, Lib.has(patched, at, want));
+		return o.toByteArray();
 	}
 
-	/** Events other than 15 and 16 leave the server alone (they come by thousands). */
+	private static String hex(byte[] b) {
+		StringBuilder s = new StringBuilder();
+		for (byte x : b) s.append(String.format("%02x", x & 0xff));
+		return s.toString();
+	}
+
+	/** Events other than 0, 15 and 16 leave the server alone (they come by thousands). */
 	private static boolean ignored() {
-		for (int what : new int[] {0, 5, 14, 17, 29, 120}) Ev.event(what);
+		for (int what : new int[] {1, 5, 14, 17, 29, 120}) Ev.event(what);
 		return true;
 	}
 

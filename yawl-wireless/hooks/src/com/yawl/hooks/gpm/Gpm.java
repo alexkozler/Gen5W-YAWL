@@ -139,8 +139,11 @@ public final class Gpm {
 			if (!tbtOn) return true;
 			Route r = route;
 			if (!r.read(event, message) || !cluster.on(context)) return true;
-			if (event == Route.STEP) cluster.destination(r.destination);
-			else cluster.arrival(r.leftShown, r.leftScale, r.left, r.seconds);
+			if (event == Route.STEP) {
+				cluster.destination(r.destination);
+				return true; // its distance is the next message: the arrow waits for it
+			}
+			cluster.arrival(r.leftShown, r.leftScale, r.left, r.seconds);
 			if (r.type >= 0) cluster.turn(r.icon(), r.shown, r.scale, r.meters, r.road);
 		} catch (Throwable t) {
 			Yawl.warn(SRC, "route", t);

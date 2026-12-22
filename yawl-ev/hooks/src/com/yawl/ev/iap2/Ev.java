@@ -3,11 +3,18 @@ package com.yawl.ev.iap2;
 import android.os.Parcel;
 
 import com.tcc.iap2.Iap2NotiMsg;
+import com.yawl.ev.car.Bus;
+import com.yawl.ev.car.Car;
+import com.yawl.ev.car.Charger;
+import com.yawl.ev.car.Conf;
+import com.yawl.ev.car.Expert;
+import com.yawl.ev.car.Plugs;
+import com.yawl.ev.car.Precond;
 
 /**
- * YAWL EV in the factory iAP2 server (CarPlay). YAWL Wireless calls identify, routeStart and routeUpdate at its
- * extension points (and routeWanted once it asks); event is called by the server. Each catches everything and
- * returns null for "leave the factory's as it is".
+ * YAWL EV in the factory iAP2 server (CarPlay). YAWL Wireless calls identify, routeWanted and routeUpdate at its
+ * extension points, the server itself linked and event. Each catches everything, and returns null for "leave
+ * the factory's as it is".
  */
 public final class Ev {
 	/** The version of YAWL Wireless's extension points this was built for (its Yawl.ADDON_API). */
@@ -17,33 +24,46 @@ public final class Ev {
 	static final int RG_STATE = 1, RG_DESTINATION = 4, RG_TIME_LEFT = 6, RG_DISTANCE_LEFT = 7;
 	/** Route guidance states with a route: route set, rerouting, proceed to route. */
 	static final int ROUTE_SET = 1, REROUTING = 5, PROCEED = 6;
-	/** iAP2 server events for vehicle status: the phone starts and stops it. */
-	static final int VEHICLE_STATUS_START = 15, VEHICLE_STATUS_STOP = 16;
+	/** The server's events: the phone took the identification, it starts and stops asking for the car's status. */
+	private static final int IDENTIFIED = 0, STATUS_START = 15, STATUS_STOP = 16;
+	/** In a wish for route guidance: the car can warm its battery on the way to a charger, so say where one is. */
+	private static final int PRECONDITIONS = 4, PRECONDITIONS_STOPS = 5;
 
 	private static final Precond precond = new Precond();
 	private static boolean declined;
 	private static int state = -1, meters = -1;
 	private static long seconds = -1;
 	private static String destination;
+	private static Boolean fast; // the next stop is a DC charger, null when the phone did not say
+
+	static {
+		Bus.from("ev.iap2");
+	}
 
 	private Ev() {}
 
 	/** The identification, just before it is written: a copy with the electric parts, or null. */
 	public static Object identify(Object msg) {
 		try {
-			if (!(msg instanceof Iap2NotiMsg) || !Conf.on("ev.carplay", true)) return null;
+			if (!(msg instanceof Iap2NotiMsg)) return null;
 			Car car = Car.get();
 			if (car == null || !car.electric()) {
 				if (!declined) Bus.step("CarPlay: not told the car is electric (car data: " + (car == null ? "none" : car.raw()) + ")");
 				declined = true;
 				return null;
 			}
-			boolean range = Lib.iap2();
-			Iap2NotiMsg out = Ident.electric((Iap2NotiMsg) msg, range);
-			Status.offered(range);
-			Bus.step("CarPlay: told the phone the car is electric" + (range ? ", range offered" : "; range left out (library change not in)")
-					+ " (car data: " + car.raw() + ")");
-			return out;
+			boolean status = Link.ready(), maps = Conf.on("ev.maps", true);
+			String said = "CarPlay: told the phone the car is electric";
+			if (status) {
+				int plugs = Plugs.now();
+				Link.add(Link.IDENTIFY, Ident.VEHICLE_INFO, maps ? Maps.plugs(plugs, Maps.fastest(Expert.now(), car.capacityWh())) : null);
+				Link.add(Link.IDENTIFY, Ident.VEHICLE_STATUS, maps ? Maps.offer() : null);
+				Link.add(Link.ROUTE, Link.TOP, Conf.on("ev.precondition", false) ? new Params().flag(PRECONDITIONS).flag(PRECONDITIONS_STOPS).bytes() : null);
+				Status.offered(maps);
+				said += maps ? ", range and energy offered, plugs " + Plugs.name(plugs) : ", range offered";
+			}
+			Bus.step(said + " (car data: " + car.raw() + ")");
+			return Ident.electric((Iap2NotiMsg) msg, status);
 		} catch (Throwable t) {
 			Bus.warn("identify", t);
 			return null;
@@ -60,11 +80,6 @@ public final class Ev {
 		} catch (Throwable t) {
 			return null;
 		}
-	}
-
-	/** Route guidance start: nothing to add (Object[] {names, sourceName, sourceSupport, Parcel}). */
-	public static Object routeStart(Object args) {
-		return null;
 	}
 
 	/** A route guidance update (Parcel, read from where it stands; the caller puts it back). */
@@ -88,8 +103,11 @@ public final class Ev {
 				meters = -1;
 				seconds = -1;
 				destination = null;
+				fast = null;
 			}
-			final boolean charger = active && Charger.dc(destination);
+			byte[] stop = active && Link.ready() ? Link.stop() : null;
+			if (stop != null) fast = Maps.fast(stop);
+			final boolean charger = active && (fast != null ? fast : Charger.dc(destination));
 			final int m = meters;
 			final long s = seconds;
 			Car.onMain(new Runnable() {
@@ -104,13 +122,24 @@ public final class Ev {
 		return null;
 	}
 
-	/**
-	 * Every event from the phone: it started (15) or stopped (16) asking for the car's
-	 * status.
-	 */
+	/** The server has a new link to a phone, not yet identified (0: none). */
+	public static void linked(long handle) {
+		try {
+			if (handle != 0 && Link.ready() && !Link.attach()) Bus.step("CarPlay: battery and range left out, this link is not as expected");
+		} catch (Throwable t) {
+			Bus.warn("linked", t);
+		}
+	}
+
+	/** Every event from the phone: they come by thousands. */
 	public static void event(int what) {
 		try {
-			if (what == VEHICLE_STATUS_START || what == VEHICLE_STATUS_STOP) Status.started(what == VEHICLE_STATUS_START);
+			if (what != IDENTIFIED && what != STATUS_START && what != STATUS_STOP || !Link.ready()) return;
+			if (what != IDENTIFIED) Status.started(what == STATUS_START);
+			else if (Link.refused()) {
+				Status.rangeOnly();
+				Bus.step("CarPlay: the phone did not take the battery and plug details; it goes on without them");
+			}
 		} catch (Throwable t) {
 			Bus.warn("event " + what, t);
 		}

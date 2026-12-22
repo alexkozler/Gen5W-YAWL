@@ -35,6 +35,8 @@ public final class Turns {
 
 	/** Cluster distance scales. */
 	public static final int METERS = 0, KILOMETERS = 1, MILES = 2, FEET = 3, YARDS = 4, NO_SCALE = 15;
+	/** Closer than this many meters (1500 ft) a turn goes out as the car's own, with its bar. */
+	public static final int NEAR = 457;
 	/** Unit choice: the phone's own, or always metric or imperial. */
 	public static final int UNITS_PHONE = 0, UNITS_KM = 1, UNITS_MI = 2;
 
@@ -79,6 +81,44 @@ public final class Turns {
 				int k = icon >= ROUNDABOUT_LEFT_HAND ? icon - ROUNDABOUT_LEFT_HAND : icon - ROUNDABOUT_RIGHT_HAND;
 				return k >= 0 && k < 12 ? k * 30 : 0;
 		}
+	}
+
+	/**
+	 * The car's own turn type for an arrow, as its navigation sends it: the cluster draws the road with it, and an
+	 * augmented-reality head-up display paints nothing else. -1: it has none (merge, ferry, arrival).
+	 */
+	public static int own(int icon) {
+		switch (icon) {
+			case STRAIGHT:
+			case SLIGHT_RIGHT:
+			case RIGHT:
+			case SHARP_RIGHT:
+			case SHARP_LEFT:
+			case LEFT:
+			case SLIGHT_LEFT:
+				return 13;
+			case OFF_RAMP_RIGHT:
+				return 17;
+			case OFF_RAMP_LEFT:
+				return 18;
+			case U_TURN_LEFT:
+			case U_TURN_RIGHT:
+				return 31;
+			default:
+				return icon >= ROUNDABOUT_LEFT_HAND && icon < ROUNDABOUT_LEFT_HAND + 12 ? 33
+						: icon >= ROUNDABOUT_RIGHT_HAND && icon < ROUNDABOUT_RIGHT_HAND + 12 ? 32 : -1;
+		}
+	}
+
+	/** The way the car's own turn points: U-turns and off-ramps to their side, roundabout exits in steps of 45 degrees. */
+	public static int ownWay(int icon) {
+		if (icon == OFF_RAMP_RIGHT || icon == U_TURN_RIGHT) return 90;
+		return icon == OFF_RAMP_LEFT ? 270 : (direction(icon) + 22) / 45 * 45;
+	}
+
+	/** The bar beside the car's own turn, 90 down to 10 as it comes nearer. */
+	public static int bar(long meters) {
+		return (int) Math.max(1, meters * 10 / NEAR) * 10;
 	}
 
 	/** An arrow in words, for the timeline. */
@@ -139,6 +179,14 @@ public final class Turns {
 		}
 		if (meters < 0) return null;
 		return (want == UNITS_PHONE ? metric(scale) : want == UNITS_KM) ? metric(meters) : imperial(meters);
+	}
+
+	/** A distance() in meters, feet or yards to the nearest step (0 leaves it alone); 0 only at the turn itself. */
+	public static float[] rounded(float[] d, int step) {
+		if (d != null && step > 0 && d[0] > 0 && d[1] != KILOMETERS && d[1] != MILES) {
+			d[0] = Math.max(1, Math.round(d[0] / step)) * step;
+		}
+		return d;
 	}
 
 	static float[] metric(long meters) {

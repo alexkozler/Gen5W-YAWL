@@ -37,8 +37,8 @@ public final class Yawl {
 	/** Senders of CMD must hold this: root and the system do, ordinary apps don't. */
 	private static final String CMD_PERMISSION = "android.permission.CONNECTIVITY_INTERNAL";
 	/**
-	 * The extension points' version: their names, arguments, results and threads. Raised only when an
-	 * existing point changes or goes (a new point leaves it). An add-on class declares the version it
+	 * The extension points' version: their names, arguments, results and threads. Raised only when a
+	 * point an add-on fills changes or goes (a new point leaves it). An add-on class declares the version it
 	 * was built for as {@code public static final int YAWL_API}; one that differs is never called.
 	 * Same number as Proto.ADDON_API.
 	 */

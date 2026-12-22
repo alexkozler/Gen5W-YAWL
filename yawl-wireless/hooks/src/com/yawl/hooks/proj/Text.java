@@ -31,7 +31,7 @@ public final class Text {
 	/** The daemon's Bluetooth profile commands, run through the factory's connection manager. */
 	public static boolean profileCommand(String what) {
 		return "bt-connect".equals(what) || "bt-disconnect".equals(what) || "hf".equals(what) || "hf-off".equals(what)
-				|| "media".equals(what) || "media-off".equals(what) || "bt-auto".equals(what);
+				|| "media".equals(what) || "media-off".equals(what) || "bt-auto".equals(what) || "bt-aa".equals(what);
 	}
 
 	/** Phone kind from the factory's type number. */

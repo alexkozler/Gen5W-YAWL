@@ -18,7 +18,7 @@ public class NavigationCluster {
 	}
 
 	public void updateTBTSubInfo(float distance, int distanceErr, int unit, int hours, int minutes, int timeType,
-			int timeFormat, float compassDegree, int compassDegreeErr) {
+			int timeFormat, float compassDegree, int compassDegreeErr, int estPointType) {
 	}
 
 	public void updateTPCrossroadName(CrossroadName crossName) {

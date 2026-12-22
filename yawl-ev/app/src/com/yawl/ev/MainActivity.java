@@ -32,6 +32,13 @@ public final class MainActivity extends Activity {
 	/** What the bar's button does while the bar asks (ask); null: it restarts the head unit. */
 	private Runnable asked;
 	private boolean resumed; // between onResume and onPause
+	private CarData car;
+
+	/** One for all pages: it has the car's values a moment after the first page made it. */
+	CarData car() {
+		if (car == null) car = new CarData(this);
+		return car;
+	}
 
 	/** The daemon's STATE: sent when something changed, so the page redraws then and only then. */
 	private final BroadcastReceiver state = new BroadcastReceiver() {

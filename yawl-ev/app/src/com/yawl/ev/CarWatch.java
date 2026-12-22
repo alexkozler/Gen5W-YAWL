@@ -7,7 +7,7 @@ import com.hkmc.hev.HEVListener;
 import com.hkmc.hev.HEVManager;
 
 /**
- * The factory HEV service's change calls, for the Status page while it is on screen. Its own class, so
+ * The factory HEV service's change calls, for a page while it is on screen. Its own class, so
  * a unit without the service (where HEVListener does not exist) never loads it.
  */
 final class CarWatch extends HEVListener {

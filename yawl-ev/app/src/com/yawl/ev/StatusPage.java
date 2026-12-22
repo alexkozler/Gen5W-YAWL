@@ -10,7 +10,7 @@ import java.util.List;
 
 /** The EV data the car gives, read the way the hooks read it, and whether the pieces are in place. */
 final class StatusPage extends Page {
-	private CarData car;
+	private Now now = new Now(null);
 	private Daemon.Answer said; // the last answer: a car change redraws with it, without asking again
 	private Object watch;
 	private String units = "car"; // the Units choice, read with each refresh
@@ -41,6 +41,13 @@ final class StatusPage extends Page {
 
 	@Override
 	void refresh() {
+		Now.ask(a, new Now.Reply() {
+			@Override
+			public void on(Now n) {
+				now = n;
+				if (said != null) show(rows(said));
+			}
+		});
 		Daemon.ask("status", new Daemon.Reply() {
 			@Override
 			public void on(final Daemon.Answer x) {
@@ -60,21 +67,20 @@ final class StatusPage extends Page {
 	@Override
 	void shown(boolean on) {
 		if (on && watch == null) {
-			if (car == null) car = new CarData(a);
-			watch = car.watch(new Runnable() {
+			watch = a.car().watch(CarData.SHOWN, new Runnable() {
 				public void run() {
 					if (said != null && watch != null) show(rows(said));
 				}
 			});
 		} else if (!on && watch != null) {
-			car.unwatch(watch);
+			a.car().unwatch(watch);
 			watch = null;
 		}
 	}
 
 	/** {title, summary, value, tone} rows. */
 	private List<String[]> rows(Daemon.Answer x) {
-		if (car == null) car = new CarData(a);
+		CarData car = a.car();
 		List<String[]> r = new ArrayList<String[]>();
 		r.add(new String[] {"YAWL Wireless", "YAWL EV works through it.", x.ok ? "Answering" : "Not answering",
 			x.ok ? "good" : "risk"});
@@ -109,20 +115,20 @@ final class StatusPage extends Page {
 				cond == 1 || cond == 2 ? "On" : "Off", "sub"});
 			int wh = car.capacityWh();
 			int left = car.read(CarData.ENERGY);
-			r.add(new String[] {"Energy left", "The car's own count, sent to Google Maps.", left <= 0 || left >= 65535 ? "Unknown"
+			r.add(new String[] {"Energy left", "The car's own count, sent to the phones' maps.", left <= 0 || left >= 65535 ? "Unknown"
 					: Own.text(Math.round(left / 50.0) / 10.0) + " kWh", "sub"});
-			double full = Learn.usable(Learn.DIR);
+			double full = now.number("full") / 1000;
 			r.add(new String[] {"Battery energy when full", wh < 0 ? "The car does not say." : "As new " + Own.text(wh / 1000.0) + " kWh."
-					+ (full > 0 ? " What it gives now, from the energy left and the level." : " What it gives now shows after a while above half charge."),
+					+ (full > 0 ? " What it gives now, from the energy left and the level." : ""),
 				full > 0 ? Own.text(Math.round(full * 10) / 10.0) + " kWh" : wh < 0 ? "Unknown" : Own.text(wh / 1000.0) + " kWh", wh < 0 ? "warn" : "sub"});
 			r.add(new String[] {"Charging inlet (car's value)", "Not used yet; noted for the plugs setting.",
 				String.valueOf(car.read(CarData.INLET)), "sub"});
 		}
 		boolean i = CarData.iap2(), aa = CarData.aa();
-		r.add(new String[] {"CarPlay range change", "In the iAP2 library, after a restart. Made for factory build 260903.",
+		r.add(new String[] {"CarPlay battery and range", "Our part beside the factory's library, after a restart. Made for factory build 260903.",
 			i ? "In" : "Not in", i ? "good" : "warn"});
-		r.add(new String[] {"Android Auto energy model change", "In the Android Auto library, after a restart. Made for "
-				+ "factory build 260903.", aa ? "In" : "Not in", aa ? "good" : "warn"});
+		r.add(new String[] {"Android Auto battery model", "Our change to the factory's library, after a restart. Made for factory build "
+				+ "260903.", aa ? "In" : "Not in", aa ? "good" : "warn"});
 		return r;
 	}
 

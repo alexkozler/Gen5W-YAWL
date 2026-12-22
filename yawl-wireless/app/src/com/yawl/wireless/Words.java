@@ -86,6 +86,11 @@ final class Words {
 			return new String[] {"Turn-by-turn distances", "Follow the car's setting, or always kilometers or miles.",
 					"car", "As the car is set", "km", "Kilometers", "mi", "Miles"};
 		}
+		if (key.equals("tbt.round")) {
+			return new String[] {"Round turn distances", "Meters and feet to the next turn in steps of 5 or 10, so the number "
+					+ "changes less often. Kilometers and miles stay as they are.",
+					"0", "As the phone says", "5", "Nearest 5", "10", "Nearest 10"};
+		}
 		if (key.equals("tbt.warnings")) {
 			return new String[] {"Keep speed and camera warnings", "The car's own speed-limit and camera warnings stay on while the phone guides.",
 					"1", "Keep", "0", "Hide"};
@@ -108,9 +113,16 @@ final class Words {
 					+ "smaller picture and fills the screen with it, so bigger is also a little softer.",
 					"factory", "Factory", "115", "115%", "125", "125%", "136", "136%", "150", "150%"};
 		}
-		if (key.equals("cp.wifi")) {
-			return new String[] {"Start CarPlay over Wi-Fi first",
-					"CarPlay starts as soon as the iPhone is on the car's Wi-Fi, also when Bluetooth is not ready yet.",
+		if (key.equals("cp.open")) {
+			return new String[] {"Open CarPlay by itself",
+					"CarPlay comes up on the screen when the iPhone connects, as Android Auto does: for the first phone in "
+					+ "Device Connections, the only one connected, or the one picked there.",
+					"1", "On", "0", "Off"};
+		}
+		if (key.equals("cp.play")) {
+			return new String[] {"Resume music in CarPlay",
+					"When the iPhone connects, its music goes on by itself if CarPlay had the sound last time. If you changed to "
+					+ "the radio or another source during CarPlay, that stays. For the same phones as above.",
 					"1", "On", "0", "Off"};
 		}
 		if (key.equals("log.level")) return null;

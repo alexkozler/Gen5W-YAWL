@@ -22,7 +22,7 @@ public final class ProjTests {
 		eq("links", "usb wifi", Text.via(0) + " " + Text.via(1));
 		if (!Text.same("aa:bb", "AA:BB") || !Text.same(null, "") || Text.same("a", "b")) fail("same");
 		// Bluetooth profile commands; the projection's own connect stays apart from the profiles' bt-connect
-		for (String w : new String[] {"bt-connect", "bt-disconnect", "hf", "hf-off", "media", "media-off", "bt-auto"})
+		for (String w : new String[] {"bt-connect", "bt-disconnect", "hf", "hf-off", "media", "media-off", "bt-auto", "bt-aa"})
 			if (!Text.profileCommand(w)) fail("profile command " + w);
 		for (String w : new String[] {"connect", "hold", "end", "spp", null})
 			if (Text.profileCommand(w)) fail("not a profile command: " + w);

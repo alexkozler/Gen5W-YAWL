@@ -4,10 +4,10 @@ id=yawl.ev
 name=YAWL EV
 favicon=files/icon.png
 type=application
-package-version=0.3.2
-changelog="No changes, goes with YAWL Wireless 0.3.2"
+package-version=0.4.6
+changelog="No changes you would see, goes with YAWL Wireless 0.4.6"
 short-desc="CarPlay and Android Auto know the car is electric."
-detailed-desc="Adds your EV to YAWL Wireless (required). The phones get battery level and range, and Google Maps shows the battery on arrival from the car's own energy count. An Expert page takes what the car cannot say. Battery preconditioning is a switch, off at first."
+detailed-desc="Adds your EV to YAWL Wireless (required). Google Maps and Apple Maps get battery, plugs, energy use and charging speed, to plan charging stops and the charge on arrival. An Expert page takes what the car cannot say. Preconditioning is a switch, off first."
 os=any
 models=any
 ; the old EV routing package changes the same apps and libraries
@@ -23,17 +23,13 @@ path=app/YawlEv.apk
 package=com.yawl.ev
 component=com.yawl.ev/.MainActivity
 
-; CarPlay range: the vehicle-status ranges become 16-bit numbers (a byte held only the low 8 bits)
-[patch.1]
-target=/system/lib/libiap2session.so
-engine=exec
-tool=bin/binpatch.sh
-args=files/ev-iap2.edits files/ev-iap2.bin
-stop=com.tcc.iap2server
-optional=1
+; CarPlay: our part that adds the battery, plugs and energy use to what the car tells the phone
+[file.1]
+target=/system/lib/libyawlev.so
+source=files/libyawlev.so
 
 ; Android Auto: the energy-model sensor (type 23) can be offered, requested and sent
-[patch.2]
+[patch.1]
 target=/system/lib/libautoreceiver_infobank.so
 engine=exec
 tool=bin/binpatch.sh

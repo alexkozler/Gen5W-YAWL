@@ -3,3 +3,3664 @@ K ah(Landroid/bluetooth/BluetoothDevice;)V
 M 8ba63cb2a840f850 0 1
 H 18 20 16 22 841e91fbd5f8dcbd 0
 E
+C Lcom/broadcom/bt/service/btcmservice/d;
+K d(Landroid/bluetooth/BluetoothDevice;)Z
+M 72ad07eda119a91f 0 1
+H 19 20 17 22 208b3adb2a813cc8 1
+invoke-static {v1, p1}, Lcom/yawl/hooks/bt/Others;->out(Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService;Landroid/bluetooth/BluetoothDevice;)Z
+K h(Landroid/bluetooth/BluetoothDevice;)Z
+M f9703cf2b8342755 0 1
+H 16 17 14 19 63f8eb9155bc7e25 1
+invoke-static {v1, p1}, Lcom/yawl/hooks/bt/Others;->out(Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService;Landroid/bluetooth/BluetoothDevice;)Z
+E
+C Lcom/broadcom/bt/service/btcmservice/h;
+K onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+M b5aefbbba19da09e 0 1
+H 1210 1211 1208 1213 489b4d37d2a037c8 1
+invoke-static {v3, v0}, Lcom/yawl/hooks/bt/Others;->out(Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService;Landroid/bluetooth/BluetoothDevice;)Z
+E
+C Lcom/broadcom/bt/service/btcmservice/t;
+K handleMessage(Landroid/os/Message;)V
+M 69746ca5b59c4180 0 2
+H 731 731 729 733 b5243d12a9f1a880 4
+invoke-static {v1}, Lcom/yawl/hooks/bt/Others;->stay(Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService;)Z
+move-result v1
+if-nez v1, 7
+iget-object v1, p0, Lcom/broadcom/bt/service/btcmservice/t;->aM:Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService;
+H 804 804 802 806 c27962ed0bcdef9e 4
+iget-object v1, p0, Lcom/broadcom/bt/service/btcmservice/t;->aM:Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService;
+invoke-static {v1}, Lcom/yawl/hooks/bt/Others;->stay(Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService;)Z
+move-result v1
+if-nez v1, 876
+E
+N Lcom/yawl/hooks/Cluster; com/yawl/hooks/Cluster.smali 1203
+.class public final Lcom/yawl/hooks/Cluster;
+.super Ljava/lang/Object;
+.source "Cluster.java"
+
+
+# static fields
+.field private static final ARRIVES_AT:I = 0x1
+
+.field private static final CAR_ROUTE:Ljava/lang/String; = "com.mnsoft.navi.action.Route_Guide_Status"
+
+.field private static final DESTINATION:I = 0x0
+
+.field private static final HOURS_12:I = 0x1
+
+.field private static final HOURS_24:I = 0x2
+
+.field private static final INVALID:I = -0x1
+
+.field private static final NO_BAR:I = -0x1
+
+.field private static final NO_DISTANCE:I = -0x3
+
+.field private static final NO_HEADING:I = -0x1
+
+.field private static final NO_ROUTE:I = 0x8
+
+.field private static final NO_STREETS:I = 0xffff
+
+.field private static final NO_TIME:I = 0x0
+
+.field private static final READY:I = 0x1
+
+
+# instance fields
+.field private arrivalSaid:Z
+
+.field private choice:Ljava/lang/String;
+
+.field private cluster:Lcom/hkmc/cluster/NavigationCluster;
+
+.field private context:Landroid/content/Context;
+
+.field private dest:Ljava/lang/String;
+
+.field private icon:I
+
+.field private live:Z
+
+.field private road:Ljava/lang/String;
+
+.field private final src:Ljava/lang/String;
+
+.field private step:I
+
+.field private want:I
+
+.field private whole:Z
+
+
+# direct methods
+.method public constructor <init>(Ljava/lang/String;)V
+    .registers 3
+
+    .line 42
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    const/4 v0, -0x1
+
+    .line 37
+    iput v0, p0, Lcom/yawl/hooks/Cluster;->icon:I
+
+    .line 43
+    iput-object p1, p0, Lcom/yawl/hooks/Cluster;->src:Ljava/lang/String;
+
+    return-void
+.end method
+
+.method private carGuides()Z
+    .registers 5
+
+    .line 96
+    iget-object v0, p0, Lcom/yawl/hooks/Cluster;->context:Landroid/content/Context;
+
+    new-instance v1, Landroid/content/IntentFilter;
+
+    const-string v2, "com.mnsoft.navi.action.Route_Guide_Status"
+
+    invoke-direct {v1, v2}, Landroid/content/IntentFilter;-><init>(Ljava/lang/String;)V
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v2, v1}, Landroid/content/Context;->registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;)Landroid/content/Intent;
+
+    move-result-object v0
+
+    const/4 v1, 0x0
+
+    if-nez v0, :cond_13
+
+    const/4 v0, 0x0
+
+    goto :goto_19
+
+    .line 97
+    :cond_13
+    const-string v2, "ROUTE_GUIDE_STATE"
+
+    invoke-virtual {v0, v2, v1}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
+
+    move-result v0
+
+    :goto_19
+    const/4 v2, 0x1
+
+    if-eq v0, v2, :cond_21
+
+    const/4 v3, 0x3
+
+    if-ne v0, v3, :cond_20
+
+    goto :goto_21
+
+    :cond_20
+    return v1
+
+    :cond_21
+    :goto_21
+    return v2
+.end method
+
+.method private static carUnit(Landroid/content/Context;)I
+    .registers 2
+
+    .line 68
+    :try_start_0
+    new-instance v0, Lcom/hkmc/usm/USMManager;
+
+    invoke-direct {v0, p0}, Lcom/hkmc/usm/USMManager;-><init>(Landroid/content/Context;)V
+
+    invoke-virtual {v0}, Lcom/hkmc/usm/USMManager;->getDistanceSpeedUnit()I
+
+    move-result p0
+    :try_end_9
+    .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_9} :catch_a
+
+    return p0
+
+    :catch_a
+    const/4 p0, -0x1
+
+    return p0
+.end method
+
+
+# virtual methods
+.method public declared-synchronized arrival(Ljava/lang/String;IJJ)V
+    .registers 26
+
+    move-object/from16 v1, p0
+
+    const-string v0, " at "
+
+    const-string v2, "arrival: "
+
+    monitor-enter p0
+
+    .line 135
+    :try_start_7
+    iget-boolean v3, v1, Lcom/yawl/hooks/Cluster;->live:Z
+    :try_end_9
+    .catchall {:try_start_7 .. :try_end_9} :catchall_c3
+
+    if-nez v3, :cond_d
+
+    monitor-exit p0
+
+    return-void
+
+    .line 136
+    :cond_d
+    :try_start_d
+    iget v3, v1, Lcom/yawl/hooks/Cluster;->want:I
+
+    move-object/from16 v4, p1
+
+    move/from16 v5, p2
+
+    move-wide/from16 v6, p3
+
+    invoke-static {v4, v5, v6, v7, v3}, Lcom/yawl/hooks/Turns;->distance(Ljava/lang/String;IJI)[F
+
+    move-result-object v3
+    :try_end_19
+    .catchall {:try_start_d .. :try_end_19} :catchall_c3
+
+    const-wide/16 v4, 0x0
+
+    if-nez v3, :cond_23
+
+    cmp-long v6, p5, v4
+
+    if-gez v6, :cond_23
+
+    .line 137
+    monitor-exit p0
+
+    return-void
+
+    :cond_23
+    cmp-long v6, p5, v4
+
+    if-ltz v6, :cond_46
+
+    .line 140
+    :try_start_27
+    invoke-static {}, Ljava/util/Calendar;->getInstance()Ljava/util/Calendar;
+
+    move-result-object v6
+
+    .line 141
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+
+    move-result-wide v7
+
+    const-wide/16 v9, 0x3e8
+
+    mul-long v9, v9, p5
+
+    add-long/2addr v7, v9
+
+    invoke-virtual {v6, v7, v8}, Ljava/util/Calendar;->setTimeInMillis(J)V
+
+    const/16 v7, 0xb
+
+    .line 142
+    invoke-virtual {v6, v7}, Ljava/util/Calendar;->get(I)I
+
+    move-result v7
+
+    const/16 v8, 0xc
+
+    .line 143
+    invoke-virtual {v6, v8}, Ljava/util/Calendar;->get(I)I
+
+    move-result v6
+
+    move v13, v6
+
+    move v12, v7
+
+    goto :goto_4c
+
+    :cond_46
+    const/16 v7, 0xff
+
+    const/16 v12, 0xff
+
+    const/16 v13, 0xff
+
+    .line 145
+    :goto_4c
+    iget-boolean v6, v1, Lcom/yawl/hooks/Cluster;->arrivalSaid:Z
+
+    if-nez v6, :cond_8a
+
+    iget-object v6, v1, Lcom/yawl/hooks/Cluster;->src:Ljava/lang/String;
+
+    new-instance v7, Ljava/lang/StringBuilder;
+
+    invoke-direct {v7, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-static {v3}, Lcom/yawl/hooks/Turns;->words([F)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v7, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    cmp-long v2, p5, v4
+
+    if-gez v2, :cond_65
+
+    const-string v0, ""
+
+    goto :goto_80
+
+    :cond_65
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v2, v12}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    const/16 v0, 0xa
+
+    if-ge v13, v0, :cond_74
+
+    const-string v0, ":0"
+
+    goto :goto_76
+
+    :cond_74
+    const-string v0, ":"
+
+    :goto_76
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2, v13}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    :goto_80
+    invoke-virtual {v7, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v6, v0}, Lcom/yawl/hooks/Yawl;->step(Ljava/lang/String;Ljava/lang/String;)V
+
+    :cond_8a
+    const/4 v0, 0x1
+
+    .line 146
+    iput-boolean v0, v1, Lcom/yawl/hooks/Cluster;->arrivalSaid:Z
+
+    .line 147
+    iget-object v8, v1, Lcom/yawl/hooks/Cluster;->cluster:Lcom/hkmc/cluster/NavigationCluster;
+
+    const/4 v2, 0x0
+
+    if-nez v3, :cond_95
+
+    const/4 v6, 0x0
+
+    const/4 v9, 0x0
+
+    goto :goto_98
+
+    :cond_95
+    aget v6, v3, v2
+
+    move v9, v6
+
+    :goto_98
+    if-nez v3, :cond_9d
+
+    const/4 v6, -0x3
+
+    const/4 v10, -0x3
+
+    goto :goto_9e
+
+    :cond_9d
+    const/4 v10, 0x0
+
+    :goto_9e
+    if-nez v3, :cond_a5
+
+    const/16 v3, 0xf
+
+    const/16 v11, 0xf
+
+    goto :goto_a9
+
+    :cond_a5
+    aget v3, v3, v0
+
+    float-to-int v3, v3
+
+    move v11, v3
+
+    :goto_a9
+    cmp-long v3, p5, v4
+
+    if-gez v3, :cond_af
+
+    const/4 v14, 0x0
+
+    goto :goto_b0
+
+    :cond_af
+    const/4 v14, 0x1
+
+    .line 148
+    :goto_b0
+    iget-boolean v2, v1, Lcom/yawl/hooks/Cluster;->whole:Z
+
+    if-eqz v2, :cond_b7
+
+    const/4 v0, 0x2
+
+    const/4 v15, 0x2
+
+    goto :goto_b8
+
+    :cond_b7
+    const/4 v15, 0x1
+
+    :goto_b8
+    const/16 v17, -0x1
+
+    const/16 v18, 0x0
+
+    const/16 v16, 0x0
+
+    .line 147
+    invoke-virtual/range {v8 .. v18}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTSubInfo(FIIIIIIFII)V
+    :try_end_c1
+    .catchall {:try_start_27 .. :try_end_c1} :catchall_c3
+
+    .line 149
+    monitor-exit p0
+
+    return-void
+
+    :catchall_c3
+    move-exception v0
+
+    :try_start_c4
+    monitor-exit p0
+    :try_end_c5
+    .catchall {:try_start_c4 .. :try_end_c5} :catchall_c3
+
+    throw v0
+.end method
+
+.method public declared-synchronized destination(Ljava/lang/String;)V
+    .registers 4
+
+    monitor-enter p0
+
+    .line 153
+    :try_start_1
+    iget-boolean v0, p0, Lcom/yawl/hooks/Cluster;->live:Z
+
+    if-eqz v0, :cond_29
+
+    if-eqz p1, :cond_29
+
+    invoke-virtual {p1}, Ljava/lang/String;->length()I
+
+    move-result v0
+
+    if-eqz v0, :cond_29
+
+    iget-object v0, p0, Lcom/yawl/hooks/Cluster;->dest:Ljava/lang/String;
+
+    invoke-virtual {p1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_16
+
+    goto :goto_29
+
+    .line 154
+    :cond_16
+    iput-object p1, p0, Lcom/yawl/hooks/Cluster;->dest:Ljava/lang/String;
+
+    .line 155
+    new-instance v0, Lcom/hkmc/cluster/NavigationCluster$DestinationName;
+
+    invoke-direct {v0}, Lcom/hkmc/cluster/NavigationCluster$DestinationName;-><init>()V
+
+    const/4 v1, 0x0
+
+    .line 156
+    iput v1, v0, Lcom/hkmc/cluster/NavigationCluster$DestinationName;->type:I
+
+    .line 157
+    iput-object p1, v0, Lcom/hkmc/cluster/NavigationCluster$DestinationName;->name:Ljava/lang/String;
+    :try_end_22
+    .catchall {:try_start_1 .. :try_end_22} :catchall_2b
+
+    .line 159
+    :try_start_22
+    iget-object p1, p0, Lcom/yawl/hooks/Cluster;->cluster:Lcom/hkmc/cluster/NavigationCluster;
+
+    invoke-virtual {p1, v0}, Lcom/hkmc/cluster/NavigationCluster;->updateTPFlexibleDestinationName(Lcom/hkmc/cluster/NavigationCluster$DestinationName;)V
+    :try_end_27
+    .catch Ljava/lang/IllegalArgumentException; {:try_start_22 .. :try_end_27} :catch_27
+    .catchall {:try_start_22 .. :try_end_27} :catchall_2b
+
+    .line 163
+    :catch_27
+    monitor-exit p0
+
+    return-void
+
+    .line 153
+    :cond_29
+    :goto_29
+    monitor-exit p0
+
+    return-void
+
+    :catchall_2b
+    move-exception p1
+
+    :try_start_2c
+    monitor-exit p0
+    :try_end_2d
+    .catchall {:try_start_2c .. :try_end_2d} :catchall_2b
+
+    throw p1
+.end method
+
+.method public declared-synchronized off(Ljava/lang/String;)V
+    .registers 5
+
+    const-string v0, "turn-by-turn off the cluster: "
+
+    monitor-enter p0
+
+    .line 76
+    :try_start_3
+    iget-boolean v1, p0, Lcom/yawl/hooks/Cluster;->live:Z
+    :try_end_5
+    .catchall {:try_start_3 .. :try_end_5} :catchall_3b
+
+    if-nez v1, :cond_9
+
+    monitor-exit p0
+
+    return-void
+
+    .line 77
+    :cond_9
+    :try_start_9
+    invoke-direct {p0}, Lcom/yawl/hooks/Cluster;->carGuides()Z
+
+    move-result v1
+
+    invoke-virtual {p0, v1}, Lcom/yawl/hooks/Cluster;->over(Z)V
+
+    .line 78
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    iget-object v2, p0, Lcom/yawl/hooks/Cluster;->src:Ljava/lang/String;
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v2, ".guidance"
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v2, "off"
+
+    invoke-static {v1, v2}, Lcom/yawl/hooks/Yawl;->ev(Ljava/lang/String;Ljava/lang/String;)V
+
+    .line 79
+    iget-object v1, p0, Lcom/yawl/hooks/Cluster;->src:Ljava/lang/String;
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-static {v1, p1}, Lcom/yawl/hooks/Yawl;->step(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_39
+    .catchall {:try_start_9 .. :try_end_39} :catchall_3b
+
+    .line 80
+    monitor-exit p0
+
+    return-void
+
+    :catchall_3b
+    move-exception p1
+
+    :try_start_3c
+    monitor-exit p0
+    :try_end_3d
+    .catchall {:try_start_3c .. :try_end_3d} :catchall_3b
+
+    throw p1
+.end method
+
+.method public declared-synchronized on(Landroid/content/Context;)Z
+    .registers 6
+
+    const-string v0, "route started on the phone: turn-by-turn on the cluster ("
+
+    monitor-enter p0
+
+    const/4 v1, 0x0
+
+    if-nez p1, :cond_8
+
+    .line 48
+    monitor-exit p0
+
+    return v1
+
+    .line 49
+    :cond_8
+    :try_start_8
+    const-string v2, "tbt.units"
+
+    const-string v3, "car"
+
+    invoke-static {v2, v3}, Lcom/yawl/hooks/Yawl;->conf(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    .line 50
+    iget-object v3, p0, Lcom/yawl/hooks/Cluster;->choice:Ljava/lang/String;
+
+    invoke-virtual {v2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v3
+
+    if-nez v3, :cond_2e
+
+    iput-object v2, p0, Lcom/yawl/hooks/Cluster;->choice:Ljava/lang/String;
+
+    const-string v3, "car"
+
+    invoke-virtual {v3, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_27
+
+    invoke-static {p1}, Lcom/yawl/hooks/Cluster;->carUnit(Landroid/content/Context;)I
+
+    move-result v3
+
+    goto :goto_28
+
+    :cond_27
+    const/4 v3, -0x1
+
+    :goto_28
+    invoke-static {v2, v3}, Lcom/yawl/hooks/Turns;->units(Ljava/lang/String;I)I
+
+    move-result v2
+
+    iput v2, p0, Lcom/yawl/hooks/Cluster;->want:I
+
+    .line 51
+    :cond_2e
+    const-string v2, "tbt.round"
+
+    const-string v3, "0"
+
+    invoke-static {v2, v3}, Lcom/yawl/hooks/Yawl;->conf(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    .line 52
+    const-string v3, "10"
+
+    invoke-virtual {v2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_41
+
+    const/16 v1, 0xa
+
+    goto :goto_4a
+
+    :cond_41
+    const-string v3, "5"
+
+    invoke-virtual {v2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_4a
+
+    const/4 v1, 0x5
+
+    :cond_4a
+    :goto_4a
+    iput v1, p0, Lcom/yawl/hooks/Cluster;->step:I
+
+    .line 53
+    iget-boolean v1, p0, Lcom/yawl/hooks/Cluster;->live:Z
+    :try_end_4e
+    .catchall {:try_start_8 .. :try_end_4e} :catchall_b1
+
+    const/4 v2, 0x1
+
+    if-eqz v1, :cond_53
+
+    monitor-exit p0
+
+    return v2
+
+    .line 54
+    :cond_53
+    :try_start_53
+    iput-object p1, p0, Lcom/yawl/hooks/Cluster;->context:Landroid/content/Context;
+
+    .line 55
+    iget-object v1, p0, Lcom/yawl/hooks/Cluster;->cluster:Lcom/hkmc/cluster/NavigationCluster;
+
+    if-nez v1, :cond_60
+
+    new-instance v1, Lcom/hkmc/cluster/NavigationCluster;
+
+    invoke-direct {v1, p1}, Lcom/hkmc/cluster/NavigationCluster;-><init>(Landroid/content/Context;)V
+
+    iput-object v1, p0, Lcom/yawl/hooks/Cluster;->cluster:Lcom/hkmc/cluster/NavigationCluster;
+
+    .line 56
+    :cond_60
+    invoke-static {p1}, Landroid/text/format/DateFormat;->is24HourFormat(Landroid/content/Context;)Z
+
+    move-result p1
+
+    iput-boolean p1, p0, Lcom/yawl/hooks/Cluster;->whole:Z
+
+    .line 57
+    iget-object p1, p0, Lcom/yawl/hooks/Cluster;->cluster:Lcom/hkmc/cluster/NavigationCluster;
+
+    invoke-virtual {p1, v2}, Lcom/hkmc/cluster/NavigationCluster;->responseNaviAliveStatus(Z)V
+
+    .line 58
+    iget-object p1, p0, Lcom/yawl/hooks/Cluster;->cluster:Lcom/hkmc/cluster/NavigationCluster;
+
+    invoke-virtual {p1, v2}, Lcom/hkmc/cluster/NavigationCluster;->updateOperationStatus(I)V
+
+    .line 59
+    iput-boolean v2, p0, Lcom/yawl/hooks/Cluster;->live:Z
+
+    .line 60
+    new-instance p1, Ljava/lang/StringBuilder;
+
+    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
+
+    iget-object v1, p0, Lcom/yawl/hooks/Cluster;->src:Ljava/lang/String;
+
+    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v1, ".guidance"
+
+    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+    const-string v1, "on"
+
+    invoke-static {p1, v1}, Lcom/yawl/hooks/Yawl;->ev(Ljava/lang/String;Ljava/lang/String;)V
+
+    .line 61
+    iget-object p1, p0, Lcom/yawl/hooks/Cluster;->src:Ljava/lang/String;
+
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    iget v0, p0, Lcom/yawl/hooks/Cluster;->want:I
+
+    if-ne v0, v2, :cond_98
+
+    const-string v0, "km"
+
+    goto :goto_a0
+
+    :cond_98
+    const/4 v3, 0x2
+
+    if-ne v0, v3, :cond_9e
+
+    .line 62
+    const-string v0, "miles"
+
+    goto :goto_a0
+
+    :cond_9e
+    const-string v0, "the phone\'s units"
+
+    :goto_a0
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v0, ")"
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    .line 61
+    invoke-static {p1, v0}, Lcom/yawl/hooks/Yawl;->step(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_af
+    .catchall {:try_start_53 .. :try_end_af} :catchall_b1
+
+    .line 63
+    monitor-exit p0
+
+    return v2
+
+    :catchall_b1
+    move-exception p1
+
+    :try_start_b2
+    monitor-exit p0
+    :try_end_b3
+    .catchall {:try_start_b2 .. :try_end_b3} :catchall_b1
+
+    throw p1
+.end method
+
+.method over(Z)V
+    .registers 14
+
+    .line 84
+    iget-boolean v0, p0, Lcom/yawl/hooks/Cluster;->live:Z
+
+    if-nez v0, :cond_5
+
+    goto :goto_16
+
+    :cond_5
+    const/4 v0, 0x0
+
+    .line 85
+    iput-boolean v0, p0, Lcom/yawl/hooks/Cluster;->live:Z
+
+    const/4 v1, -0x1
+
+    .line 86
+    iput v1, p0, Lcom/yawl/hooks/Cluster;->icon:I
+
+    const/4 v1, 0x0
+
+    .line 87
+    iput-object v1, p0, Lcom/yawl/hooks/Cluster;->choice:Ljava/lang/String;
+
+    iput-object v1, p0, Lcom/yawl/hooks/Cluster;->dest:Ljava/lang/String;
+
+    iput-object v1, p0, Lcom/yawl/hooks/Cluster;->road:Ljava/lang/String;
+
+    .line 88
+    iput-boolean v0, p0, Lcom/yawl/hooks/Cluster;->arrivalSaid:Z
+
+    if-eqz p1, :cond_17
+
+    :goto_16
+    return-void
+
+    .line 90
+    :cond_17
+    iget-object v2, p0, Lcom/yawl/hooks/Cluster;->cluster:Lcom/hkmc/cluster/NavigationCluster;
+
+    const/4 v10, 0x0
+
+    const/4 v11, -0x1
+
+    const/16 v3, 0x8
+
+    const/4 v4, 0x0
+
+    const/4 v5, 0x0
+
+    const/4 v6, 0x0
+
+    const/4 v7, -0x1
+
+    const/4 v8, 0x0
+
+    const/4 v9, 0x0
+
+    invoke-virtual/range {v2 .. v11}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo(IIFFIIIII)V
+
+    .line 91
+    iget-object p1, p0, Lcom/yawl/hooks/Cluster;->cluster:Lcom/hkmc/cluster/NavigationCluster;
+
+    invoke-virtual {p1, v0}, Lcom/hkmc/cluster/NavigationCluster;->responseNaviAliveStatus(Z)V
+
+    .line 92
+    iget-object p1, p0, Lcom/yawl/hooks/Cluster;->cluster:Lcom/hkmc/cluster/NavigationCluster;
+
+    const/4 v0, 0x1
+
+    invoke-virtual {p1, v0}, Lcom/hkmc/cluster/NavigationCluster;->updateOperationStatus(I)V
+
+    return-void
+.end method
+
+.method public declared-synchronized turn(ILjava/lang/String;IJLjava/lang/String;)V
+    .registers 32
+
+    move-object/from16 v1, p0
+
+    move-wide/from16 v2, p4
+
+    move-object/from16 v0, p6
+
+    const-string v12, " in "
+
+    const-string v13, "next: "
+
+    monitor-enter p0
+
+    .line 107
+    :try_start_b
+    iget-boolean v4, v1, Lcom/yawl/hooks/Cluster;->live:Z
+    :try_end_d
+    .catchall {:try_start_b .. :try_end_d} :catchall_e0
+
+    if-nez v4, :cond_11
+
+    monitor-exit p0
+
+    return-void
+
+    .line 108
+    :cond_11
+    :try_start_11
+    iget v4, v1, Lcom/yawl/hooks/Cluster;->want:I
+
+    move-object/from16 v5, p2
+
+    move/from16 v6, p3
+
+    invoke-static {v5, v6, v2, v3, v4}, Lcom/yawl/hooks/Turns;->distance(Ljava/lang/String;IJI)[F
+
+    move-result-object v4
+
+    iget v5, v1, Lcom/yawl/hooks/Cluster;->step:I
+
+    invoke-static {v4, v5}, Lcom/yawl/hooks/Turns;->rounded([FI)[F
+
+    move-result-object v14
+
+    const/4 v4, 0x0
+
+    if-nez v14, :cond_28
+
+    const/4 v5, 0x0
+
+    const/16 v19, 0x0
+
+    goto :goto_2c
+
+    .line 109
+    :cond_28
+    aget v5, v14, v4
+
+    move/from16 v19, v5
+
+    :goto_2c
+    if-nez v14, :cond_33
+
+    const/16 v5, 0xf
+
+    const/16 v9, 0xf
+
+    goto :goto_38
+
+    :cond_33
+    const/4 v5, 0x1
+
+    .line 110
+    aget v5, v14, v5
+
+    float-to-int v5, v5
+
+    move v9, v5
+
+    :goto_38
+    if-nez v14, :cond_3e
+
+    const/4 v4, -0x3
+
+    const/16 v20, -0x3
+
+    goto :goto_40
+
+    :cond_3e
+    const/16 v20, 0x0
+
+    :goto_40
+    const-wide/16 v4, 0x0
+
+    cmp-long v6, v2, v4
+
+    if-ltz v6, :cond_53
+
+    const-wide/16 v4, 0x1c9
+
+    cmp-long v6, v2, v4
+
+    if-gez v6, :cond_53
+
+    .line 111
+    invoke-static/range {p1 .. p1}, Lcom/yawl/hooks/Turns;->own(I)I
+
+    move-result v4
+
+    move/from16 v16, v4
+
+    goto :goto_56
+
+    :cond_53
+    const/4 v4, -0x1
+
+    const/16 v16, -0x1
+
+    :goto_56
+    if-gez v16, :cond_70
+
+    .line 113
+    iget-object v2, v1, Lcom/yawl/hooks/Cluster;->cluster:Lcom/hkmc/cluster/NavigationCluster;
+
+    invoke-static/range {p1 .. p1}, Lcom/yawl/hooks/Turns;->direction(I)I
+
+    move-result v3
+
+    int-to-float v5, v3
+
+    const/4 v10, 0x0
+
+    const/4 v11, -0x1
+
+    const v4, 0xffff
+
+    const/4 v8, 0x0
+
+    move/from16 v3, p1
+
+    move/from16 v6, v19
+
+    move/from16 v7, v20
+
+    invoke-virtual/range {v2 .. v11}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo(IIFFIIIII)V
+
+    move v4, v3
+
+    goto :goto_8a
+
+    :cond_70
+    move/from16 v4, p1
+
+    .line 115
+    iget-object v15, v1, Lcom/yawl/hooks/Cluster;->cluster:Lcom/hkmc/cluster/NavigationCluster;
+
+    invoke-static {v4}, Lcom/yawl/hooks/Turns;->ownWay(I)I
+
+    move-result v5
+
+    int-to-float v5, v5
+
+    invoke-static {v2, v3}, Lcom/yawl/hooks/Turns;->bar(J)I
+
+    move-result v23
+
+    const/16 v24, 0x0
+
+    const/16 v17, 0x0
+
+    const/16 v21, 0x0
+
+    move/from16 v18, v5
+
+    move/from16 v22, v9
+
+    invoke-virtual/range {v15 .. v24}, Lcom/hkmc/cluster/NavigationCluster;->updateTBTInfo(IIFFIIIII)V
+
+    :goto_8a
+    if-eqz v0, :cond_a9
+
+    .line 117
+    invoke-virtual {v0}, Ljava/lang/String;->length()I
+
+    move-result v2
+
+    if-lez v2, :cond_a9
+
+    iget-object v2, v1, Lcom/yawl/hooks/Cluster;->road:Ljava/lang/String;
+
+    invoke-virtual {v0, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-nez v2, :cond_a9
+
+    .line 118
+    new-instance v2, Lcom/hkmc/cluster/NavigationCluster$CrossroadName;
+
+    invoke-direct {v2}, Lcom/hkmc/cluster/NavigationCluster$CrossroadName;-><init>()V
+
+    .line 119
+    iput-object v0, v2, Lcom/hkmc/cluster/NavigationCluster$CrossroadName;->name:Ljava/lang/String;
+    :try_end_a1
+    .catchall {:try_start_11 .. :try_end_a1} :catchall_e0
+
+    .line 121
+    :try_start_a1
+    iget-object v3, v1, Lcom/yawl/hooks/Cluster;->cluster:Lcom/hkmc/cluster/NavigationCluster;
+
+    invoke-virtual {v3, v2}, Lcom/hkmc/cluster/NavigationCluster;->updateTPCrossroadName(Lcom/hkmc/cluster/NavigationCluster$CrossroadName;)V
+    :try_end_a6
+    .catch Ljava/lang/IllegalArgumentException; {:try_start_a1 .. :try_end_a6} :catch_a6
+    .catchall {:try_start_a1 .. :try_end_a6} :catchall_e0
+
+    .line 125
+    :catch_a6
+    :try_start_a6
+    iput-object v0, v1, Lcom/yawl/hooks/Cluster;->road:Ljava/lang/String;
+
+    goto :goto_af
+
+    .line 126
+    :cond_a9
+    iget v0, v1, Lcom/yawl/hooks/Cluster;->icon:I
+    :try_end_ab
+    .catchall {:try_start_a6 .. :try_end_ab} :catchall_e0
+
+    if-ne v4, v0, :cond_af
+
+    .line 127
+    monitor-exit p0
+
+    return-void
+
+    .line 129
+    :cond_af
+    :goto_af
+    :try_start_af
+    iput v4, v1, Lcom/yawl/hooks/Cluster;->icon:I
+
+    .line 130
+    iget-object v0, v1, Lcom/yawl/hooks/Cluster;->src:Ljava/lang/String;
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2, v13}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-static {v4}, Lcom/yawl/hooks/Turns;->name(I)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    if-nez v14, :cond_c4
+
+    const-string v3, ""
+
+    goto :goto_d4
+
+    :cond_c4
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3, v12}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-static {v14}, Lcom/yawl/hooks/Turns;->words([F)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v3
+
+    :goto_d4
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-static {v0, v2}, Lcom/yawl/hooks/Yawl;->step(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_de
+    .catchall {:try_start_af .. :try_end_de} :catchall_e0
+
+    .line 131
+    monitor-exit p0
+
+    return-void
+
+    :catchall_e0
+    move-exception v0
+
+    :try_start_e1
+    monitor-exit p0
+    :try_end_e2
+    .catchall {:try_start_e1 .. :try_end_e2} :catchall_e0
+
+    throw v0
+.end method
+
+N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1147
+.class public final Lcom/yawl/hooks/Turns;
+.super Ljava/lang/Object;
+.source "Turns.java"
+
+
+# static fields
+.field public static final ARRIVE:I = 0x70
+
+.field public static final ARRIVED:I = 0x3
+
+.field public static final ARRIVE_LEFT:I = 0x72
+
+.field public static final ARRIVE_RIGHT:I = 0x71
+
+.field public static final FEET:I = 0x3
+
+.field public static final FERRY:I = 0xb0
+
+.field public static final KILOMETERS:I = 0x1
+
+.field public static final LEFT:I = 0x46
+
+.field public static final MERGE:I = 0x56
+
+.field public static final METERS:I = 0x0
+
+.field public static final MILES:I = 0x2
+
+.field public static final NEAR:I = 0x1c9
+
+.field public static final NO_SCALE:I = 0xf
+
+.field public static final OFF_RAMP_LEFT:I = 0xa5
+
+.field public static final OFF_RAMP_RIGHT:I = 0xa4
+
+.field public static final ON_RAMP:I = 0xa0
+
+.field public static final RIGHT:I = 0x43
+
+.field public static final ROUNDABOUT_LEFT_HAND:I = 0xc0
+
+.field public static final ROUNDABOUT_RIGHT_HAND:I = 0x60
+
+.field public static final SHARP_LEFT:I = 0x45
+
+.field public static final SHARP_RIGHT:I = 0x44
+
+.field public static final SLIGHT_LEFT:I = 0x47
+
+.field public static final SLIGHT_RIGHT:I = 0x42
+
+.field public static final STRAIGHT:I = 0x41
+
+.field public static final UNITS_KM:I = 0x1
+
+.field public static final UNITS_MI:I = 0x2
+
+.field public static final UNITS_PHONE:I = 0x0
+
+.field public static final U_TURN_LEFT:I = 0x48
+
+.field public static final U_TURN_RIGHT:I = 0x49
+
+.field public static final YARDS:I = 0x4
+
+
+# direct methods
+.method private constructor <init>()V
+    .registers 1
+
+    .line 43
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+.method public static bar(J)I
+    .registers 4
+
+    const-wide/16 v0, 0xa
+
+    mul-long p0, p0, v0
+
+    const-wide/16 v0, 0x1c9
+
+    .line 121
+    div-long/2addr p0, v0
+
+    const-wide/16 v0, 0x1
+
+    invoke-static {v0, v1, p0, p1}, Ljava/lang/Math;->max(JJ)J
+
+    move-result-wide p0
+
+    long-to-int p1, p0
+
+    mul-int/lit8 p1, p1, 0xa
+
+    return p1
+.end method
+
+.method public static direction(I)I
+    .registers 2
+
+    packed-switch p0, :pswitch_data_28
+
+    const/16 v0, 0xc0
+
+    if-lt p0, v0, :cond_1b
+
+    sub-int/2addr p0, v0
+
+    goto :goto_1d
+
+    :pswitch_9
+    const/16 p0, 0x13b
+
+    return p0
+
+    :pswitch_c
+    const/16 p0, 0x10e
+
+    return p0
+
+    :pswitch_f
+    const/16 p0, 0xe1
+
+    return p0
+
+    :pswitch_12
+    const/16 p0, 0x87
+
+    return p0
+
+    :pswitch_15
+    const/16 p0, 0x5a
+
+    return p0
+
+    :pswitch_18
+    const/16 p0, 0x2d
+
+    return p0
+
+    :cond_1b
+    add-int/lit8 p0, p0, -0x60
+
+    :goto_1d
+    if-ltz p0, :cond_26
+
+    const/16 v0, 0xc
+
+    if-ge p0, v0, :cond_26
+
+    mul-int/lit8 p0, p0, 0x1e
+
+    return p0
+
+    :cond_26
+    const/4 p0, 0x0
+
+    return p0
+
+    :pswitch_data_28
+    .packed-switch 0x42
+        :pswitch_18
+        :pswitch_15
+        :pswitch_12
+        :pswitch_f
+        :pswitch_c
+        :pswitch_9
+        :pswitch_c
+        :pswitch_c
+    .end packed-switch
+.end method
+
+.method public static distance(Ljava/lang/String;IJI)[F
+    .registers 9
+
+    const/4 v0, 0x0
+
+    const/4 v1, 0x1
+
+    if-eqz p4, :cond_f
+
+    if-ne p4, v1, :cond_8
+
+    const/4 v2, 0x1
+
+    goto :goto_9
+
+    :cond_8
+    const/4 v2, 0x0
+
+    .line 175
+    :goto_9
+    invoke-static {p1}, Lcom/yawl/hooks/Turns;->metric(I)Z
+
+    move-result v3
+
+    if-ne v2, v3, :cond_25
+
+    :cond_f
+    const/16 v2, 0xf
+
+    if-eq p1, v2, :cond_25
+
+    .line 177
+    invoke-static {p0}, Lcom/yawl/hooks/Turns;->number(Ljava/lang/String;)F
+
+    move-result p0
+
+    const/4 v2, 0x0
+
+    cmpl-float v2, p0, v2
+
+    if-ltz v2, :cond_25
+
+    int-to-float p1, p1
+
+    const/4 p2, 0x2
+
+    .line 178
+    new-array p2, p2, [F
+
+    aput p0, p2, v0
+
+    aput p1, p2, v1
+
+    return-object p2
+
+    :cond_25
+    const-wide/16 v2, 0x0
+
+    cmp-long p0, p2, v2
+
+    if-gez p0, :cond_2d
+
+    const/4 p0, 0x0
+
+    return-object p0
+
+    :cond_2d
+    if-nez p4, :cond_36
+
+    .line 181
+    invoke-static {p1}, Lcom/yawl/hooks/Turns;->metric(I)Z
+
+    move-result p0
+
+    if-eqz p0, :cond_3d
+
+    goto :goto_38
+
+    :cond_36
+    if-ne p4, v1, :cond_3d
+
+    :goto_38
+    invoke-static {p2, p3}, Lcom/yawl/hooks/Turns;->metric(J)[F
+
+    move-result-object p0
+
+    return-object p0
+
+    :cond_3d
+    invoke-static {p2, p3}, Lcom/yawl/hooks/Turns;->imperial(J)[F
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+.method static imperial(J)[F
+    .registers 6
+
+    long-to-float p0, p0
+
+    const p1, 0x4051f948
+
+    mul-float p1, p1, p0
+
+    const/high16 v0, 0x447a0000    # 1000.0f
+
+    const/4 v1, 0x1
+
+    const/4 v2, 0x0
+
+    const/4 v3, 0x2
+
+    cmpg-float v0, p1, v0
+
+    if-gez v0, :cond_22
+
+    const/high16 p0, 0x41200000    # 10.0f
+
+    div-float/2addr p1, p0
+
+    .line 200
+    invoke-static {p1}, Ljava/lang/Math;->round(F)I
+
+    move-result p0
+
+    mul-int/lit8 p0, p0, 0xa
+
+    int-to-float p0, p0
+
+    new-array p1, v3, [F
+
+    aput p0, p1, v2
+
+    const/high16 p0, 0x40400000    # 3.0f
+
+    aput p0, p1, v1
+
+    return-object p1
+
+    :cond_22
+    const p1, 0x44c92b02
+
+    div-float/2addr p0, p1
+
+    .line 201
+    invoke-static {p0}, Lcom/yawl/hooks/Turns;->tenths(F)F
+
+    move-result p0
+
+    new-array p1, v3, [F
+
+    aput p0, p1, v2
+
+    const/high16 p0, 0x40000000    # 2.0f
+
+    aput p0, p1, v1
+
+    return-object p1
+.end method
+
+.method private static metric(I)Z
+    .registers 2
+
+    const/4 v0, 0x1
+
+    if-eqz p0, :cond_8
+
+    if-ne p0, v0, :cond_6
+
+    goto :goto_8
+
+    :cond_6
+    const/4 p0, 0x0
+
+    return p0
+
+    :cond_8
+    :goto_8
+    return v0
+.end method
+
+.method static metric(J)[F
+    .registers 8
+
+    const-wide/16 v0, 0x3e8
+
+    const/4 v2, 0x1
+
+    const/4 v3, 0x0
+
+    const/4 v4, 0x2
+
+    cmp-long v5, p0, v0
+
+    if-gez v5, :cond_1c
+
+    long-to-float p0, p0
+
+    const/high16 p1, 0x41200000    # 10.0f
+
+    div-float/2addr p0, p1
+
+    .line 193
+    invoke-static {p0}, Ljava/lang/Math;->round(F)I
+
+    move-result p0
+
+    mul-int/lit8 p0, p0, 0xa
+
+    int-to-float p0, p0
+
+    new-array p1, v4, [F
+
+    aput p0, p1, v3
+
+    const/4 p0, 0x0
+
+    aput p0, p1, v2
+
+    return-object p1
+
+    :cond_1c
+    long-to-float p0, p0
+
+    const/high16 p1, 0x447a0000    # 1000.0f
+
+    div-float/2addr p0, p1
+
+    .line 194
+    invoke-static {p0}, Lcom/yawl/hooks/Turns;->tenths(F)F
+
+    move-result p0
+
+    new-array p1, v4, [F
+
+    aput p0, p1, v3
+
+    const/high16 p0, 0x3f800000    # 1.0f
+
+    aput p0, p1, v2
+
+    return-object p1
+.end method
+
+.method public static name(I)Ljava/lang/String;
+    .registers 2
+
+    const/4 v0, 0x3
+
+    if-eq p0, v0, :cond_4a
+
+    const/16 v0, 0x56
+
+    if-eq p0, v0, :cond_47
+
+    const/16 v0, 0xa0
+
+    if-eq p0, v0, :cond_44
+
+    const/16 v0, 0xb0
+
+    if-eq p0, v0, :cond_41
+
+    const/16 v0, 0xa4
+
+    if-eq p0, v0, :cond_3e
+
+    const/16 v0, 0xa5
+
+    if-eq p0, v0, :cond_3b
+
+    packed-switch p0, :pswitch_data_4e
+
+    packed-switch p0, :pswitch_data_64
+
+    .line 161
+    const-string p0, "roundabout"
+
+    return-object p0
+
+    .line 149
+    :pswitch_20
+    const-string p0, "destination"
+
+    return-object p0
+
+    .line 143
+    :pswitch_23
+    const-string p0, "U-turn"
+
+    return-object p0
+
+    .line 140
+    :pswitch_26
+    const-string p0, "slight left"
+
+    return-object p0
+
+    .line 138
+    :pswitch_29
+    const-string p0, "left"
+
+    return-object p0
+
+    .line 136
+    :pswitch_2c
+    const-string p0, "sharp left"
+
+    return-object p0
+
+    .line 134
+    :pswitch_2f
+    const-string p0, "sharp right"
+
+    return-object p0
+
+    .line 132
+    :pswitch_32
+    const-string p0, "right"
+
+    return-object p0
+
+    .line 130
+    :pswitch_35
+    const-string p0, "slight right"
+
+    return-object p0
+
+    .line 128
+    :pswitch_38
+    const-string p0, "straight on"
+
+    return-object p0
+
+    .line 157
+    :cond_3b
+    const-string p0, "exit left"
+
+    return-object p0
+
+    .line 155
+    :cond_3e
+    const-string p0, "exit right"
+
+    return-object p0
+
+    .line 159
+    :cond_41
+    const-string p0, "ferry"
+
+    return-object p0
+
+    .line 153
+    :cond_44
+    const-string p0, "on-ramp"
+
+    return-object p0
+
+    .line 145
+    :cond_47
+    const-string p0, "merge"
+
+    return-object p0
+
+    .line 151
+    :cond_4a
+    const-string p0, "arrived"
+
+    return-object p0
+
+    nop
+
+    :pswitch_data_4e
+    .packed-switch 0x41
+        :pswitch_38
+        :pswitch_35
+        :pswitch_32
+        :pswitch_2f
+        :pswitch_2c
+        :pswitch_29
+        :pswitch_26
+        :pswitch_23
+        :pswitch_23
+    .end packed-switch
+
+    :pswitch_data_64
+    .packed-switch 0x70
+        :pswitch_20
+        :pswitch_20
+        :pswitch_20
+    .end packed-switch
+.end method
+
+.method static number(Ljava/lang/String;)F
+    .registers 4
+
+    const/high16 v0, -0x40800000    # -1.0f
+
+    if-nez p0, :cond_5
+
+    return v0
+
+    .line 211
+    :cond_5
+    invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object p0
+
+    .line 213
+    const-string v1, "[1-9][0-9]{0,2}(,[0-9]{3})+"
+
+    invoke-virtual {p0, v1}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_1a
+
+    const-string v1, ","
+
+    const-string v2, ""
+
+    invoke-virtual {p0, v1, v2}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+
+    move-result-object p0
+
+    goto :goto_22
+
+    :cond_1a
+    const/16 v1, 0x2c
+
+    const/16 v2, 0x2e
+
+    invoke-virtual {p0, v1, v2}, Ljava/lang/String;->replace(CC)Ljava/lang/String;
+
+    move-result-object p0
+
+    .line 214
+    :goto_22
+    invoke-virtual {p0}, Ljava/lang/String;->length()I
+
+    move-result v1
+
+    if-nez v1, :cond_29
+
+    return v0
+
+    .line 216
+    :cond_29
+    :try_start_29
+    invoke-static {p0}, Ljava/lang/Float;->parseFloat(Ljava/lang/String;)F
+
+    move-result p0
+
+    .line 217
+    invoke-static {p0}, Ljava/lang/Float;->isNaN(F)Z
+
+    move-result v1
+
+    if-nez v1, :cond_40
+
+    invoke-static {p0}, Ljava/lang/Float;->isInfinite(F)Z
+
+    move-result v1
+    :try_end_37
+    .catch Ljava/lang/NumberFormatException; {:try_start_29 .. :try_end_37} :catch_40
+
+    if-nez v1, :cond_40
+
+    const/4 v1, 0x0
+
+    cmpg-float v1, p0, v1
+
+    if-gez v1, :cond_3f
+
+    goto :goto_40
+
+    :cond_3f
+    return p0
+
+    :catch_40
+    :cond_40
+    :goto_40
+    return v0
+.end method
+
+.method public static own(I)I
+    .registers 2
+
+    const/16 v0, 0xa4
+
+    if-eq p0, v0, :cond_2c
+
+    const/16 v0, 0xa5
+
+    if-eq p0, v0, :cond_29
+
+    packed-switch p0, :pswitch_data_30
+
+    const/16 v0, 0xc0
+
+    if-lt p0, v0, :cond_16
+
+    const/16 v0, 0xcc
+
+    if-ge p0, v0, :cond_16
+
+    const/16 p0, 0x21
+
+    return p0
+
+    :cond_16
+    const/16 v0, 0x60
+
+    if-lt p0, v0, :cond_21
+
+    const/16 v0, 0x6c
+
+    if-ge p0, v0, :cond_21
+
+    const/16 p0, 0x20
+
+    return p0
+
+    :cond_21
+    const/4 p0, -0x1
+
+    return p0
+
+    :pswitch_23
+    const/16 p0, 0x1f
+
+    return p0
+
+    :pswitch_26
+    const/16 p0, 0xd
+
+    return p0
+
+    :cond_29
+    const/16 p0, 0x12
+
+    return p0
+
+    :cond_2c
+    const/16 p0, 0x11
+
+    return p0
+
+    nop
+
+    :pswitch_data_30
+    .packed-switch 0x41
+        :pswitch_26
+        :pswitch_26
+        :pswitch_26
+        :pswitch_26
+        :pswitch_26
+        :pswitch_26
+        :pswitch_26
+        :pswitch_23
+        :pswitch_23
+    .end packed-switch
+.end method
+
+.method public static ownWay(I)I
+    .registers 2
+
+    const/16 v0, 0xa4
+
+    if-eq p0, v0, :cond_1b
+
+    const/16 v0, 0x49
+
+    if-ne p0, v0, :cond_9
+
+    goto :goto_1b
+
+    :cond_9
+    const/16 v0, 0xa5
+
+    if-ne p0, v0, :cond_10
+
+    const/16 p0, 0x10e
+
+    return p0
+
+    .line 116
+    :cond_10
+    invoke-static {p0}, Lcom/yawl/hooks/Turns;->direction(I)I
+
+    move-result p0
+
+    add-int/lit8 p0, p0, 0x16
+
+    div-int/lit8 p0, p0, 0x2d
+
+    mul-int/lit8 p0, p0, 0x2d
+
+    return p0
+
+    :cond_1b
+    :goto_1b
+    const/16 p0, 0x5a
+
+    return p0
+.end method
+
+.method public static roundabout(ZI)I
+    .registers 3
+
+    .line 57
+    rem-int/lit16 p1, p1, 0x168
+
+    add-int/lit16 p1, p1, 0x168
+
+    rem-int/lit16 p1, p1, 0x168
+
+    add-int/lit8 p1, p1, 0xf
+
+    .line 58
+    div-int/lit8 p1, p1, 0x1e
+
+    rem-int/lit8 p1, p1, 0xc
+
+    const/4 v0, 0x7
+
+    if-eq p1, v0, :cond_13
+
+    const/16 v0, 0xa
+
+    if-ne p1, v0, :cond_15
+
+    :cond_13
+    add-int/lit8 p1, p1, 0x1
+
+    :cond_15
+    if-eqz p0, :cond_1a
+
+    const/16 p0, 0xc0
+
+    goto :goto_1c
+
+    :cond_1a
+    const/16 p0, 0x60
+
+    :goto_1c
+    add-int/2addr p0, p1
+
+    return p0
+.end method
+
+.method public static rounded([FI)[F
+    .registers 7
+
+    if-eqz p0, :cond_2a
+
+    if-lez p1, :cond_2a
+
+    const/4 v0, 0x0
+
+    .line 186
+    aget v1, p0, v0
+
+    const/4 v2, 0x0
+
+    cmpl-float v2, v1, v2
+
+    if-lez v2, :cond_2a
+
+    const/4 v2, 0x1
+
+    aget v3, p0, v2
+
+    const/high16 v4, 0x3f800000    # 1.0f
+
+    cmpl-float v4, v3, v4
+
+    if-eqz v4, :cond_2a
+
+    const/high16 v4, 0x40000000    # 2.0f
+
+    cmpl-float v3, v3, v4
+
+    if-eqz v3, :cond_2a
+
+    int-to-float v3, p1
+
+    div-float/2addr v1, v3
+
+    .line 187
+    invoke-static {v1}, Ljava/lang/Math;->round(F)I
+
+    move-result v1
+
+    invoke-static {v2, v1}, Ljava/lang/Math;->max(II)I
+
+    move-result v1
+
+    mul-int v1, v1, p1
+
+    int-to-float p1, v1
+
+    aput p1, p0, v0
+
+    :cond_2a
+    return-object p0
+.end method
+
+.method private static tenths(F)F
+    .registers 2
+
+    const/high16 v0, 0x42c80000    # 100.0f
+
+    cmpl-float v0, p0, v0
+
+    if-ltz v0, :cond_c
+
+    .line 205
+    invoke-static {p0}, Ljava/lang/Math;->round(F)I
+
+    move-result p0
+
+    int-to-float p0, p0
+
+    return p0
+
+    :cond_c
+    const/high16 v0, 0x41200000    # 10.0f
+
+    mul-float p0, p0, v0
+
+    invoke-static {p0}, Ljava/lang/Math;->round(F)I
+
+    move-result p0
+
+    int-to-float p0, p0
+
+    div-float/2addr p0, v0
+
+    return p0
+.end method
+
+.method public static turn(I)I
+    .registers 3
+
+    .line 47
+    invoke-static {p0}, Ljava/lang/Math;->abs(I)I
+
+    move-result v0
+
+    const/16 v1, 0x14
+
+    if-ge v0, v1, :cond_b
+
+    const/16 p0, 0x41
+
+    return p0
+
+    :cond_b
+    const/16 v1, 0x3c
+
+    if-ge v0, v1, :cond_17
+
+    if-gez p0, :cond_14
+
+    const/16 p0, 0x47
+
+    return p0
+
+    :cond_14
+    const/16 p0, 0x42
+
+    return p0
+
+    :cond_17
+    const/16 v1, 0x78
+
+    if-gt v0, v1, :cond_23
+
+    if-gez p0, :cond_20
+
+    const/16 p0, 0x46
+
+    return p0
+
+    :cond_20
+    const/16 p0, 0x43
+
+    return p0
+
+    :cond_23
+    const/16 v1, 0xaa
+
+    if-ge v0, v1, :cond_2f
+
+    if-gez p0, :cond_2c
+
+    const/16 p0, 0x45
+
+    return p0
+
+    :cond_2c
+    const/16 p0, 0x44
+
+    return p0
+
+    :cond_2f
+    if-gez p0, :cond_34
+
+    const/16 p0, 0x48
+
+    return p0
+
+    :cond_34
+    const/16 p0, 0x49
+
+    return p0
+.end method
+
+.method public static units(Ljava/lang/String;I)I
+    .registers 4
+
+    .line 233
+    const-string v0, "km"
+
+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    const/4 v1, 0x1
+
+    if-eqz v0, :cond_a
+
+    return v1
+
+    .line 234
+    :cond_a
+    const-string v0, "mi"
+
+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p0
+
+    const/4 v0, 0x2
+
+    if-eqz p0, :cond_14
+
+    return v0
+
+    :cond_14
+    if-ne p1, v1, :cond_17
+
+    return v0
+
+    :cond_17
+    if-nez p1, :cond_1a
+
+    return v1
+
+    :cond_1a
+    const/4 p0, 0x0
+
+    return p0
+.end method
+
+.method static words([F)Ljava/lang/String;
+    .registers 4
+
+    if-nez p0, :cond_5
+
+    .line 225
+    const-string p0, ""
+
+    return-object p0
+
+    :cond_5
+    const/4 v0, 0x0
+
+    .line 226
+    aget v1, p0, v0
+
+    invoke-static {v1}, Ljava/lang/Math;->round(F)I
+
+    move-result v2
+
+    int-to-float v2, v2
+
+    cmpl-float v1, v1, v2
+
+    if-nez v1, :cond_1c
+
+    aget v0, p0, v0
+
+    invoke-static {v0}, Ljava/lang/Math;->round(F)I
+
+    move-result v0
+
+    invoke-static {v0}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
+
+    move-result-object v0
+
+    goto :goto_22
+
+    :cond_1c
+    aget v0, p0, v0
+
+    invoke-static {v0}, Ljava/lang/String;->valueOf(F)Ljava/lang/String;
+
+    move-result-object v0
+
+    :goto_22
+    const/4 v1, 0x1
+
+    .line 227
+    aget p0, p0, v1
+
+    float-to-int p0, p0
+
+    .line 228
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    if-nez p0, :cond_33
+
+    const-string p0, " m"
+
+    goto :goto_46
+
+    :cond_33
+    if-ne p0, v1, :cond_38
+
+    const-string p0, " km"
+
+    goto :goto_46
+
+    :cond_38
+    const/4 v0, 0x2
+
+    if-ne p0, v0, :cond_3e
+
+    const-string p0, " mi"
+
+    goto :goto_46
+
+    :cond_3e
+    const/4 v0, 0x3
+
+    if-ne p0, v0, :cond_44
+
+    const-string p0, " ft"
+
+    goto :goto_46
+
+    :cond_44
+    const-string p0, " yd"
+
+    :goto_46
+    invoke-virtual {v2, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+N Lcom/yawl/hooks/Yawl$1; com/yawl/hooks/Yawl$1.smali 70
+.class Lcom/yawl/hooks/Yawl$1;
+.super Landroid/content/BroadcastReceiver;
+.source "Yawl.java"
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/yawl/hooks/Yawl;->listen(Landroid/content/Context;Lcom/yawl/hooks/Yawl$Cmd;)V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x0
+    name = null
+.end annotation
+
+
+# instance fields
+.field final synthetic val$cmd:Lcom/yawl/hooks/Yawl$Cmd;
+
+
+# direct methods
+.method constructor <init>(Lcom/yawl/hooks/Yawl$Cmd;)V
+    .registers 2
+
+    .line 153
+    iput-object p1, p0, Lcom/yawl/hooks/Yawl$1;->val$cmd:Lcom/yawl/hooks/Yawl$Cmd;
+
+    invoke-direct {p0}, Landroid/content/BroadcastReceiver;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+    .registers 4
+
+    .line 156
+    const-string p1, "do"
+
+    invoke-virtual {p2, p1}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p1
+
+    if-nez p1, :cond_9
+
+    return-void
+
+    .line 159
+    :cond_9
+    :try_start_9
+    iget-object v0, p0, Lcom/yawl/hooks/Yawl$1;->val$cmd:Lcom/yawl/hooks/Yawl$Cmd;
+
+    invoke-interface {v0, p1, p2}, Lcom/yawl/hooks/Yawl$Cmd;->on(Ljava/lang/String;Landroid/content/Intent;)V
+    :try_end_e
+    .catch Ljava/lang/RuntimeException; {:try_start_9 .. :try_end_e} :catch_f
+
+    return-void
+
+    :catch_f
+    move-exception p2
+
+    .line 161
+    const-string v0, "cmd"
+
+    invoke-static {v0, p1, p2}, Lcom/yawl/hooks/Yawl;->warn(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+
+    return-void
+.end method
+
+N Lcom/yawl/hooks/Yawl$2; com/yawl/hooks/Yawl$2.smali 54
+.class Lcom/yawl/hooks/Yawl$2;
+.super Ljava/lang/Object;
+.source "Yawl.java"
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/yawl/hooks/Yawl;->send(Ljava/lang/String;)V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x0
+    name = null
+.end annotation
+
+
+# instance fields
+.field final synthetic val$line:Ljava/lang/String;
+
+
+# direct methods
+.method constructor <init>(Ljava/lang/String;)V
+    .registers 2
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()V"
+        }
+    .end annotation
+
+    .line 181
+    iput-object p1, p0, Lcom/yawl/hooks/Yawl$2;->val$line:Ljava/lang/String;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public run()V
+    .registers 2
+
+    .line 184
+    iget-object v0, p0, Lcom/yawl/hooks/Yawl$2;->val$line:Ljava/lang/String;
+
+    # invokes: Lcom/yawl/hooks/Yawl;->write(Ljava/lang/String;)V
+    invoke-static {v0}, Lcom/yawl/hooks/Yawl;->access$000(Ljava/lang/String;)V
+
+    return-void
+.end method
+
+N Lcom/yawl/hooks/Yawl$Cmd; com/yawl/hooks/Yawl$Cmd.smali 20
+.class public interface abstract Lcom/yawl/hooks/Yawl$Cmd;
+.super Ljava/lang/Object;
+.source "Yawl.java"
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/yawl/hooks/Yawl;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x609
+    name = "Cmd"
+.end annotation
+
+
+# virtual methods
+.method public abstract on(Ljava/lang/String;Landroid/content/Intent;)V
+.end method
+
+N Lcom/yawl/hooks/Yawl; com/yawl/hooks/Yawl.smali 911
+.class public final Lcom/yawl/hooks/Yawl;
+.super Ljava/lang/Object;
+.source "Yawl.java"
+
+
+# annotations
+.annotation system Ldalvik/annotation/MemberClasses;
+    value = {
+        Lcom/yawl/hooks/Yawl$Cmd;
+    }
+.end annotation
+
+
+# static fields
+.field public static final ADDON_API:I = 0x1
+
+.field private static final CMD:Ljava/lang/String; = "com.yawl.wireless.CMD"
+
+.field private static final CMD_PERMISSION:Ljava/lang/String; = "android.permission.CONNECTIVITY_INTERNAL"
+
+.field private static final CONF:Ljava/lang/String; = "/data/nemesis/yawl/wireless.conf"
+
+.field private static final SOCKET:Ljava/lang/String; = "yawl"
+
+.field public static final TAG:Ljava/lang/String; = "YAWL"
+
+.field private static final addons:Ljava/util/Map;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/Map<",
+            "Ljava/lang/String;",
+            "Ljava/lang/reflect/Method;",
+            ">;"
+        }
+    .end annotation
+.end field
+
+.field private static bus:Landroid/os/Handler;
+
+.field private static conf:Ljava/util/Map;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/Map<",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+.end field
+
+.field private static confStamp:J
+
+
+# direct methods
+.method static constructor <clinit>()V
+    .registers 1
+
+    .line 50
+    new-instance v0, Ljava/util/HashMap;
+
+    invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
+
+    sput-object v0, Lcom/yawl/hooks/Yawl;->addons:Ljava/util/Map;
+
+    return-void
+.end method
+
+.method private constructor <init>()V
+    .registers 1
+
+    .line 52
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+.method static synthetic access$000(Ljava/lang/String;)V
+    .registers 1
+
+    .line 32
+    invoke-static {p0}, Lcom/yawl/hooks/Yawl;->write(Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method public static addon(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+    .registers 11
+
+    const-string v0, ", these are 1: it stays off until both packages match"
+
+    .line 114
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const/16 v2, 0x2e
+
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    .line 116
+    sget-object v2, Lcom/yawl/hooks/Yawl;->addons:Ljava/util/Map;
+
+    monitor-enter v2
+
+    .line 117
+    :try_start_19
+    invoke-interface {v2, v1}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
+
+    move-result v3
+    :try_end_1d
+    .catchall {:try_start_19 .. :try_end_1d} :catchall_8a
+
+    const/4 v4, 0x0
+
+    const/4 v5, 0x1
+
+    const/4 v6, 0x0
+
+    if-nez v3, :cond_6e
+
+    .line 120
+    :try_start_22
+    const-class v3, Lcom/yawl/hooks/Yawl;
+
+    invoke-virtual {v3}, Ljava/lang/Class;->getClassLoader()Ljava/lang/ClassLoader;
+
+    move-result-object v3
+
+    invoke-static {p0, v5, v3}, Ljava/lang/Class;->forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;
+
+    move-result-object v3
+
+    .line 121
+    const-string v7, "YAWL_API"
+
+    invoke-virtual {v3, v7}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
+
+    move-result-object v7
+
+    invoke-virtual {v7, v6}, Ljava/lang/reflect/Field;->getInt(Ljava/lang/Object;)I
+
+    move-result v7
+
+    if-ne v7, v5, :cond_43
+
+    .line 123
+    new-array p0, v5, [Ljava/lang/Class;
+
+    const-class v0, Ljava/lang/Object;
+
+    aput-object v0, p0, v4
+
+    invoke-virtual {v3, p1, p0}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+
+    move-result-object p0
+
+    goto :goto_69
+
+    .line 124
+    :cond_43
+    invoke-interface {v2, p0}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
+
+    move-result p1
+
+    if-nez p1, :cond_68
+
+    .line 125
+    invoke-interface {v2, p0, v6}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 126
+    const-string p1, "addons"
+
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v3, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string p0, " is built for hook points "
+
+    invoke-virtual {v3, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3, v7}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-static {p1, p0}, Lcom/yawl/hooks/Yawl;->step(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_68
+    .catchall {:try_start_22 .. :try_end_68} :catchall_68
+
+    :catchall_68
+    :cond_68
+    move-object p0, v6
+
+    .line 132
+    :goto_69
+    :try_start_69
+    sget-object p1, Lcom/yawl/hooks/Yawl;->addons:Ljava/util/Map;
+
+    invoke-interface {p1, v1, p0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 134
+    :cond_6e
+    sget-object p0, Lcom/yawl/hooks/Yawl;->addons:Ljava/util/Map;
+
+    invoke-interface {p0, v1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object p0
+
+    check-cast p0, Ljava/lang/reflect/Method;
+
+    .line 135
+    monitor-exit v2
+    :try_end_77
+    .catchall {:try_start_69 .. :try_end_77} :catchall_8a
+
+    if-nez p0, :cond_7a
+
+    return-object v6
+
+    .line 138
+    :cond_7a
+    :try_start_7a
+    new-array p1, v5, [Ljava/lang/Object;
+
+    aput-object p2, p1, v4
+
+    invoke-virtual {p0, v6, p1}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object p0
+    :try_end_82
+    .catchall {:try_start_7a .. :try_end_82} :catchall_83
+
+    return-object p0
+
+    :catchall_83
+    move-exception p0
+
+    .line 140
+    const-string p1, "addon"
+
+    invoke-static {p1, v1, p0}, Lcom/yawl/hooks/Yawl;->warn(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+
+    return-object v6
+
+    :catchall_8a
+    move-exception p0
+
+    .line 135
+    :try_start_8b
+    monitor-exit v2
+    :try_end_8c
+    .catchall {:try_start_8b .. :try_end_8c} :catchall_8a
+
+    throw p0
+.end method
+
+.method public static declared-synchronized bus()Landroid/os/Handler;
+    .registers 3
+
+    const-class v0, Lcom/yawl/hooks/Yawl;
+
+    monitor-enter v0
+
+    .line 172
+    :try_start_3
+    sget-object v1, Lcom/yawl/hooks/Yawl;->bus:Landroid/os/Handler;
+
+    if-nez v1, :cond_1c
+
+    .line 173
+    new-instance v1, Landroid/os/HandlerThread;
+
+    const-string v2, "yawl"
+
+    invoke-direct {v1, v2}, Landroid/os/HandlerThread;-><init>(Ljava/lang/String;)V
+
+    .line 174
+    invoke-virtual {v1}, Landroid/os/HandlerThread;->start()V
+
+    .line 175
+    new-instance v2, Landroid/os/Handler;
+
+    invoke-virtual {v1}, Landroid/os/HandlerThread;->getLooper()Landroid/os/Looper;
+
+    move-result-object v1
+
+    invoke-direct {v2, v1}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
+
+    sput-object v2, Lcom/yawl/hooks/Yawl;->bus:Landroid/os/Handler;
+
+    .line 177
+    :cond_1c
+    sget-object v1, Lcom/yawl/hooks/Yawl;->bus:Landroid/os/Handler;
+    :try_end_1e
+    .catchall {:try_start_3 .. :try_end_1e} :catchall_20
+
+    monitor-exit v0
+
+    return-object v1
+
+    :catchall_20
+    move-exception v1
+
+    :try_start_21
+    monitor-exit v0
+    :try_end_22
+    .catchall {:try_start_21 .. :try_end_22} :catchall_20
+
+    throw v1
+.end method
+
+.method public static conf(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    .registers 3
+
+    .line 80
+    invoke-static {}, Lcom/yawl/hooks/Yawl;->conf()Ljava/util/Map;
+
+    move-result-object v0
+
+    invoke-interface {v0, p0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object p0
+
+    check-cast p0, Ljava/lang/String;
+
+    if-nez p0, :cond_d
+
+    return-object p1
+
+    :cond_d
+    return-object p0
+.end method
+
+.method private static declared-synchronized conf()Ljava/util/Map;
+    .registers 8
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()",
+            "Ljava/util/Map<",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+
+    const-class v0, Lcom/yawl/hooks/Yawl;
+
+    monitor-enter v0
+
+    .line 85
+    :try_start_3
+    new-instance v1, Ljava/io/File;
+
+    const-string v2, "/data/nemesis/yawl/wireless.conf"
+
+    invoke-direct {v1, v2}, Ljava/io/File;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v1}, Ljava/io/File;->lastModified()J
+
+    move-result-wide v1
+
+    .line 86
+    sget-object v3, Lcom/yawl/hooks/Yawl;->conf:Ljava/util/Map;
+
+    if-eqz v3, :cond_1a
+
+    sget-wide v4, Lcom/yawl/hooks/Yawl;->confStamp:J
+    :try_end_14
+    .catchall {:try_start_3 .. :try_end_14} :catchall_7b
+
+    cmp-long v6, v1, v4
+
+    if-nez v6, :cond_1a
+
+    monitor-exit v0
+
+    return-object v3
+
+    .line 87
+    :cond_1a
+    :try_start_1a
+    sput-wide v1, Lcom/yawl/hooks/Yawl;->confStamp:J
+
+    .line 88
+    new-instance v1, Ljava/util/HashMap;
+
+    invoke-direct {v1}, Ljava/util/HashMap;-><init>()V
+
+    sput-object v1, Lcom/yawl/hooks/Yawl;->conf:Ljava/util/Map;
+    :try_end_23
+    .catchall {:try_start_1a .. :try_end_23} :catchall_7b
+
+    const/4 v1, 0x0
+
+    .line 91
+    :try_start_24
+    new-instance v2, Ljava/io/BufferedReader;
+
+    new-instance v3, Ljava/io/InputStreamReader;
+
+    new-instance v4, Ljava/io/FileInputStream;
+
+    const-string v5, "/data/nemesis/yawl/wireless.conf"
+
+    invoke-direct {v4, v5}, Ljava/io/FileInputStream;-><init>(Ljava/lang/String;)V
+
+    const-string v5, "UTF-8"
+
+    invoke-direct {v3, v4, v5}, Ljava/io/InputStreamReader;-><init>(Ljava/io/InputStream;Ljava/lang/String;)V
+
+    invoke-direct {v2, v3}, Ljava/io/BufferedReader;-><init>(Ljava/io/Reader;)V
+    :try_end_37
+    .catch Ljava/io/IOException; {:try_start_24 .. :try_end_37} :catch_71
+    .catchall {:try_start_24 .. :try_end_37} :catchall_67
+
+    .line 92
+    :cond_37
+    :goto_37
+    :try_start_37
+    invoke-virtual {v2}, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_5e
+
+    const/16 v3, 0x3d
+
+    .line 93
+    invoke-virtual {v1, v3}, Ljava/lang/String;->indexOf(I)I
+
+    move-result v3
+
+    if-lez v3, :cond_37
+
+    .line 94
+    sget-object v4, Lcom/yawl/hooks/Yawl;->conf:Ljava/util/Map;
+
+    const/4 v5, 0x0
+
+    invoke-virtual {v1, v5, v3}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-virtual {v5}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v5
+
+    add-int/lit8 v3, v3, 0x1
+
+    invoke-virtual {v1, v3}, Ljava/lang/String;->substring(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-interface {v4, v5, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    :try_end_5d
+    .catch Ljava/io/IOException; {:try_start_37 .. :try_end_5d} :catch_64
+    .catchall {:try_start_37 .. :try_end_5d} :catchall_62
+
+    goto :goto_37
+
+    .line 100
+    :cond_5e
+    :try_start_5e
+    invoke-virtual {v2}, Ljava/io/BufferedReader;->close()V
+    :try_end_61
+    .catch Ljava/io/IOException; {:try_start_5e .. :try_end_61} :catch_77
+    .catchall {:try_start_5e .. :try_end_61} :catchall_7b
+
+    goto :goto_77
+
+    :catchall_62
+    move-exception v1
+
+    goto :goto_6b
+
+    :catch_64
+    nop
+
+    move-object v1, v2
+
+    goto :goto_72
+
+    :catchall_67
+    move-exception v2
+
+    move-object v7, v2
+
+    move-object v2, v1
+
+    move-object v1, v7
+
+    :goto_6b
+    if-eqz v2, :cond_70
+
+    :try_start_6d
+    invoke-virtual {v2}, Ljava/io/BufferedReader;->close()V
+    :try_end_70
+    .catch Ljava/io/IOException; {:try_start_6d .. :try_end_70} :catch_70
+    .catchall {:try_start_6d .. :try_end_70} :catchall_7b
+
+    .line 104
+    :catch_70
+    :cond_70
+    :try_start_70
+    throw v1
+    :try_end_71
+    .catchall {:try_start_70 .. :try_end_71} :catchall_7b
+
+    :catch_71
+    nop
+
+    :goto_72
+    if-eqz v1, :cond_77
+
+    .line 100
+    :try_start_74
+    invoke-virtual {v1}, Ljava/io/BufferedReader;->close()V
+    :try_end_77
+    .catch Ljava/io/IOException; {:try_start_74 .. :try_end_77} :catch_77
+    .catchall {:try_start_74 .. :try_end_77} :catchall_7b
+
+    .line 105
+    :catch_77
+    :cond_77
+    :goto_77
+    :try_start_77
+    sget-object v1, Lcom/yawl/hooks/Yawl;->conf:Ljava/util/Map;
+    :try_end_79
+    .catchall {:try_start_77 .. :try_end_79} :catchall_7b
+
+    monitor-exit v0
+
+    return-object v1
+
+    :catchall_7b
+    move-exception v1
+
+    :try_start_7c
+    monitor-exit v0
+    :try_end_7d
+    .catchall {:try_start_7c .. :try_end_7d} :catchall_7b
+
+    goto :goto_7f
+
+    :goto_7e
+    throw v1
+
+    :goto_7f
+    goto :goto_7e
+.end method
+
+.method public static ev(Ljava/lang/String;Ljava/lang/String;)V
+    .registers 4
+
+    .line 56
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    const-string v1, "ev "
+
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    if-eqz p1, :cond_22
+
+    invoke-virtual {p1}, Ljava/lang/String;->length()I
+
+    move-result p0
+
+    if-nez p0, :cond_13
+
+    goto :goto_22
+
+    :cond_13
+    new-instance p0, Ljava/lang/StringBuilder;
+
+    const-string v1, " "
+
+    invoke-direct {p0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    goto :goto_24
+
+    :cond_22
+    :goto_22
+    const-string p0, ""
+
+    :goto_24
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-static {p0}, Lcom/yawl/hooks/Yawl;->send(Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method public static listen(Landroid/content/Context;Lcom/yawl/hooks/Yawl$Cmd;)V
+    .registers 5
+
+    .line 153
+    :try_start_0
+    new-instance v0, Lcom/yawl/hooks/Yawl$1;
+
+    invoke-direct {v0, p1}, Lcom/yawl/hooks/Yawl$1;-><init>(Lcom/yawl/hooks/Yawl$Cmd;)V
+
+    new-instance p1, Landroid/content/IntentFilter;
+
+    const-string v1, "com.yawl.wireless.CMD"
+
+    invoke-direct {p1, v1}, Landroid/content/IntentFilter;-><init>(Ljava/lang/String;)V
+
+    const-string v1, "android.permission.CONNECTIVITY_INTERNAL"
+
+    const/4 v2, 0x0
+
+    invoke-virtual {p0, v0, p1, v1, v2}, Landroid/content/Context;->registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;Ljava/lang/String;Landroid/os/Handler;)Landroid/content/Intent;
+    :try_end_12
+    .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_12} :catch_13
+
+    return-void
+
+    :catch_13
+    move-exception p0
+
+    .line 166
+    const-string p1, "cmd"
+
+    const-string v0, "cannot listen"
+
+    invoke-static {p1, v0, p0}, Lcom/yawl/hooks/Yawl;->warn(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+
+    return-void
+.end method
+
+.method public static log(Ljava/lang/String;Ljava/lang/String;)V
+    .registers 3
+
+    .line 66
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string p0, ": "
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    const-string p1, "YAWL"
+
+    invoke-static {p1, p0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    return-void
+.end method
+
+.method public static on(Ljava/lang/String;Z)Z
+    .registers 3
+
+    .line 75
+    invoke-static {}, Lcom/yawl/hooks/Yawl;->conf()Ljava/util/Map;
+
+    move-result-object v0
+
+    invoke-interface {v0, p0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object p0
+
+    check-cast p0, Ljava/lang/String;
+
+    if-nez p0, :cond_d
+
+    return p1
+
+    .line 76
+    :cond_d
+    const-string p1, "1"
+
+    invoke-virtual {p0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p0
+
+    return p0
+.end method
+
+.method private static send(Ljava/lang/String;)V
+    .registers 3
+
+    .line 181
+    invoke-static {}, Lcom/yawl/hooks/Yawl;->bus()Landroid/os/Handler;
+
+    move-result-object v0
+
+    new-instance v1, Lcom/yawl/hooks/Yawl$2;
+
+    invoke-direct {v1, p0}, Lcom/yawl/hooks/Yawl$2;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0, v1}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
+
+    return-void
+.end method
+
+.method public static step(Ljava/lang/String;Ljava/lang/String;)V
+    .registers 4
+
+    .line 61
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v1, ": "
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "YAWL"
+
+    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    .line 62
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    const-string v1, "step "
+
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string p0, " "
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-static {p0}, Lcom/yawl/hooks/Yawl;->send(Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method public static warn(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    .registers 4
+
+    .line 70
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string p0, ": "
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    const-string p1, "YAWL"
+
+    invoke-static {p1, p0, p2}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+
+    return-void
+.end method
+
+.method private static write(Ljava/lang/String;)V
+    .registers 6
+
+    .line 190
+    new-instance v0, Landroid/net/LocalSocket;
+
+    invoke-direct {v0}, Landroid/net/LocalSocket;-><init>()V
+
+    .line 192
+    :try_start_5
+    new-instance v1, Landroid/net/LocalSocketAddress;
+
+    const-string v2, "yawl"
+
+    invoke-direct {v1, v2}, Landroid/net/LocalSocketAddress;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0, v1}, Landroid/net/LocalSocket;->connect(Landroid/net/LocalSocketAddress;)V
+
+    const/16 v1, 0x1388
+
+    .line 193
+    invoke-virtual {v0, v1}, Landroid/net/LocalSocket;->setSoTimeout(I)V
+
+    .line 194
+    invoke-virtual {v0}, Landroid/net/LocalSocket;->getOutputStream()Ljava/io/OutputStream;
+
+    move-result-object v1
+
+    .line 196
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const/16 v3, 0xa
+
+    const/16 v4, 0x20
+
+    invoke-virtual {p0, v3, v4}, Ljava/lang/String;->replace(CC)Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-virtual {v2, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string p0, "\n"
+
+    invoke-virtual {v2, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    const-string v2, "UTF-8"
+
+    invoke-virtual {p0, v2}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
+
+    move-result-object p0
+
+    invoke-virtual {v1, p0}, Ljava/io/OutputStream;->write([B)V
+
+    .line 197
+    invoke-virtual {v0}, Landroid/net/LocalSocket;->getInputStream()Ljava/io/InputStream;
+
+    move-result-object p0
+
+    const/16 v1, 0x40
+
+    new-array v1, v1, [B
+
+    invoke-virtual {p0, v1}, Ljava/io/InputStream;->read([B)I
+    :try_end_45
+    .catch Ljava/io/IOException; {:try_start_5 .. :try_end_45} :catch_4e
+    .catchall {:try_start_5 .. :try_end_45} :catchall_49
+
+    .line 202
+    :try_start_45
+    invoke-virtual {v0}, Landroid/net/LocalSocket;->close()V
+    :try_end_48
+    .catch Ljava/io/IOException; {:try_start_45 .. :try_end_48} :catch_51
+
+    return-void
+
+    :catchall_49
+    move-exception p0
+
+    :try_start_4a
+    invoke-virtual {v0}, Landroid/net/LocalSocket;->close()V
+    :try_end_4d
+    .catch Ljava/io/IOException; {:try_start_4a .. :try_end_4d} :catch_4d
+
+    .line 206
+    :catch_4d
+    throw p0
+
+    .line 202
+    :catch_4e
+    :try_start_4e
+    invoke-virtual {v0}, Landroid/net/LocalSocket;->close()V
+    :try_end_51
+    .catch Ljava/io/IOException; {:try_start_4e .. :try_end_51} :catch_51
+
+    :catch_51
+    return-void
+.end method
+
+N Lcom/yawl/hooks/bt/Others; com/yawl/hooks/bt/Others.smali 78
+.class public final Lcom/yawl/hooks/bt/Others;
+.super Ljava/lang/Object;
+.source "Others.java"
+
+
+# static fields
+.field private static final WIRELESS:I = 0x1
+
+
+# direct methods
+.method private constructor <init>()V
+    .registers 1
+
+    .line 16
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+.method public static out(Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService;Landroid/bluetooth/BluetoothDevice;)Z
+    .registers 3
+
+    .line 25
+    invoke-virtual {p0}, Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService;->dK()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_1a
+
+    invoke-static {p0}, Lcom/yawl/hooks/bt/Others;->stay(Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_18
+
+    if-eqz p1, :cond_18
+
+    invoke-virtual {p1}, Landroid/bluetooth/BluetoothDevice;->getAddress()Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-virtual {p0, p1}, Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService;->ar(Ljava/lang/String;)Z
+
+    move-result p0
+
+    if-eqz p0, :cond_1a
+
+    :cond_18
+    const/4 p0, 0x1
+
+    return p0
+
+    :cond_1a
+    const/4 p0, 0x0
+
+    return p0
+.end method
+
+.method public static stay(Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService;)Z
+    .registers 2
+
+    .line 20
+    invoke-virtual {p0}, Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService;->dL()I
+
+    move-result p0
+
+    const/4 v0, 0x1
+
+    if-ne p0, v0, :cond_8
+
+    return v0
+
+    :cond_8
+    const/4 p0, 0x0
+
+    return p0
+.end method
+
+D Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService;
+D Lcom/broadcom/bt/service/btcmservice/t;
+R Landroid/bluetooth/BluetoothDevice; getAddress()Ljava/lang/String;
+R Landroid/content/BroadcastReceiver; <init>()V
+R Landroid/content/Context; registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;)Landroid/content/Intent;
+R Landroid/content/Context; registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;Ljava/lang/String;Landroid/os/Handler;)Landroid/content/Intent;
+R Landroid/content/Intent; getIntExtra(Ljava/lang/String;I)I
+R Landroid/content/Intent; getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+R Landroid/content/IntentFilter; <init>(Ljava/lang/String;)V
+R Landroid/net/LocalSocket; <init>()V
+R Landroid/net/LocalSocket; close()V
+R Landroid/net/LocalSocket; connect(Landroid/net/LocalSocketAddress;)V
+R Landroid/net/LocalSocket; getInputStream()Ljava/io/InputStream;
+R Landroid/net/LocalSocket; getOutputStream()Ljava/io/OutputStream;
+R Landroid/net/LocalSocket; setSoTimeout(I)V
+R Landroid/net/LocalSocketAddress; <init>(Ljava/lang/String;)V
+R Landroid/os/Handler; <init>(Landroid/os/Looper;)V
+R Landroid/os/Handler; post(Ljava/lang/Runnable;)Z
+R Landroid/os/HandlerThread; <init>(Ljava/lang/String;)V
+R Landroid/os/HandlerThread; getLooper()Landroid/os/Looper;
+R Landroid/os/HandlerThread; start()V
+R Landroid/text/format/DateFormat; is24HourFormat(Landroid/content/Context;)Z
+R Landroid/util/Log; i(Ljava/lang/String;Ljava/lang/String;)I
+R Landroid/util/Log; w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
+R Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService; ar(Ljava/lang/String;)Z
+R Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService; dK()Z
+R Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService; dL()I
+R Lcom/broadcom/bt/service/btcmservice/t; aM:Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService;
+R Lcom/hkmc/cluster/NavigationCluster$CrossroadName; <init>()V
+R Lcom/hkmc/cluster/NavigationCluster$CrossroadName; name:Ljava/lang/String;
+R Lcom/hkmc/cluster/NavigationCluster$DestinationName; <init>()V
+R Lcom/hkmc/cluster/NavigationCluster$DestinationName; name:Ljava/lang/String;
+R Lcom/hkmc/cluster/NavigationCluster$DestinationName; type:I
+R Lcom/hkmc/cluster/NavigationCluster; <init>(Landroid/content/Context;)V
+R Lcom/hkmc/cluster/NavigationCluster; responseNaviAliveStatus(Z)V
+R Lcom/hkmc/cluster/NavigationCluster; updateOperationStatus(I)V
+R Lcom/hkmc/cluster/NavigationCluster; updateTBTInfo(IIFFIIIII)V
+R Lcom/hkmc/cluster/NavigationCluster; updateTBTSubInfo(FIIIIIIFII)V
+R Lcom/hkmc/cluster/NavigationCluster; updateTPCrossroadName(Lcom/hkmc/cluster/NavigationCluster$CrossroadName;)V
+R Lcom/hkmc/cluster/NavigationCluster; updateTPFlexibleDestinationName(Lcom/hkmc/cluster/NavigationCluster$DestinationName;)V
+R Lcom/hkmc/usm/USMManager; <init>(Landroid/content/Context;)V
+R Lcom/hkmc/usm/USMManager; getDistanceSpeedUnit()I
+R Lcom/yawl/hooks/Cluster; arrivalSaid:Z
+R Lcom/yawl/hooks/Cluster; carGuides()Z
+R Lcom/yawl/hooks/Cluster; carUnit(Landroid/content/Context;)I
+R Lcom/yawl/hooks/Cluster; choice:Ljava/lang/String;
+R Lcom/yawl/hooks/Cluster; cluster:Lcom/hkmc/cluster/NavigationCluster;
+R Lcom/yawl/hooks/Cluster; context:Landroid/content/Context;
+R Lcom/yawl/hooks/Cluster; dest:Ljava/lang/String;
+R Lcom/yawl/hooks/Cluster; icon:I
+R Lcom/yawl/hooks/Cluster; live:Z
+R Lcom/yawl/hooks/Cluster; over(Z)V
+R Lcom/yawl/hooks/Cluster; road:Ljava/lang/String;
+R Lcom/yawl/hooks/Cluster; src:Ljava/lang/String;
+R Lcom/yawl/hooks/Cluster; step:I
+R Lcom/yawl/hooks/Cluster; want:I
+R Lcom/yawl/hooks/Cluster; whole:Z
+R Lcom/yawl/hooks/Turns; bar(J)I
+R Lcom/yawl/hooks/Turns; direction(I)I
+R Lcom/yawl/hooks/Turns; distance(Ljava/lang/String;IJI)[F
+R Lcom/yawl/hooks/Turns; imperial(J)[F
+R Lcom/yawl/hooks/Turns; metric(I)Z
+R Lcom/yawl/hooks/Turns; metric(J)[F
+R Lcom/yawl/hooks/Turns; name(I)Ljava/lang/String;
+R Lcom/yawl/hooks/Turns; number(Ljava/lang/String;)F
+R Lcom/yawl/hooks/Turns; own(I)I
+R Lcom/yawl/hooks/Turns; ownWay(I)I
+R Lcom/yawl/hooks/Turns; rounded([FI)[F
+R Lcom/yawl/hooks/Turns; tenths(F)F
+R Lcom/yawl/hooks/Turns; units(Ljava/lang/String;I)I
+R Lcom/yawl/hooks/Turns; words([F)Ljava/lang/String;
+R Lcom/yawl/hooks/Yawl$1; <init>(Lcom/yawl/hooks/Yawl$Cmd;)V
+R Lcom/yawl/hooks/Yawl$1; val$cmd:Lcom/yawl/hooks/Yawl$Cmd;
+R Lcom/yawl/hooks/Yawl$2; <init>(Ljava/lang/String;)V
+R Lcom/yawl/hooks/Yawl$2; val$line:Ljava/lang/String;
+R Lcom/yawl/hooks/Yawl$Cmd; on(Ljava/lang/String;Landroid/content/Intent;)V
+R Lcom/yawl/hooks/Yawl; access$000(Ljava/lang/String;)V
+R Lcom/yawl/hooks/Yawl; addons:Ljava/util/Map;
+R Lcom/yawl/hooks/Yawl; bus()Landroid/os/Handler;
+R Lcom/yawl/hooks/Yawl; bus:Landroid/os/Handler;
+R Lcom/yawl/hooks/Yawl; conf()Ljava/util/Map;
+R Lcom/yawl/hooks/Yawl; conf(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+R Lcom/yawl/hooks/Yawl; conf:Ljava/util/Map;
+R Lcom/yawl/hooks/Yawl; confStamp:J
+R Lcom/yawl/hooks/Yawl; ev(Ljava/lang/String;Ljava/lang/String;)V
+R Lcom/yawl/hooks/Yawl; listen(Landroid/content/Context;Lcom/yawl/hooks/Yawl$Cmd;)V
+R Lcom/yawl/hooks/Yawl; send(Ljava/lang/String;)V
+R Lcom/yawl/hooks/Yawl; step(Ljava/lang/String;Ljava/lang/String;)V
+R Lcom/yawl/hooks/Yawl; warn(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+R Lcom/yawl/hooks/Yawl; write(Ljava/lang/String;)V
+R Lcom/yawl/hooks/bt/Others; out(Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService;Landroid/bluetooth/BluetoothDevice;)Z
+R Lcom/yawl/hooks/bt/Others; stay(Lcom/broadcom/bt/service/btcmservice/HfDeviceBTCMService;)Z
+R Ljava/io/BufferedReader; <init>(Ljava/io/Reader;)V
+R Ljava/io/BufferedReader; close()V
+R Ljava/io/BufferedReader; readLine()Ljava/lang/String;
+R Ljava/io/File; <init>(Ljava/lang/String;)V
+R Ljava/io/File; lastModified()J
+R Ljava/io/FileInputStream; <init>(Ljava/lang/String;)V
+R Ljava/io/InputStream; read([B)I
+R Ljava/io/InputStreamReader; <init>(Ljava/io/InputStream;Ljava/lang/String;)V
+R Ljava/io/OutputStream; write([B)V
+R Ljava/lang/Class; forName(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;
+R Ljava/lang/Class; getClassLoader()Ljava/lang/ClassLoader;
+R Ljava/lang/Class; getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
+R Ljava/lang/Class; getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+R Ljava/lang/Float; isInfinite(F)Z
+R Ljava/lang/Float; isNaN(F)Z
+R Ljava/lang/Float; parseFloat(Ljava/lang/String;)F
+R Ljava/lang/Math; abs(I)I
+R Ljava/lang/Math; max(II)I
+R Ljava/lang/Math; max(JJ)J
+R Ljava/lang/Math; round(F)I
+R Ljava/lang/Object; <init>()V
+R Ljava/lang/String; equals(Ljava/lang/Object;)Z
+R Ljava/lang/String; getBytes(Ljava/lang/String;)[B
+R Ljava/lang/String; indexOf(I)I
+R Ljava/lang/String; length()I
+R Ljava/lang/String; matches(Ljava/lang/String;)Z
+R Ljava/lang/String; replace(CC)Ljava/lang/String;
+R Ljava/lang/String; replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+R Ljava/lang/String; substring(I)Ljava/lang/String;
+R Ljava/lang/String; substring(II)Ljava/lang/String;
+R Ljava/lang/String; trim()Ljava/lang/String;
+R Ljava/lang/String; valueOf(F)Ljava/lang/String;
+R Ljava/lang/String; valueOf(I)Ljava/lang/String;
+R Ljava/lang/StringBuilder; <init>()V
+R Ljava/lang/StringBuilder; <init>(Ljava/lang/String;)V
+R Ljava/lang/StringBuilder; append(C)Ljava/lang/StringBuilder;
+R Ljava/lang/StringBuilder; append(I)Ljava/lang/StringBuilder;
+R Ljava/lang/StringBuilder; append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+R Ljava/lang/StringBuilder; toString()Ljava/lang/String;
+R Ljava/lang/System; currentTimeMillis()J
+R Ljava/lang/reflect/Field; getInt(Ljava/lang/Object;)I
+R Ljava/lang/reflect/Method; invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+R Ljava/util/Calendar; get(I)I
+R Ljava/util/Calendar; getInstance()Ljava/util/Calendar;
+R Ljava/util/Calendar; setTimeInMillis(J)V
+R Ljava/util/HashMap; <init>()V
+R Ljava/util/Map; containsKey(Ljava/lang/Object;)Z
+R Ljava/util/Map; get(Ljava/lang/Object;)Ljava/lang/Object;
+R Ljava/util/Map; put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;

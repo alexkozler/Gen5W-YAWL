@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Message;
+import android.os.ParcelUuid;
 import android.phoneprojection.PPManager;
 import android.phoneprojection.WLDeviceInfo;
 
@@ -18,6 +19,7 @@ import com.daudio.app.phoneprojection.wireless.a.f;
 import com.daudio.app.phoneprojection.wireless.service.WirelessPhoneProjectionService;
 import com.yawl.hooks.Yawl;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -31,6 +33,8 @@ import java.util.Set;
 public final class Proj {
 	private static final String SRC = "proj";
 	private static final String ANY = "*";
+	private static final int ANDROID_AUTO = 1;
+	private static final ParcelUuid CARPLAY = ParcelUuid.fromString("00000000-deca-fade-deca-deafdecacafe");
 
 	private static volatile WirelessPhoneProjectionService svc;
 	/** Bluetooth profile commands run here: the connection manager's calls can take a while. */
@@ -152,14 +156,51 @@ public final class Proj {
 		}
 	}
 
-	/** A phone asked for projection (Bluetooth side) while a session runs: the factory ignores it. */
+	/** A phone picked in Device Connections while a session runs: the factory ignores it. */
 	public static void button(String addr, String serial) {
 		try {
-			Yawl.ev("proj.button", "addr=" + Text.word(addr) + " serial=" + Text.word(serial) + " cp=" + (d.dQ() ? 1 : 0) + " aa=" + (d.dT() ? 1 : 0));
-			Yawl.step(SRC, "projection asked for " + addr + " while a session runs");
+			picked(addr, serial, "");
 		} catch (Throwable t) {
 			Yawl.warn(SRC, "button", t);
 		}
+	}
+
+	private static void picked(String addr, String serial, String more) {
+		Yawl.ev("proj.button", "addr=" + Text.word(addr) + " serial=" + Text.word(serial) + " cp=" + (d.dQ() ? 1 : 0) + " aa=" + (d.dT() ? 1 : 0) + more);
+		Yawl.step(SRC, addr + " picked in Device Connections");
+	}
+
+	/**
+	 * What the car knows of a phone for projection; Device Connections shows its icon by it. The factory's list has
+	 * no iPhones (null): one that is paired and offers CarPlay gets its icon from here.
+	 */
+	public static WLDeviceInfo known(WLDeviceInfo w, String addr, int user) {
+		try {
+			if (w == null && offersCarPlay(addr)) return new WLDeviceInfo(addr, btName(addr, "iPhone"), "", "", user, 1, 1, true, true, true);
+		} catch (Throwable t) {
+			Yawl.warn(SRC, "known", t);
+		}
+		return w;
+	}
+
+	/** A phone's projection icon was tapped: true for an iPhone, which the daemon starts, whatever runs now. */
+	public static boolean tap(String addr) {
+		try {
+			if (!offersCarPlay(addr)) return false;
+			picked(addr, null, " type=cp");
+			return true;
+		} catch (Throwable t) {
+			Yawl.warn(SRC, "tap", t);
+			return false;
+		}
+	}
+
+	/** Paired, and Bluetooth lists the CarPlay service among what the phone offers. */
+	private static boolean offersCarPlay(String addr) {
+		if (!BluetoothAdapter.checkBluetoothAddress(addr)) return false;
+		BluetoothDevice dev = BluetoothAdapter.getDefaultAdapter().getRemoteDevice(addr);
+		ParcelUuid[] u = dev.getBondState() == BluetoothDevice.BOND_BONDED ? dev.getUuids() : null;
+		return u != null && Arrays.asList(u).contains(CARPLAY);
 	}
 
 	/**
@@ -290,7 +331,21 @@ public final class Proj {
 		if ("hf-off".equals(what)) return m.IbtcmOnlyHfpDisconnect(addr);
 		if ("media".equals(what)) return m.IbtcmOnlyA2dpConnect(addr);
 		if ("media-off".equals(what)) return m.IbtcmOnlyA2dpDisconnect(addr);
+		if ("bt-aa".equals(what)) return runsAndroidAuto(m, addr);
 		return "bt-auto".equals(what) && m.IbtcmDoDriveAutoConnection();
+	}
+
+	/**
+	 * Tells the car's Bluetooth which phone runs Android Auto, as the Android Auto app does once the phone asks to
+	 * pair: the car then takes that phone's music off Bluetooth. The address first, as the car looks it up.
+	 */
+	private static boolean runsAndroidAuto(HfDeviceBTCMManager m, String addr) {
+		WirelessPhoneProjectionService s = svc;
+		PPManager pp = s == null ? null : (PPManager) s.getSystemService("phoneprojection");
+		if (pp == null) return false;
+		pp.setAAConnectedBTAddress(addr);
+		m.IbtcmSetupConnectivityConnectionStatus(ANDROID_AUTO, true, 0);
+		return true;
 	}
 
 	/** The same request the Bluetooth side makes when a phone asks for projection. */

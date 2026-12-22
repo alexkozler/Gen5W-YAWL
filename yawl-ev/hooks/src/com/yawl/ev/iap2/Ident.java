@@ -20,34 +20,26 @@ final class Ident {
 
 	private Ident() {}
 
-	/** A copy of msg with the electric parts in. range: offer the range too (the library change is in). */
-	static Iap2NotiMsg electric(Iap2NotiMsg msg, boolean range) {
+	/** A copy of msg with the electric parts in. status: offer the vehicle status too (Link is ready). */
+	static Iap2NotiMsg electric(Iap2NotiMsg msg, boolean status) {
 		Iap2NotiMsg.Iap2ObjGroup in = msg.getItemGroup();
 		Iap2NotiMsg out = new Iap2NotiMsg();
 		Iap2NotiMsg.Iap2ObjGroup root = out.getItemGroup();
-		boolean hasStatus = false;
-		for (int i = 0; i < in.getItemCnt(); i++) hasStatus |= in.getItemId(i) == VEHICLE_STATUS;
-		boolean status = false;
+		boolean done = !status || has(in, VEHICLE_STATUS);
 		for (int i = 0; i < in.getItemCnt(); i++) {
 			int id = in.getItemId(i);
 			Iap2NotiMsg.Iap2ObjGroup g = group(in, i);
 			if (id == VEHICLE_INFO && g != null) {
 				root.addObject(VEHICLE_INFO, GROUP, one(info(out, g)));
-				if (!hasStatus) {
-					// the factory puts vehicle status right after vehicle information
-					root.addObject(VEHICLE_STATUS, GROUP, one(status(out, null, range)));
-					status = true;
-				}
-			} else if (id == VEHICLE_STATUS && g != null) {
-				root.addObject(VEHICLE_STATUS, GROUP, one(status(out, g, range)));
-				status = true;
-			} else if (id == FEATURES && g != null) {
+				// the factory puts vehicle status right after vehicle information
+				if (!done) root.addObject(VEHICLE_STATUS, GROUP, one(status(out, null)));
+				done = true;
+			} else if (status && id == VEHICLE_STATUS && g != null) {
+				root.addObject(VEHICLE_STATUS, GROUP, one(status(out, g)));
+			} else if (status && id == FEATURES && g != null) {
 				root.addObject(FEATURES, GROUP, one(features(out, g)));
 			} else {
-				if (id == LAST && !status) {
-					root.addObject(VEHICLE_STATUS, GROUP, one(status(out, null, range)));
-					status = true;
-				}
+				if (id == LAST && !done) root.addObject(VEHICLE_STATUS, GROUP, one(status(out, null)));
 				root.addObject(in.getObjItem(i));
 			}
 		}
@@ -86,14 +78,14 @@ final class Ident {
 	}
 
 	/** Vehicle status: the factory's own (if any) plus the electric range and warning. */
-	private static Iap2NotiMsg.Iap2ObjGroup status(Iap2NotiMsg out, Iap2NotiMsg.Iap2ObjGroup g, boolean range) {
+	private static Iap2NotiMsg.Iap2ObjGroup status(Iap2NotiMsg out, Iap2NotiMsg.Iap2ObjGroup g) {
 		Iap2NotiMsg.Iap2ObjGroup r = out.createIap2NotiObjGroup();
 		if (g == null) {
 			r.addObject(STATUS_NAME, STRING, new String[] {"vehicle status"});
 		} else {
 			for (int i = 0; i < g.getItemCnt(); i++) r.addObject(g.getObjItem(i));
 		}
-		if (range && (g == null || !has(g, RANGE_ELECTRIC))) r.addObject(RANGE_ELECTRIC);
+		if (g == null || !has(g, RANGE_ELECTRIC)) r.addObject(RANGE_ELECTRIC);
 		if (g == null || !has(g, RANGE_WARNING_ELECTRIC)) r.addObject(RANGE_WARNING_ELECTRIC);
 		return r;
 	}

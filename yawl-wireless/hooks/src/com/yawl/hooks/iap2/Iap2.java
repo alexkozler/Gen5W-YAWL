@@ -133,17 +133,6 @@ public final class Iap2 {
 		}
 	}
 
-	/** Route guidance start, just before the server hands the request to its library. */
-	public static void routeStart(String[] names, boolean sourceName, boolean sourceSupport, Parcel data) {
-		try {
-			Yawl.addon(EV, "routeStart", new Object[] {names, sourceName, sourceSupport, data});
-			// the library reads what was written; leave the Parcel where the factory left it: at the end
-			if (data != null) data.setDataPosition(data.dataSize());
-		} catch (Throwable t) {
-			Yawl.warn("iap2", "routeStart", t);
-		}
-	}
-
 	/**
 	 * What the phone just did, before the server handles it. True means "send the Wi-Fi details now": the caller
 	 * does.

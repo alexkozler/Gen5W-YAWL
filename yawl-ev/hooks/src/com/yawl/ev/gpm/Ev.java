@@ -4,6 +4,15 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 
+import com.yawl.ev.car.Bus;
+import com.yawl.ev.car.Car;
+import com.yawl.ev.car.Charger;
+import com.yawl.ev.car.Energy;
+import com.yawl.ev.car.Expert;
+import com.yawl.ev.car.Learn;
+import com.yawl.ev.car.Live;
+import com.yawl.ev.car.Precond;
+
 import java.lang.reflect.Method;
 import java.util.Arrays;
 
@@ -35,11 +44,17 @@ public final class Ev {
 		}
 	};
 
+	static {
+		Bus.from("ev.gpm");
+	}
+
 	private Ev() {}
 
 	/** The app starts with the head unit: the drive record begins. */
 	public static void started(Context c) {
 		try {
+			Live.keeper = true;
+			Ask.start();
 			Rec.start();
 		} catch (Throwable t) {
 			Bus.warn("drive record", t);
@@ -137,7 +152,7 @@ public final class Ev {
 	/**
 	 * Battery level, range and energy model to the session when they changed (main thread). The fuel report is
 	 * kept for a phone that has not asked yet. The energy model goes at once, and one that is short enough is
-	 * kept for the phone's ask as well, if it comes: with the owner's tables it may not be, so the first goes
+	 * kept for the phone's ask as well, if it comes: with what was learned it may not be, so the first goes
 	 * out without them too.
 	 */
 	static void report() {
@@ -155,10 +170,10 @@ public final class Ev {
 					sentKm = km;
 					sentWarn = warn;
 				}
-				Model.Now n = model ? live.now(x) : null;
+				Energy n = model ? live.now(x) : null;
 				if (n != null) {
-					byte[] whole = Model.message(n, x, true);
-					if (sentModel == null && whole.length - Model.MARK.length > Model.HOLD) diagnostics(src, Model.message(n, x, false));
+					byte[] whole = Model.message(n, x, x.learned() ? Learn.last : null);
+					if (sentModel == null && whole.length - Model.MARK.length > Model.HOLD) diagnostics(src, Model.message(n, x, null));
 					if (!Arrays.equals(whole, sentModel)) diagnostics(src, whole);
 					sentModel = whole;
 				}

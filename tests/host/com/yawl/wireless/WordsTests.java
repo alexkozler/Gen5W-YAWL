@@ -57,6 +57,8 @@ public final class WordsTests {
 		for (int i = 2; i < cp.length; i += 2) order += cp[i] + " ";
 		check(order.equals("factory 115 125 136 150 "), "CarPlay sizes: factory, then bigger: " + order);
 		check(Words.section("cp.size").equals(Words.section("aa.density")), "both display sizes under one heading");
+		check(Words.box(Words.setting("cp.open")) && Words.section("cp.open").equals("CarPlay"), "opening CarPlay by itself is a checkbox under CarPlay");
+		check(Words.box(Words.setting("cp.play")) && Words.section("cp.play").equals("CarPlay"), "its music is one too");
 		return failed;
 	}
 }

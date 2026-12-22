@@ -8,7 +8,7 @@ AJ=/usr/lib/android-sdk/platforms/android-23/android.jar
 d8() { java -cp /tools/r8.jar com.android.tools.r8.D8 --min-api 19 --release --lib $AJ "$@"; }
 jc() { javac -nowarn -Xlint:-options -source 1.7 -target 1.7 -bootclasspath $AJ "$@"; }
 
-rm -rf /work && mkdir -p /work && cd /src && cp -r --parents shared yawl-wireless yawl-ev tests tools/allow-sha1.security /work/ && cd /work
+rm -rf /work && mkdir -p /work && cd /src && cp -r --parents LICENSE shared yawl-wireless yawl-ev tests tools/allow-sha1.security /work/ && cd /work
 find . -type f \( -name '*.sh' -o -name '*.data' -o -name '*.xml' -o -name '*.java' -o -name '*.py' -o -name '*.edits' \) -exec sed -i 's/\r$//' {} +
 
 # a key to try builds with, named as NEMESIS's own build names its test key
@@ -35,7 +35,7 @@ app() { # <project> <apk name> [classes to compile against only]
 }
 app yawl-wireless YawlWireless
 # the car's own electric-car service: its real classes are there on the car
-mkdir -p b/ev-stubs && jc -d b/ev-stubs yawl-ev/hooks/stubs/gpm/com/hkmc/hev/*.java
+mkdir -p b/ev-stubs && jc -d b/ev-stubs yawl-ev/hooks/stubs/car/com/hkmc/hev/*.java
 app yawl-ev YawlEv b/ev-stubs
 
 bash tests/host/run.sh b/test-host
@@ -48,6 +48,7 @@ package() { # <project> <id> <apk name>
 	local P=b/pkg/$2 V
 	mkdir -p $P/app
 	cp -r $1/pkg/. $P/
+	cp LICENSE $P/
 	cp b/$1/$3.apk $P/app/
 	[ $1 != yawl-wireless ] || cp b/yawld.jar $P/bin/
 	chmod 755 $P/bin/* $P/scripts/*.sh

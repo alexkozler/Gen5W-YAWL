@@ -29,9 +29,6 @@ final class Link {
 
 		/** The last phone with CarPlay: kept for the next start. */
 		void carPlayPhone(String addr);
-
-		/** A setting that is on or off. */
-		boolean on(String key);
 	}
 
 	static final String IAP2 = "com.tcc.iap2server";
@@ -44,6 +41,7 @@ final class Link {
 		final String addr;
 		boolean acl, left, spp, iap2;
 		boolean cp; // Bluetooth lists the CarPlay service among the phone's services
+		String said; // the last timeline line about that
 		boolean opening; // its CarPlay channel was asked for, no answer yet
 		int hf, media; // profile states: 0 off, 1 connecting, 2 on, 3 disconnecting
 		boolean cpHold; // CarPlay waits: the user ended it on the head unit (B6)
@@ -52,10 +50,9 @@ final class Link {
 		boolean waiting; // the CarPlay app has this phone's wireless iAP2 link, no session yet
 		boolean inside; // its iAP2 was asked inside the CarPlay connection, this session
 		boolean coming; // it told the car who it is on this iAP2 link: next it joins the hotspot
-		boolean early; // the CarPlay app was told to start over Wi-Fi alone (B22), and that start is not over
 		boolean anew; // its channel is being closed to open again
 		int insideAsks, channelsAnew; // budgets: per CarPlay session, per Bluetooth connection
-		int sppAsks, restarts, hfAsks, connectAsks, connectErrors; // budgets, reset when their link starts
+		int sppAsks, restarts, hfAsks, musicAsks, connectAsks, connectErrors; // budgets, reset when their link starts
 		int noReply; // the iAP2 library's waits for this phone with no answer, this session
 		boolean hfRescued;
 
@@ -79,9 +76,9 @@ final class Link {
 	private boolean goAfterAa; // P6: the owner chose CarPlay: start it once Android Auto has ended
 	private String guiding = ""; // the app that has the phone's route on the cluster: "dipo", "gpm" or none
 	private String again; // "Reconnect now": the phone whose session is ended to start anew
-	private int joins; // B14 budget per car-on
 	private int onWifi; // phones on the hotspot, as last heard
-	private boolean leased; // the hotspot gave a phone an address, and they have not all left since
+	private int joins; // B14 budget per car-on
+	private boolean called; // B14: Bluetooth was asked for the phone that joined
 
 	Link(Out out) {
 		this.out = out;
@@ -139,45 +136,39 @@ final class Link {
 			p.sppAsks = 0;
 			if (linked(p)) openChannel(p, false, "Android is up");
 		}
+		joins = 0;
+		called = false;
+		if (onWifi > 0) bluetoothBack();
 	}
 
-	/** The car's hotspot has n phones on it (from the factory's broadcast). */
+	/** The car's hotspot has n phones on it (from the factory's broadcast; -1 not known). */
 	void station(int n) {
-		boolean joined = n > onWifi;
 		if (n >= 0 && n != onWifi) {
 			onWifi = n;
 			Lg.step("link", n == 0 ? "no phone on the hotspot" : n == 1 ? "a phone is on the hotspot" : n + " phones are on the hotspot");
 		}
-		if (n == 0) leased = false;
-		if (joined) overWifi("on the hotspot before Bluetooth");
-		// B14: a phone came back on Wi-Fi but not on Bluetooth: bring its Bluetooth back for CarPlay
-		if (n <= 0 || lastCp == null || joins >= 3 || cp != null) return;
-		for (Phone p : phones.values()) if (p.acl) return;
-		joins++;
-		send(PROJ, "bt-connect", lastCp, "phone on the hotspot without Bluetooth");
+		if (n == 0) called = false;
+		if (n > 0) bluetoothBack();
 	}
 
 	/**
-	 * The hotspot gave a phone an address: it can be found now. Said at once, where the factory's broadcast
-	 * (station) waits behind Android's start-up work, nine seconds in one car log.
+	 * The hotspot gave a phone an address. Said at once, where the factory's broadcast (station) waits behind
+	 * Android's start-up work, nine seconds in one car log.
 	 */
 	void leased() {
-		leased = true;
-		overWifi("on the hotspot before Bluetooth");
+		bluetoothBack();
 	}
 
 	/**
-	 * B22: the CarPlay phone is on the hotspot and its iAP2 on Bluetooth is not up: the CarPlay app starts from
-	 * there. Bluetooth goes its own way meanwhile and joins that start, or makes its own when it came to
-	 * nothing: the app sees to it that there is one (DipoHook). Not with another phone on Bluetooth: who is on
-	 * the hotspot is not known then.
+	 * B14: a phone is on the hotspot and none on Bluetooth: the car calls the CarPlay phone, also the one kept from
+	 * before this start. Once a join, again when Bluetooth refused, three times per car-on.
 	 */
-	private void overWifi(String why) {
-		Phone p = cpPhone == null ? null : phone(cpPhone);
-		if (p == null || p.early || p.iap2 || p.cpHold || carOff || usbIap2 || waits(p) || !out.on("cp.wifi")) return;
-		for (Phone o : phones.values()) if (o != p && o.acl) return;
-		p.early = true;
-		send(DIPO, "wifi", p.addr, why);
+	private void bluetoothBack() {
+		if (cpPhone == null || called || joins >= 3 || carOff || running() || phone(cpPhone).cpHold) return;
+		for (Phone p : phones.values()) if (linked(p)) return;
+		called = true;
+		joins++;
+		send(PROJ, "bt-connect", cpPhone, "phone on the hotspot without Bluetooth");
 	}
 
 	private void bt(String what, Args a) {
@@ -199,13 +190,17 @@ final class Link {
 			}
 			return;
 		}
-		if (what.equals("cmd")) return; // a command's answer: the events that follow say what changed
+		if (what.equals("cmd")) { // a command's answer: the events that follow say what changed
+			if (a.w(0).equals("bt-connect") && a.k("ok").equals("0")) called = false;
+			return;
+		}
 		String addr = id(a.w(0));
 		if (addr.length() == 0) return;
 		Phone p = phone(addr);
 		if (a.k("cp").equals("1")) offersCarPlay(p);
 		if (what.equals("acl-up")) {
 			p.acl = true;
+			called = false;
 			Lg.step("link", addr + " connected on Bluetooth" + (p.cp ? " (offers CarPlay)"
 					: a.k("cp").equals("?") ? " (what it offers is not known yet)" : ""));
 			p.sppAsks = p.channelsAnew = 0;
@@ -214,7 +209,8 @@ final class Link {
 			openChannel(p, false, "CarPlay phone connected"); // the factory's own open on connect is gone
 		} else if (what.equals("services")) {
 			// Bluetooth has the phone's service list now (on the first connection after a restart it comes late)
-			Lg.step("link", addr + (p.cp ? " offers CarPlay" : " does not offer CarPlay"));
+			String offer = addr + (p.cp ? " offers CarPlay" : " does not offer CarPlay");
+			if (!offer.equals(p.said)) Lg.step("link", p.said = offer); // the car can read these lists every few seconds
 			if (linked(p)) openChannel(p, false, "CarPlay phone connected");
 		} else if (what.equals("acl-down")) {
 			Lg.step("link", addr + " left Bluetooth");
@@ -232,6 +228,7 @@ final class Link {
 			else p.media = s;
 			if (s != 2) return;
 			openChannel(p, false, "open the CarPlay channel");
+			musicOff(p);
 			// B21: a held CarPlay phone took hands-free back from the Android Auto phone
 			if (what.equals("hf") && p.cpHold && aa != null && !aa.equals(p.addr)) {
 				send(PROJ, "hf-off", p.addr, "hands-free stays with the Android Auto phone");
@@ -255,8 +252,7 @@ final class Link {
 				return;
 			}
 			// B18: the channel went before CarPlay started: the CarPlay app stops waiting for it
-			// (not a start over Wi-Fi: that one goes on without it)
-			if (p.waiting && !p.early && !p.addr.equals(cp)) send(DIPO, "end", p.addr, "CarPlay channel closed before a session", "start", "1");
+			if (p.waiting && !p.addr.equals(cp)) send(DIPO, "end", p.addr, "CarPlay channel closed before a session", "start", "1");
 		} else if (what.equals("iap2-up")) {
 			p.iap2 = true;
 			p.noReply = 0;
@@ -330,11 +326,24 @@ final class Link {
 			if (p.cpHold) hold(p, false, "the user asked");
 			if (p.aaHold) aaHold(p, false, "the user asked");
 			if (!addr.equals(nextAddr)) pickOver();
+			if (a.k("type").equals("cp")) out.cmd(DIPO, "picked", "addr", addr);
 			joins = 0;
 		} else if (what.equals("button")) {
-			// P5: another phone was picked in the car while one projects: that one ends, then the picked one starts
-			boolean overCp = cp != null && a.k("cp").equals("1");
-			if (addr.equals(cp) || addr.equals(aa) || !(overCp || aa != null && a.k("aa").equals("1"))) return;
+			// P5: a phone was picked in the car: what projects ends first, then the picked one starts. With nobody
+			// projecting this is an iPhone, and it starts now
+			boolean cpRuns = a.k("cp").equals("1"), aaRuns = a.k("aa").equals("1");
+			boolean overCp = cp != null && cpRuns, free = !running() && !cpRuns && !aaRuns;
+			if (addr.equals(cp) || addr.equals(aa) || !(overCp || aa != null && aaRuns || free)) return;
+			Phone p = phone(addr);
+			if (a.k("type").equals("cp")) offersCarPlay(p);
+			if (!addr.equals(nextAddr)) pickOver();
+			if (p.cp) out.cmd(DIPO, "picked", "addr", addr); // its CarPlay opens by itself
+			joins = 0;
+			if (free) {
+				boolean onItsWay = p.waiting && p.coming && p.connectAsks == 0;
+				if (!onItsWay) startPicked(p, "");
+				return;
+			}
 			nextAddr = addr;
 			nextSerial = a.k("serial").equals("-") ? "" : a.k("serial");
 			if (overCp) {
@@ -382,13 +391,13 @@ final class Link {
 		if (isCp) {
 			cp = addr;
 			cpVia = via;
-			p.waiting = p.early = false;
+			p.waiting = false;
 			carPlayPhone(p);
 		} else {
 			aa = addr;
 			aaVia = via;
 			aaPhones.add(addr);
-			p.hfAsks = 0;
+			p.hfAsks = p.musicAsks = 0;
 		}
 		// B7: who projects stays, the other phones wait without a word. A CarPlay start under way ends with its
 		// channel, and openChannel opens none until this session is over; a start past stopping ends once it is up
@@ -402,6 +411,7 @@ final class Link {
 			return;
 		}
 		if (!isCp && p.hf != 2) askHandsFree(p); // P4, B9
+		musicOff(p);
 		pickOver();
 		for (Phone o : phones.values()) if (o != p) closeChannel(o);
 	}
@@ -471,11 +481,7 @@ final class Link {
 		if (nextAddr != null) {
 			Phone n = phone(nextAddr);
 			for (Phone o : phones.values()) if (o != n) closeChannel(o); // CarPlay would be back first
-			n.sppAsks = 0;
-			if (n.cpHold) hold(n, false, "picked in the car");
-			if (!n.cp) send(PROJ, "connect", n.addr, "picked in the car", "serial", nextSerial);
-			else if (linked(n)) openChannel(n, true, "picked in the car");
-			else send(PROJ, "bt-connect", n.addr, "picked in the car");
+			startPicked(n, nextSerial);
 			return;
 		}
 		// the phone kept Bluetooth: its CarPlay channel back (if it closed) for the next start; else the turn of
@@ -503,10 +509,6 @@ final class Link {
 				out.cmd(PROJ, "ask", "addr", addr, "serial", "", "aa", aa == null ? "" : aa);
 				Lg.step("link", "wired CarPlay while Android Auto runs: asking");
 			}
-		} else if (what.equals("up")) {
-			// the CarPlay app (re)started: it knows of no start; a phone may be on the hotspot already
-			for (Phone p : phones.values()) p.early = false;
-			if (onWifi > 0 || leased) overWifi("on the hotspot already");
 		} else if (what.equals("transport-id")) {
 			if (id(a.k("bt")).length() > 0) phone(id(a.k("bt"))).coming = true;
 		} else if (addr.length() == 0) {
@@ -520,8 +522,6 @@ final class Link {
 			p.connectAsks = p.connectErrors = 0;
 		} else if (what.equals("iap2-down") && wifi) {
 			phone(addr).waiting = false;
-		} else if (what.equals("wifi")) {
-			phone(addr).early = a.k("result").equals("started");
 		} else if (what.equals("cp-iap2")) {
 			// the phone speaks iAP2 inside CarPlay and the server's session for it is not up
 			moveInside(phone(addr), "the phone's iAP2 inside CarPlay");
@@ -533,10 +533,9 @@ final class Link {
 			if (wifi && aa == null) moveInside(p, "CarPlay runs: the phone's iAP2 goes on inside it");
 		} else if (what.equals("session-ended")) {
 			ended(addr, true, wifi ? "wifi" : "usb", a.k("by").equals("hu"));
-		} else if (what.equals("no-session") && wifi) {
-			// the CarPlay app's own check found no session
+		} else if ((what.equals("no-session") || what.equals("session-failed")) && wifi) {
+			// the CarPlay app's own check found no session, or the one that began came to nothing
 			Phone p = phone(addr);
-			p.early = false;
 			if (!p.waiting || p.cpHold || waits(p)) return;
 			if (!p.coming && onWifi <= 0 && p.spp && p.channelsAnew < 2) {
 				// it took the Wi-Fi details and did nothing with them: a new channel gets it going, as turning
@@ -561,8 +560,8 @@ final class Link {
 
 	/** Whether the session now running was set up with this setting, so that a change waits for the next one. */
 	boolean uses(String key) {
-		if (key.startsWith("aa.") || key.startsWith("ev.aa") || key.equals("ev.plugs")) return aa != null;
-		if (key.startsWith("cp.") || key.equals("ev.carplay")) return cp != null;
+		if (key.startsWith("aa.")) return aa != null;
+		if (key.startsWith("cp.")) return cp != null;
 		return running();
 	}
 
@@ -585,17 +584,28 @@ final class Link {
 	}
 
 	private void startAgain(Phone p, boolean isCp) {
+		if (!isCp && p.aaHold) aaHold(p, false, null); // ending it counted as the owner's own end
+		start(p, isCp, "", "again, with the new settings");
+	}
+
+	/** P5. An iPhone on the cable starts as the projection app starts it. */
+	private void startPicked(Phone p, String serial) {
+		if (p.cpHold) hold(p, false, "picked in the car");
+		start(p, p.cp && !usbIap2, serial, "picked in the car");
+	}
+
+	/** Starts a phone: CarPlay with a new channel, all else through the projection app. */
+	private void start(Phone p, boolean isCp, String serial, String why) {
 		p.sppAsks = 0;
 		if (!isCp) {
-			if (p.aaHold) aaHold(p, false, null); // ending it counted as the owner's own end
-			send(PROJ, "connect", p.addr, "again, with the new settings", "serial", "");
+			send(PROJ, "connect", p.addr, why, "serial", serial);
 		} else if (p.spp) {
 			p.anew = true; // the channel's end opens a new one
-			send(IAP2, "link-end", p.addr, "again, with the new settings");
+			send(IAP2, "link-end", p.addr, why);
 		} else if (linked(p)) {
-			openChannel(p, false, "again, with the new settings");
+			openChannel(p, true, why);
 		} else {
-			send(PROJ, "bt-connect", p.addr, "again, with the new settings");
+			send(PROJ, "bt-connect", p.addr, why);
 		}
 	}
 
@@ -648,7 +658,6 @@ final class Link {
 			// B5: the car is going off: end CarPlay and the wireless link so the phone is free
 			if (cp != null) send(DIPO, "end", cp, "car off");
 			for (Phone p : phones.values()) {
-				if (p.early) send(DIPO, "end", p.addr, "car off");
 				if (p.spp || p.opening) send(IAP2, "link-end", p.addr, "car off");
 			}
 			if (!allHeld) {
@@ -690,6 +699,18 @@ final class Link {
 		send(PROJ, "hf", p.addr, "Android Auto without hands-free");
 	}
 
+	/**
+	 * B23: wireless Android Auto brings the phone's music itself; the Bluetooth music link beside it only takes
+	 * air time from the same antenna. The car drops that link once it knows which phone runs Android Auto, which
+	 * it hears from the phone itself: mostly within seconds, now and then after two minutes, or never. We know at
+	 * once and tell it. The car brings the link back itself when Android Auto ends.
+	 */
+	private void musicOff(Phone p) {
+		if (!p.addr.equals(aa) || !"wifi".equals(aaVia) || p.hf != 2 || p.media != 2 || p.musicAsks >= 3) return;
+		p.musicAsks++;
+		send(PROJ, "bt-aa", p.addr, "Android Auto plays its music");
+	}
+
 	private void hold(Phone p, boolean on, String why) {
 		p.cpHold = on;
 		send(IAP2, on ? "hold" : "hold-off", p.addr, why);
@@ -728,7 +749,7 @@ final class Link {
 	String state() {
 		if (cp != null) return "CarPlay" + via(cpVia);
 		if (aa != null) return "Android Auto" + via(aaVia);
-		for (Phone p : phones.values()) if (p.iap2 || p.early) return "Waiting for CarPlay";
+		for (Phone p : phones.values()) if (p.iap2) return "Waiting for CarPlay";
 		return "idle";
 	}
 

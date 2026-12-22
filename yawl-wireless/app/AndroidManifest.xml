@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.yawl.wireless"
-    android:versionCode="32"
-    android:versionName="0.3.2">
+    android:versionCode="40"
+    android:versionName="0.4.6">
     <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="19" />
     <!-- the car's activity manager asks for it when an app closes its screen: without it, closing crashed the app -->
     <uses-permission android:name="android.permission.GET_TASKS" />

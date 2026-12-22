@@ -8,12 +8,9 @@ import java.io.RandomAccessFile;
  * another build the bytes differ and the features that need the change stay off.
  */
 final class Lib {
-	static final String IAP2 = "/system/lib/libiap2session.so";
 	static final String AA = "/system/lib/libautoreceiver_infobank.so";
 
 	// places in the files, and the bytes there once changed
-	static final long[] IAP2_AT = {0x30e00, 0x30e18, 0x30e30, 0x30e48};
-	static final byte[] IAP2_TYPE = {5, 0, 0, 0}; // the range as a 16-bit number
 	static final long[] AA_AT = {0x144ec0, 0xbb29e, 0xadcb4, 0x1a60f0};
 	static final byte[][] AA_BYTES = {
 		{0x01, 0x38, 0x16, 0x28},
@@ -22,18 +19,9 @@ final class Lib {
 		{0x08, 0x2a, 0x0b, (byte) 0xdb, 0x0b, 0x78, 0x4e, 0x2b},
 	};
 
-	private static Boolean iap2, aa;
+	private static Boolean aa;
 
 	private Lib() {}
-
-	static synchronized boolean iap2() {
-		if (iap2 == null) {
-			byte[][] b = new byte[IAP2_AT.length][];
-			for (int i = 0; i < b.length; i++) b[i] = IAP2_TYPE;
-			iap2 = has(IAP2, IAP2_AT, b);
-		}
-		return iap2;
-	}
 
 	static synchronized boolean aa() {
 		if (aa == null) aa = has(AA, AA_AT, AA_BYTES);

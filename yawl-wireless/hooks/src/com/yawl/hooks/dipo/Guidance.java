@@ -18,7 +18,7 @@ final class Guidance {
 			RG_LEFT_UNITS = 9, RG_DIST = 10, RG_DIST_TEXT = 11, RG_DIST_UNITS = 12,
 			RG_CURRENT = 13;
 	// RouteGuidanceManeuverUpdate items
-	private static final int MAN_INDEX = 1, MAN_TYPE = 3, MAN_ROAD = 4, MAN_SIDE = 8, MAN_JUNCTION = 9,
+	private static final int MAN_INDEX = 1, MAN_TEXT = 2, MAN_TYPE = 3, MAN_ROAD = 4, MAN_SIDE = 8, MAN_JUNCTION = 9,
 			MAN_EXIT_ANGLE = 11;
 	// route guidance states
 	private static final int NO_ROUTE = 0, ROUTE_SET = 1, ARRIVED = 2, PROCEED_TO_ROUTE = 6;
@@ -101,11 +101,14 @@ final class Guidance {
 	private void maneuver(Iap2NotiMsg.Iap2ObjGroup g) {
 		int index = -1, type = -1, side = 0, junction = 0, angle = 0;
 		boolean hasAngle = false;
-		String road = null;
+		String words = null, road = null;
 		for (int i = 0, n = g.getItemCnt(); i < n; i++) {
 			switch (g.getItemId(i)) {
 				case MAN_INDEX:
 					index = num(g, i, -1);
+					break;
+				case MAN_TEXT:
+					words = text(g, i, null);
 					break;
 				case MAN_TYPE:
 					type = num(g, i, -1);
@@ -132,6 +135,7 @@ final class Guidance {
 		}
 		if (index < 0 || type < 0) return;
 		turns.put(index, new int[] {type, side, junction, angle, hasAngle ? 1 : 0});
+		road = Maneuvers.label(type, words, road);
 		if (road != null) roads.put(index, road);
 		if (index == current) show();
 	}

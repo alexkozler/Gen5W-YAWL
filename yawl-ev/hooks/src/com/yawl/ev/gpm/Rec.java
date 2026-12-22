@@ -8,6 +8,13 @@ import android.os.Bundle;
 import android.os.Looper;
 import android.os.SystemClock;
 
+import com.yawl.ev.car.Bus;
+import com.yawl.ev.car.Car;
+import com.yawl.ev.car.Conf;
+import com.yawl.ev.car.Expert;
+import com.yawl.ev.car.Learn;
+import com.yawl.ev.car.Live;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -23,8 +30,6 @@ import java.io.InputStreamReader;
  * first is full it becomes the second, and the oldest go. The package makes the files (post.sh).
  */
 final class Rec implements Car.Watcher, LocationListener {
-	static final String DIR = "/data/nemesis/logs/yawl.ev";
-	static final String FILE = DIR + "/drives.txt", OLD = DIR + "/drives.1.txt";
 	static final long LIMIT = 256 * 1024;
 	private static final long LINE = 60000;
 	private static final int NONE = 0, DRIVE = 1, CHARGE = 2;
@@ -56,6 +61,7 @@ final class Rec implements Car.Watcher, LocationListener {
 		Live live = Live.get();
 		if (rec != null || live == null || !Car.get().electric()) return;
 		rec = new Rec(Car.app(), Car.get(), live);
+		learn();
 		rec.car.watch(rec, SLOW_120, SLOW, CHARGING, FAST, Car.EV_RDY, Live.CLIMATE_POWER, Live.OTHER_POWER, Live.HEATER_POWER);
 	}
 
@@ -84,7 +90,10 @@ final class Rec implements Car.Watcher, LocationListener {
 		if (want == mode) return;
 		LocationManager gps = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
 		if (mode == DRIVE) gps.removeUpdates(this);
-		if (mode != NONE && head == null) write("k," + totals + "," + totals());
+		if (mode != NONE && head == null) {
+			write("k," + totals + "," + totals());
+			learn();
+		}
 		stretch.close();
 		mode = want;
 		Bus.step("drive record: " + (!on ? "switched off" : mode == NONE ? "stopped, the car is off" : mode == DRIVE ? "on, the car is ready" : "on, charging")
@@ -93,6 +102,16 @@ final class Rec implements Car.Watcher, LocationListener {
 		head = mode == DRIVE ? "d" : "p";
 		totals = totals();
 		if (mode == DRIVE) gps.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 0, this, Looper.getMainLooper());
+	}
+
+	/** What the record says by now, after what was written before. */
+	private static void learn() {
+		Bus.later(new Runnable() {
+			@Override
+			public void run() {
+				Learn.now(Expert.now());
+			}
+		});
 	}
 
 	/** The remaining energy stepped: the one moment it is known exactly, so every line starts and ends on one. */
@@ -144,7 +163,7 @@ final class Rec implements Car.Watcher, LocationListener {
 		Bus.later(new Runnable() {
 			@Override
 			public void run() {
-				add(new File(FILE), new File(OLD), line + "\n", LIMIT, (long) forget);
+				add(new File(Learn.FILE), new File(Learn.OLD), line + "\n", LIMIT, (long) forget);
 			}
 		});
 	}
@@ -201,24 +220,6 @@ final class Rec implements Car.Watcher, LocationListener {
 			o.write(b);
 		} finally {
 			o.close();
-		}
-	}
-
-	/** The one number a file holds, 0 for none. */
-	static long number(String path) {
-		try {
-			return Long.parseLong(new String(read(new File(path)), "US-ASCII").trim());
-		} catch (Exception e) {
-			return 0;
-		}
-	}
-
-	/** Puts text in a file the package made. */
-	static void put(String path, String text) {
-		try {
-			if (new File(path).exists()) put(new File(path), text.getBytes("US-ASCII"), false);
-		} catch (IOException e) {
-			Bus.warn(path, e);
 		}
 	}
 }

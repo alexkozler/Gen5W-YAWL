@@ -15,6 +15,7 @@ final class FeaturesPage extends Page {
 	private Map<String, String[]> said;
 	/** Values sent and not answered yet, so a row shows its new state at once. */
 	private final Map<String, String> sent = new HashMap<String, String>();
+	private Now now = new Now(null);
 
 	FeaturesPage(MainActivity a) {
 		super(a);
@@ -32,6 +33,13 @@ final class FeaturesPage extends Page {
 
 	@Override
 	void refresh() {
+		Now.ask(a, new Now.Reply() {
+			@Override
+			public void on(Now n) {
+				now = n;
+				if (said != null) show();
+			}
+		});
 		Daemon.ask("settings ev", new Daemon.Reply() {
 			@Override
 			public void on(Daemon.Answer x) {
@@ -45,12 +53,25 @@ final class FeaturesPage extends Page {
 		});
 	}
 
+	/** A setting's words, with what the car has now where it goes by the car. */
+	private String[] words(String key) {
+		String[] w = Words.setting(key);
+		if (w == null) return null;
+		if (key.equals("ev.units")) Words.now(w, "car", a.car().units("car").words());
+		else if (key.equals("ev.plugs")) Words.now(w, "auto", now.text("plugs"));
+		else if (key.equals("ev.precondition")) {
+			int is = a.car().read(CarData.CONDITIONING);
+			if (is >= 0 && is < 255) w[1] += is == 1 || is == 2 ? " The car's setting is on now." : " The car's setting is off now.";
+		}
+		return w;
+	}
+
 	private void show() {
 		List<Row> out = new ArrayList<Row>();
 		String head = null;
 		if (said != null) for (Map.Entry<String, String[]> e : said.entrySet()) {
 			String key = e.getKey();
-			String[] words = Words.setting(key);
+			String[] words = words(key);
 			if (words == null) continue;
 			String section = Words.section(key);
 			if (!section.equals(head)) out.add(Row.head(head = section));

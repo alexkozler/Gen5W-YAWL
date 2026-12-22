@@ -8,9 +8,7 @@ mkdir -p $H/addons
 chmod 755 $H $H/addons
 rm -f $A.new
 {
-	echo "setting=ev.carplay session 1 0"
-	echo "setting=ev.aa session 1 0"
-	echo "setting=ev.aa.model session 1 0"
+	echo "setting=ev.maps session 1 0"
 	echo "setting=ev.plugs session auto ccs1 ccs2"
 	echo "setting=ev.precondition session 0 1"
 	echo "setting=ev.units live car km mi"

@@ -29,6 +29,9 @@ final class AboutPage extends Page {
 				+ "on one car so far, a 2022 Ioniq 5."));
 		out.add(Row.note("The logs hold phone names and Bluetooth addresses. Copy to USB puts them on the stick only "
 				+ "when you ask."));
+		out.add(Row.note("Free software under the AGPL-3.0 licence, without warranty. Both apps' pages are NEMESIS Manager's, "
+				+ "changed to fit; NEMESIS is by xwtk, JacobPantuso and its contributors. The source, the licence and "
+				+ "every project YAWL learned from are at github.com/alexkozler/Gen5W-YAWL."));
 		rows.show(out);
 		return v;
 	}

@@ -3,13 +3,14 @@ package com.yawl.ev;
 import android.content.Context;
 import android.content.pm.PackageManager;
 
+import java.io.File;
 import java.io.RandomAccessFile;
 import java.lang.reflect.Method;
 
 /**
  * The car's EV data as the hooks read it, for the Status page: the factory HEV service through
  * reflection (it is on the car's boot class path, not on other units or the emulator), and whether
- * the two library changes are in. Read-only; CarWatch listens for changes while the Status page shows.
+ * our two parts for the phones' libraries are in. Read-only; CarWatch listens for changes while a page shows them.
  */
 final class CarData {
 	// the factory's HEV status flags, as in the hooks' Car
@@ -53,11 +54,14 @@ final class CarData {
 	static final int[] SHOWN = {ELECTRIC_DTE, GAS_DTE, TOTAL_DTE, TRIP_UNIT, DTE_WARNING, DISPLAY_SOC, EV_RDY,
 		EV_CAPACITY, INLET, CONDITIONING, ENERGY};
 
-	/** Calls changed on the main thread when a shown value changes, until unwatch; null if it cannot listen. */
-	Object watch(Runnable changed) {
+	/** What the Expert page's values follow: energy, level, capacity, READY and what electronics, battery heater and climate draw. */
+	static final int[] SENT = {ENERGY, DISPLAY_SOC, EV_CAPACITY, EV_RDY, 36, 67, 79};
+
+	/** Calls changed on the main thread when one of flags changes, until unwatch; null if it cannot listen. */
+	Object watch(int[] flags, Runnable changed) {
 		if (hev == null) return null;
 		try {
-			return CarWatch.start(hev, SHOWN, changed);
+			return CarWatch.start(hev, flags, changed);
 		} catch (Throwable t) {
 			return null;
 		}
@@ -158,14 +162,9 @@ final class CarData {
 		return -1;
 	}
 
-	/** The CarPlay range change is in (as the hooks' Lib checks it). */
+	/** Our part for CarPlay is in its place (hooks iap2 Link loads it). */
 	static boolean iap2() {
-		return iap2("/system/lib/libiap2session.so");
-	}
-
-	static boolean iap2(String lib) {
-		byte[] t = {5, 0, 0, 0};
-		return has(lib, new long[] {0x30e00, 0x30e18, 0x30e30, 0x30e48}, new byte[][] {t, t, t, t});
+		return new File("/system/lib/libyawlev.so").exists();
 	}
 
 	/** The Android Auto energy-model change is in. */

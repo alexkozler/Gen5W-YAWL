@@ -10,6 +10,19 @@ public class DipoService extends android.app.Service {
 	public final void bP() {
 	}
 
+	/** Remembers whether CarPlay is on the screen: the next start goes by it. */
+	public final void B(boolean carPlay) {
+	}
+
+	/** Remembers whether CarPlay has the sound: the next start goes by it. */
+	public final void C(boolean carPlay) {
+	}
+
+	/** What C remembered. */
+	public final boolean fp() {
+		return false;
+	}
+
 	/** Posts one of the service's own messages, in place of the one waiting. */
 	public final void b(int what, long delay) {
 	}

@@ -47,11 +47,13 @@ final class Core {
 			new Conf.Key("hotspot.recover", "live", "1", "0"),
 			new Conf.Key("tbt", "session", "0", "1"),
 			new Conf.Key("tbt.units", "live", "car", "km", "mi"),
+			new Conf.Key("tbt.round", "live", "0", "5", "10"),
 			new Conf.Key("tbt.warnings", "live", "1", "0"),
 			new Conf.Key("aa.fps", "session", "factory", "30"),
 			new Conf.Key("aa.density", "session", "factory", "160", "180", "200", "220", "260", "280"),
 			new Conf.Key("cp.size", "session", "factory", "115", "125", "136", "150"),
-			new Conf.Key("cp.wifi", "live", "1", "0"));
+			new Conf.Key("cp.open", "live", "1", "0"),
+			new Conf.Key("cp.play", "live", "1", "0"));
 	final Hotspot hotspot = new Hotspot(this);
 	final Capture capture = new Capture(this);
 	final Link link = new Link(new Link.Out() {
@@ -72,11 +74,6 @@ final class Core {
 			for (String a : Lg.read(f).split("\n")) if (a.length() > 0 && !a.equals(addr)) all.append(a).append('\n');
 			Lg.overwrite(f, all.append(addr).append('\n').toString());
 		}
-
-		@Override
-		public boolean on(String key) {
-			return pp.on(key);
-		}
 	});
 	final Firewall firewall = new Firewall(this, new Firewall.Shell() {
 		@Override
@@ -84,7 +81,7 @@ final class Core {
 			return Sys.run(cmd);
 		}
 	});
-	/** A phone that joined the hotspot got its address. One join writes several times: the first one counts (Link). */
+	/** A phone that joined the hotspot got its address. One join writes several times: the first one counts (Link B14). */
 	private final FileObserver leases = new FileObserver(LEASES, FileObserver.MODIFY) {
 		@Override
 		public void onEvent(int event, String file) {
@@ -166,17 +163,18 @@ final class Core {
 					if (Capture.counts(a[0])) capture.touch(a[0], link.running());
 					return;
 				}
-				if (!booted) return; // the reads at boot cover it
+				int phones = a.length < 2 ? -1 : parse(a[1], -1);
+				if (a[0].equals("station")) link.station(phones); // kept from the start too
+				if (!booted) return; // the reads at boot cover the rest
 				if (a[0].equals("wifi") || a[0].equals("ap")) {
 					hotspot.read();
 				} else if (a[0].equals("station")) {
 					hotspot.read();
 					// the moment it matters: a phone is about to come through (unknown count: check too)
-					if (a.length < 2 || parse(a[1], -1) != 0) {
+					if (phones != 0) {
 						firewall.check("phone joined");
 						capture.touch("a phone on the hotspot", link.running());
 					}
-					link.station(a.length < 2 ? -1 : parse(a[1], -1));
 				} else if (a[0].equals("wake")) {
 					cancel(afterWake);
 					later(5000, afterWake);

@@ -3,37 +3,60 @@ package com.yawl.ev.iap2;
 import android.os.Parcel;
 
 import com.tcc.iap2server.Iap2Service;
+import com.yawl.ev.car.Bus;
+import com.yawl.ev.car.Car;
+import com.yawl.ev.car.Energy;
+import com.yawl.ev.car.Expert;
+import com.yawl.ev.car.Learn;
+import com.yawl.ev.car.Live;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Arrays;
 import java.util.Map;
 
 /**
- * The electric range and its warning to the phone as iAP2 vehicle status: once the phone has asked
- * for vehicle status, and again whenever the car's values change. Always sent from the main thread,
- * never from the thread the phone's messages come in on, which could lock up the two against each
- * other.
+ * The car's range and energy to the phone as iAP2 vehicle status: once the phone has asked for it, and again
+ * whenever the car's values change. Always sent from the main thread, never from the thread the phone's
+ * messages come in on, which could lock up the two against each other.
  */
-final class Status implements Car.Watcher {
-	static final int NUM16 = 1, BOOLEAN = 9;
+final class Status implements Runnable {
+	private static final int BOOLEAN = 9;
 	private static final Status one = new Status();
 
-	private boolean offered, range, started, logged;
-	private int sentKm = -2, sentWarn = -2;
+	/** This phone was offered the energy, not the range alone. */
+	private static volatile boolean energy;
+
+	private boolean started, logged;
+	private Live live;
+	private byte[] sent;
+	private String words;
 
 	private Status() {}
 
-	/** A new identification went out: what it offered; nothing is sent before the phone asks. */
-	static void offered(final boolean withRange) {
+	/** A new identification goes out. The library answers the phone's wish by itself at first: with our values too. */
+	static void offered(boolean all) {
+		energy = all;
+		Bus.later(new Runnable() {
+			@Override
+			public void run() {
+				Learn.now(Expert.now());
+			}
+		});
 		Car.onMain(new Runnable() {
 			@Override
 			public void run() {
-				one.offered = true;
-				one.range = withRange;
-				one.started = false;
+				one.start(false);
 				one.logged = false;
+				if (one.live != null) one.put();
 			}
 		});
+	}
+
+	/** The phone took the range only. */
+	static void rangeOnly() {
+		energy = false;
+		Link.add(Link.STATUS, Link.TOP, null);
 	}
 
 	/** The phone started (true) or stopped (false) vehicle-status updates. */
@@ -47,57 +70,47 @@ final class Status implements Car.Watcher {
 	}
 
 	private void start(boolean on) {
-		Car car = Car.get();
-		if (!offered || car == null) return;
+		live = Live.get();
+		if (live == null) return;
 		started = on;
-		sentKm = sentWarn = -2;
-		if (on) {
-			car.watch(this);
-			send(car);
-		} else {
-			car.unwatch(this);
-		}
+		sent = null;
+		live.tell(on ? this : null);
+		if (on) run();
 	}
 
+	/** Something the phone gets may have changed. */
 	@Override
-	public void changed(int flag, int value) {
-		if (!started) return;
-		if (flag == Car.ELECTRIC_DTE || flag == Car.TOTAL_DTE || flag == Car.DTE_WARNING || flag == Car.TRIP_UNIT) send(Car.get());
-	}
-
-	private void send(Car car) {
-		int km = range ? car.rangeKm() : -1;
-		int warn = car.rangeWarning() ? 1 : 0;
-		if (km == sentKm && warn == sentWarn) return;
-		Parcel p = Parcel.obtain();
+	public void run() {
 		try {
-			p.writeInt(km >= 0 ? 2 : 1);
-			if (km >= 0) item(p, Ident.RANGE_ELECTRIC, NUM16, Math.min(km, 0xffff));
-			item(p, Ident.RANGE_WARNING_ELECTRIC, BOOLEAN, warn);
-			if (!sendNow(p)) return;
-			sentKm = km;
-			sentWarn = warn;
-			if (!logged) {
+			if (!started || !put()) return;
+			if (!send()) sent = null;
+			else if (!logged) {
 				logged = true;
-				Bus.step("CarPlay vehicle status: range " + (km >= 0 ? car.dist(km) : "not offered") + ", warning " + (warn == 1 ? "on" : "off"));
+				byte[] asked = Link.asked();
+				Bus.step("CarPlay vehicle status: " + words + (asked == null ? "" : Params.find(asked, 0, asked.length, Maps.ENERGY) >= 0
+						? "; the phone asked for the energy too" : "; the phone asked for the range only"));
 			}
 		} catch (Throwable t) {
 			Bus.warn("vehicle status", t);
-		} finally {
-			p.recycle();
 		}
 	}
 
-	/** One item as the library reads it: id, type, count, value. */
-	static void item(Parcel p, int id, int type, int value) {
-		p.writeInt(id);
-		p.writeInt(type);
-		p.writeInt(1);
-		p.writeInt(value);
+	/** Has the next message carry what the car says now; false when that is what went before. */
+	private boolean put() {
+		Car car = Car.get();
+		int half = car.read(Car.DISPLAY_SOC), km = car.rangeKm();
+		Expert x = Expert.now();
+		Energy n = energy ? live.now(x) : null;
+		byte[] b = energy ? Maps.status(n, half, km, car.rangeWarning(), x, x.learned() ? Learn.last : Learn.NONE) : Maps.range(km, car.rangeWarning());
+		if (Arrays.equals(b, sent)) return false;
+		Link.add(Link.STATUS, Link.TOP, b);
+		sent = b;
+		words = "range " + (km < 0 ? "unknown" : car.dist(km)) + ", energy " + (n == null ? "left out" : n.words(car.miles()));
+		return true;
 	}
 
-	/** Through the running iAP2 service. */
-	private static boolean sendNow(Parcel p) throws Exception {
+	/** Through the running iAP2 service: the one value its own call has room for, the rest is added on the way. */
+	private static boolean send() throws Exception {
 		Iap2Service s = service();
 		if (s == null) return false;
 		Field lock = Iap2Service.class.getDeclaredField("mLock");
@@ -107,9 +120,16 @@ final class Status implements Car.Watcher {
 		if (!(Boolean) valid.invoke(s)) return false;
 		Method send = Iap2Service.class.getDeclaredMethod("Iap2SendVehicleStatus", long.class, Parcel.class);
 		send.setAccessible(true);
-		synchronized (lock.get(null)) {
-			long h = s.getmHandleIap2();
-			return h != 0 && (Boolean) send.invoke(s, h, p);
+		Parcel p = Parcel.obtain();
+		try {
+			// one item: id, type, count, value
+			for (int v : new int[] {1, Ident.RANGE_WARNING_ELECTRIC, BOOLEAN, 1, Car.get().rangeWarning() ? 1 : 0}) p.writeInt(v);
+			synchronized (lock.get(null)) {
+				long h = s.getmHandleIap2();
+				return h != 0 && (Boolean) send.invoke(s, h, p);
+			}
+		} finally {
+			p.recycle();
 		}
 	}
 

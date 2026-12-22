@@ -9,19 +9,11 @@ final class Words {
 
 	/** {title, summary, value, label, value, label, ...} for each EV switch; null for one this app does not know. */
 	static String[] setting(String key) {
-		if (key.equals("ev.carplay")) {
-			return new String[] {"The car is electric",
-				"The phone is told the engine is electric, with the electric range and its warning (the range needs "
-						+ "the library change, see Status).", "1", "On", "0", "Off"};
-		}
-		if (key.equals("ev.aa")) {
-			return new String[] {"The car is electric",
-				"Fuel type electric, the plugs below, battery level and range.", "1", "On", "0", "Off"};
-		}
-		if (key.equals("ev.aa.model")) {
-			return new String[] {"Battery model for Google Maps",
-				"The battery's energy now and when full, its temperature, the weather, what the climate draws, and what "
-						+ "the Expert page holds. Maps uses it for the charge left on arrival.", "1", "On", "0", "Off"};
+		if (key.equals("ev.maps")) {
+			return new String[] {"Battery details for maps",
+				"Google Maps and Apple Maps get the battery's energy now and when full, what the car uses and how fast it "
+						+ "charges, with what the Expert page holds. They plan charging stops and the charge left on "
+						+ "arrival with it. Off: Android Auto gets the level and range, CarPlay the range.", "1", "On", "0", "Off"};
 		}
 		if (key.equals("ev.units")) {
 			return new String[] {"Units in this app",
@@ -31,8 +23,8 @@ final class Words {
 		if (key.equals("ev.plugs")) {
 			return new String[] {"Charging plugs",
 				"What the car's charging port takes. Auto goes by the unit's market: North America and Korea J1772 "
-						+ "and CCS1, Europe and Australia Type 2 and CCS2.", "auto", "Auto", "ccs1", "J1772, CCS1", "ccs2",
-				"Type 2, CCS2"};
+						+ "and CCS1, Europe and Australia Type 2 and CCS2.", "auto", "Auto", "ccs1", "J1772 and CCS1", "ccs2",
+				"Type 2 and CCS2"};
 		}
 		if (key.equals("ev.record")) {
 			return new String[] {"Drive record",
@@ -42,10 +34,15 @@ final class Words {
 		if (key.equals("ev.precondition")) {
 			return new String[] {"Battery preconditioning",
 				"Warms the battery on the way to a DC charger the phone is routing to, only while the car is READY "
-						+ "and its own battery conditioning setting is on. The charger is told by its name. Not yet proven "
-						+ "on a car.", "0", "Off", "1", "On"};
+						+ "and its own battery conditioning setting is on. Apple Maps says when a stop is one; else its "
+						+ "name tells. Not yet proven on a car.", "0", "Off", "1", "On"};
 		}
 		return null;
+	}
+
+	/** Puts what it comes to now behind a value's label; null for not known. */
+	static void now(String[] words, String value, String is) {
+		for (int i = 2; is != null && i + 1 < words.length; i += 2) if (words[i].equals(value)) words[i + 1] += " (" + is + ")";
 	}
 
 	/** A switch: the values 1 and 0 only. The app shows it as a checkbox, ticked for 1. */
@@ -61,10 +58,9 @@ final class Words {
 
 	/** The heading a switch goes under. */
 	static String section(String key) {
-		if (key.equals("ev.carplay")) return "CarPlay";
 		if (key.equals("ev.precondition")) return "Charging";
 		if (key.equals("ev.units") || key.equals("ev.record")) return "This app";
-		return "Android Auto";
+		return "Maps";
 	}
 
 	/** "key=value|applies|v1,v2" lines into key -> {value, applies}. */

@@ -1,5 +1,7 @@
 package com.yawl.ev.dipo;
 
+import com.yawl.ev.car.Conf;
+
 /**
  * YAWL EV in the factory CarPlay app. Its only part: preconditioning reads the phone's route, which the app asks
  * the phone for only when someone wants it.

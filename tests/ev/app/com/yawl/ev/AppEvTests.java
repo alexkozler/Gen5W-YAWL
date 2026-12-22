@@ -37,7 +37,7 @@ public final class AppEvTests {
 			if (!w[1].equals(w[0].equals("ev.units") || w[0].equals("ev.record") ? "live" : "session")) fail(w[0] + ": applies " + w[1]);
 		}
 		r.close();
-		if (n != 7) fail("expected 7 settings in " + post + ", found " + n);
+		if (n != 5) fail("expected 5 settings in " + post + ", found " + n);
 		if (!Words.ev("12-17 10:00:00.000 ev.iap2: CarPlay: told the phone the car is electric")) fail("EV line not kept");
 		if (Words.ev("12-17 10:00:00.000 daemon: started")) fail("other line kept");
 		ExpertTests.run();
