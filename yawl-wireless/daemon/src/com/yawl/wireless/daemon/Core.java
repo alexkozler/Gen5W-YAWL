@@ -54,13 +54,13 @@ final class Core {
 			new Conf.Key("tbt.warnings", "live", "1", "0"),
 			new Conf.Key("aa.version", "session", "6.0", "1.6", "4.3", "5.1", "6.2"), // that the phone is asked for (Gpm.version)
 			new Conf.Key("aa.fps", "session", "factory", "30"),
-			new Conf.Key("aa.h265", "session", "0", "1"), // offered to the phone in place of H.264
+			new Conf.Key("aa.h265", "session", "1", "0"), // offered to the phone in place of H.264
 			new Conf.Key("aa.sync", "live", "1", "0"),
 			Conf.Key.number("aa.sync.ms", "live", 200, 10), // the slider's ends and steps: Adjust in the hooks
 			new Conf.Key("aa.sync.adjust", "live", "0", "1"), // the slider comes up over videos
 			new Conf.Key("aa.density", "session", "factory", "160", "180", "200", "220", "260", "280"),
 			new Conf.Key("cp.size", "session", "factory", "115", "125", "136", "150"),
-			new Conf.Key("cp.h265", "session", "0", "1"), // offered to the iPhone next to H.264
+			new Conf.Key("cp.h265", "session", "1", "0"), // offered to the iPhone next to H.264
 			new Conf.Key("cp.open", "live", "1", "0"),
 			new Conf.Key("cp.play", "live", "1", "0"));
 	private final Phones h265 = new Phones(Proto.H265_PHONES, Main.VERSION);

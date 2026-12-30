@@ -64,7 +64,7 @@ final class Format {
 	/** An iPhone is about to start CarPlay, or said who it is, or the part of the app that waits for one is made. */
 	static synchronized void start() {
 		load();
-		boolean on = Yawl.on("cp.h265", false);
+		boolean on = Yawl.on("cp.h265", true);
 		if (session) return;
 		not = on ? "car" : "";
 		if (ready == null && !on || !ready()) return;

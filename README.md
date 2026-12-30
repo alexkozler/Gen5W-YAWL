@@ -56,8 +56,9 @@ buttons, menus and Device Connections stay as they are.
 - **Android Auto's picture goes straight to the video chip**, as CarPlay's does, and no longer through Android's own decoder: 10 to 12 ms a picture in the
   car, instead of about 48 ms (H.264). If the chip does not play along, it goes back to Android's way by itself.
 - **The newest picture first.** In both, a picture that still waits for the screen gives way to a newer one, so less hangs behind the finger.
-- **H.265** for CarPlay and Android Auto (switches, off at first). The car can do it, but never offers it. A phone it goes wrong with gets H.264 from
-  then on, and the car remembers that for each phone.
+- **H.265** for CarPlay and Android Auto (switches, on at first). The car can do it, but the factory never offers it. A phone it goes wrong with gets H.264 from
+  then on, and the car remembers that for each phone. CarPlay offers both, and the iPhone picks. Android Auto takes one format at a time, so a phone without H.265
+  leaves once and is offered H.264 when it comes back; no such phone has been tried yet.
 - **Android Auto's version** can be chosen: 1.6, 4.3, 5.1, 6.0 or 6.2. The factory asks for 1.4; YAWL asks for 6.0 unless told otherwise. YouTube and H.265 need 6.0 or
   newer.
 - **More pictures under way:** up to 6 instead of 4 before the phone waits for the car. This counts for versions older than 6.0.
@@ -110,11 +111,11 @@ titles and calls in CarPlay without a cable, and "connected" being missed after 
 | Open CarPlay by itself | on | on, off |
 | Resume music in CarPlay | on | on, off |
 | CarPlay display size | factory | factory, 115, 125, 136, 150 % |
-| CarPlay picture in H.265 | off | on, off |
+| CarPlay picture in H.265 | on | on, off |
 | Android Auto version | 6.0 | 1.6, 4.3, 5.1, 6.0, 6.2 |
 | Android Auto display size | factory (240 dpi) | 160, 180, 200, 220, 240, 260, 280 dpi |
 | Android Auto frame rate limit | up to 60 | up to 60, up to 30 |
-| Android Auto picture in H.265 | off | on, off |
+| Android Auto picture in H.265 | on | on, off |
 | Android Auto video with its sound | on | on, off, and a slider over the video |
 | Turn-by-turn on the cluster and HUD | off | on, off |
 | Turn-by-turn distances | as the car is set | as the car is set, kilometers, miles |

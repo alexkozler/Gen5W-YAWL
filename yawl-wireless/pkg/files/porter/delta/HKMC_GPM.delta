@@ -6721,7 +6721,7 @@ N Lcom/yawl/hooks/gpm/Adjust; com/yawl/hooks/gpm/Adjust.smali 2062
     return v0
 .end method
 
-N Lcom/yawl/hooks/gpm/Format; com/yawl/hooks/gpm/Format.smali 1018
+N Lcom/yawl/hooks/gpm/Format; com/yawl/hooks/gpm/Format.smali 1022
 .class final Lcom/yawl/hooks/gpm/Format;
 .super Ljava/lang/Object;
 .source "Format.java"
@@ -7224,7 +7224,7 @@ N Lcom/yawl/hooks/gpm/Format; com/yawl/hooks/gpm/Format.smali 1018
     .line 60
     invoke-static {}, Lcom/yawl/hooks/gpm/Format;->stock()V
     :try_end_e
-    .catchall {:try_start_5 .. :try_end_e} :catchall_8e
+    .catchall {:try_start_5 .. :try_end_e} :catchall_8f
 
     .line 61
     monitor-exit v1
@@ -7271,16 +7271,18 @@ N Lcom/yawl/hooks/gpm/Format; com/yawl/hooks/gpm/Format.smali 1018
     .line 69
     const-string p0, "aa.h265"
 
-    invoke-static {p0, v3}, Lcom/yawl/hooks/Yawl;->on(Ljava/lang/String;Z)Z
+    const/4 v2, 0x1
+
+    invoke-static {p0, v2}, Lcom/yawl/hooks/Yawl;->on(Ljava/lang/String;Z)Z
 
     move-result p0
 
     .line 71
-    const-string v2, ""
+    const-string v4, ""
 
-    sput-object v2, Lcom/yawl/hooks/gpm/Format;->not:Ljava/lang/String;
+    sput-object v4, Lcom/yawl/hooks/gpm/Format;->not:Ljava/lang/String;
 
-    if-nez p0, :cond_3f
+    if-nez p0, :cond_40
 
     .line 73
     const-string p1, "aa"
@@ -7289,72 +7291,72 @@ N Lcom/yawl/hooks/gpm/Format; com/yawl/hooks/gpm/Format.smali 1018
 
     const/4 p1, 0x0
 
-    goto :goto_67
+    goto :goto_68
 
-    :cond_3f
-    const/4 v2, 0x6
+    :cond_40
+    const/4 v4, 0x6
 
-    if-ge p1, v2, :cond_49
+    if-ge p1, v4, :cond_4a
 
     .line 75
     const-string p1, "it comes with Android Auto 6.0, and the car asks for an older one"
 
     .line 76
-    const-string v2, "version"
+    const-string v4, "version"
 
-    sput-object v2, Lcom/yawl/hooks/gpm/Format;->not:Ljava/lang/String;
+    sput-object v4, Lcom/yawl/hooks/gpm/Format;->not:Ljava/lang/String;
 
-    goto :goto_67
+    goto :goto_68
 
     .line 77
-    :cond_49
+    :cond_4a
     const-string p1, "aa"
 
-    sget-object v2, Lcom/yawl/hooks/gpm/Format;->phone:Ljava/lang/String;
+    sget-object v4, Lcom/yawl/hooks/gpm/Format;->phone:Ljava/lang/String;
 
-    invoke-static {p1, v2}, Lcom/yawl/hooks/H265;->not(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    invoke-static {p1, v4}, Lcom/yawl/hooks/H265;->not(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p1
 
-    if-eqz p1, :cond_58
+    if-eqz p1, :cond_59
 
     .line 78
-    const-string v2, "phone"
+    const-string v4, "phone"
 
-    sput-object v2, Lcom/yawl/hooks/gpm/Format;->not:Ljava/lang/String;
+    sput-object v4, Lcom/yawl/hooks/gpm/Format;->not:Ljava/lang/String;
 
-    goto :goto_67
+    goto :goto_68
 
     .line 79
-    :cond_58
+    :cond_59
     invoke-static {}, Lcom/yawl/hooks/gpm/Format;->decoder()Ljava/lang/String;
 
     move-result-object p1
 
-    if-eqz p1, :cond_63
+    if-eqz p1, :cond_64
 
     .line 80
-    const-string v2, "car"
+    const-string v4, "car"
 
-    sput-object v2, Lcom/yawl/hooks/gpm/Format;->not:Ljava/lang/String;
+    sput-object v4, Lcom/yawl/hooks/gpm/Format;->not:Ljava/lang/String;
 
-    goto :goto_67
+    goto :goto_68
 
     .line 82
-    :cond_63
-    const-string v2, "picked"
+    :cond_64
+    const-string v4, "picked"
 
-    sput-object v2, Lcom/yawl/hooks/gpm/Format;->not:Ljava/lang/String;
+    sput-object v4, Lcom/yawl/hooks/gpm/Format;->not:Ljava/lang/String;
 
-    :goto_67
-    if-eqz p0, :cond_6c
+    :goto_68
+    if-eqz p0, :cond_6d
 
-    if-nez p1, :cond_6c
+    if-nez p1, :cond_6d
 
     const/4 v3, 0x1
 
     .line 84
-    :cond_6c
+    :cond_6d
     sput-boolean v3, Lcom/yawl/hooks/gpm/Format;->offered:Z
 
     .line 85
@@ -7369,7 +7371,7 @@ N Lcom/yawl/hooks/gpm/Format; com/yawl/hooks/gpm/Format.smali 1018
 
     invoke-static {p0}, Lcom/yawl/hooks/gpm/Format;->offer(Z)V
 
-    if-eqz p1, :cond_8c
+    if-eqz p1, :cond_8d
 
     .line 87
     const-string p0, "gpm"
@@ -7385,22 +7387,22 @@ N Lcom/yawl/hooks/gpm/Format; com/yawl/hooks/gpm/Format.smali 1018
     move-result-object p1
 
     invoke-static {p0, p1}, Lcom/yawl/hooks/Yawl;->step(Ljava/lang/String;Ljava/lang/String;)V
-    :try_end_8c
-    .catchall {:try_start_10 .. :try_end_8c} :catchall_8e
+    :try_end_8d
+    .catchall {:try_start_10 .. :try_end_8d} :catchall_8f
 
     .line 88
-    :cond_8c
+    :cond_8d
     monitor-exit v1
 
     return-void
 
-    :catchall_8e
+    :catchall_8f
     move-exception p0
 
-    :try_start_8f
+    :try_start_90
     monitor-exit v1
-    :try_end_90
-    .catchall {:try_start_8f .. :try_end_90} :catchall_8e
+    :try_end_91
+    .catchall {:try_start_90 .. :try_end_91} :catchall_8f
 
     throw p0
 .end method
@@ -7419,43 +7421,45 @@ N Lcom/yawl/hooks/gpm/Format; com/yawl/hooks/gpm/Format.smali 1018
     sput v1, Lcom/yawl/hooks/gpm/Format;->told:I
 
     .line 93
-    const-string v2, "aa.h265"
+    const-string v1, "aa.h265"
 
-    invoke-static {v2, v1}, Lcom/yawl/hooks/Yawl;->on(Ljava/lang/String;Z)Z
+    const/4 v2, 0x1
+
+    invoke-static {v1, v2}, Lcom/yawl/hooks/Yawl;->on(Ljava/lang/String;Z)Z
 
     move-result v1
 
-    if-eqz v1, :cond_11
+    if-eqz v1, :cond_12
 
     const-string v1, "car"
 
-    goto :goto_13
+    goto :goto_14
 
-    :cond_11
+    :cond_12
     const-string v1, ""
 
-    :goto_13
+    :goto_14
     sput-object v1, Lcom/yawl/hooks/gpm/Format;->not:Ljava/lang/String;
 
     const/16 v1, 0x108
 
     .line 94
     invoke-static {v1}, Lcom/yawl/hooks/gpm/Format;->tell(I)V
-    :try_end_1a
-    .catchall {:try_start_4 .. :try_end_1a} :catchall_1c
+    :try_end_1b
+    .catchall {:try_start_4 .. :try_end_1b} :catchall_1d
 
     .line 95
     monitor-exit v0
 
     return-void
 
-    :catchall_1c
+    :catchall_1d
     move-exception v1
 
-    :try_start_1d
+    :try_start_1e
     monitor-exit v0
-    :try_end_1e
-    .catchall {:try_start_1d .. :try_end_1e} :catchall_1c
+    :try_end_1f
+    .catchall {:try_start_1e .. :try_end_1f} :catchall_1d
 
     throw v1
 .end method

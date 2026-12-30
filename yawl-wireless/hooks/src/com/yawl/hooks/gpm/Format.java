@@ -66,7 +66,7 @@ final class Format {
 		seen = over = byCar = false;
 		dark = 0;
 		told = 0;
-		boolean on = Yawl.on("aa.h265", false);
+		boolean on = Yawl.on("aa.h265", true);
 		String why = null;
 		not = "";
 		if (!on) {
@@ -90,7 +90,7 @@ final class Format {
 	/** A phone answered, and the library is the factory's: H.264, whatever the switch says. */
 	static synchronized void stock() {
 		told = 0;
-		not = Yawl.on("aa.h265", false) ? "car" : "";
+		not = Yawl.on("aa.h265", true) ? "car" : "";
 		tell(264);
 	}
 
