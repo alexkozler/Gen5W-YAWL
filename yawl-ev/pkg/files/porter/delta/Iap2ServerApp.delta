@@ -6816,7 +6816,7 @@ N Lcom/yawl/ev/iap2/Ev$1; com/yawl/ev/iap2/Ev$1.smali 72
     return-void
 .end method
 
-N Lcom/yawl/ev/iap2/Ev; com/yawl/ev/iap2/Ev.smali 843
+N Lcom/yawl/ev/iap2/Ev; com/yawl/ev/iap2/Ev.smali 878
 .class public final Lcom/yawl/ev/iap2/Ev;
 .super Ljava/lang/Object;
 .source "Ev.java"
@@ -6824,6 +6824,8 @@ N Lcom/yawl/ev/iap2/Ev; com/yawl/ev/iap2/Ev.smali 843
 
 # static fields
 .field private static final IDENTIFIED:I = 0x0
+
+.field private static final LINK_DEAD:I = 0x35
 
 .field private static final PRECONDITIONS:I = 0x4
 
@@ -6913,74 +6915,107 @@ N Lcom/yawl/ev/iap2/Ev; com/yawl/ev/iap2/Ev.smali 843
     return-object v0
 .end method
 
-.method public static event(I)V
-    .registers 4
+.method static asks(I)I
+    .registers 2
 
     const/16 v0, 0xf
 
-    if-eqz p0, :cond_a
+    if-ne p0, v0, :cond_6
 
-    if-eq p0, v0, :cond_a
+    const/4 p0, 0x1
 
-    const/16 v1, 0x10
+    return p0
 
-    if-ne p0, v1, :cond_2a
+    :cond_6
+    const/16 v0, 0x10
+
+    if-eq p0, v0, :cond_11
+
+    const/16 v0, 0x35
+
+    if-ne p0, v0, :cond_f
+
+    goto :goto_11
+
+    :cond_f
+    const/4 p0, -0x1
+
+    return p0
+
+    :cond_11
+    :goto_11
+    const/4 p0, 0x0
+
+    return p0
+.end method
+
+.method public static event(I)V
+    .registers 4
 
     .line 137
-    :cond_a
-    :try_start_a
+    :try_start_0
+    invoke-static {p0}, Lcom/yawl/ev/iap2/Ev;->asks(I)I
+
+    move-result v0
+
+    if-eqz p0, :cond_8
+
+    if-ltz v0, :cond_28
+
+    .line 138
+    :cond_8
     invoke-static {}, Lcom/yawl/ev/iap2/Link;->ready()Z
 
     move-result v1
 
-    if-nez v1, :cond_11
+    if-nez v1, :cond_f
 
-    goto :goto_2a
+    goto :goto_28
 
-    :cond_11
-    if-eqz p0, :cond_1c
+    :cond_f
+    if-ltz v0, :cond_1a
 
-    if-ne p0, v0, :cond_17
+    if-lez v0, :cond_15
 
     const/4 v0, 0x1
 
-    goto :goto_18
+    goto :goto_16
 
-    :cond_17
+    :cond_15
     const/4 v0, 0x0
 
-    .line 138
-    :goto_18
+    .line 139
+    :goto_16
     invoke-static {v0}, Lcom/yawl/ev/iap2/Status;->started(Z)V
 
     return-void
 
-    .line 139
-    :cond_1c
+    .line 140
+    :cond_1a
     invoke-static {}, Lcom/yawl/ev/iap2/Link;->refused()Z
 
     move-result v0
 
-    if-eqz v0, :cond_2a
-
-    .line 140
-    invoke-static {}, Lcom/yawl/ev/iap2/Status;->rangeOnly()V
+    if-eqz v0, :cond_28
 
     .line 141
+    invoke-static {}, Lcom/yawl/ev/iap2/Status;->rangeOnly()V
+
+    .line 142
     const-string v0, "CarPlay: the phone did not take the battery and plug details; it goes on without them"
 
     invoke-static {v0}, Lcom/yawl/ev/car/Bus;->step(Ljava/lang/String;)V
-    :try_end_2a
-    .catchall {:try_start_a .. :try_end_2a} :catchall_2b
+    :try_end_28
+    .catchall {:try_start_0 .. :try_end_28} :catchall_29
 
-    :cond_2a
-    :goto_2a
+    :cond_28
+    :goto_28
     return-void
 
-    :catchall_2b
+    :catchall_29
     move-exception v0
 
-    .line 144
+    .line 145
     new-instance v1, Ljava/lang/StringBuilder;
 
     const-string v2, "event "
@@ -7003,7 +7038,7 @@ N Lcom/yawl/ev/iap2/Ev; com/yawl/ev/iap2/Ev.smali 843
 
     if-eqz p0, :cond_9
 
-    .line 149
+    .line 155
     array-length v0, p0
 
     if-lez v0, :cond_9
@@ -7023,7 +7058,7 @@ N Lcom/yawl/ev/iap2/Ev; com/yawl/ev/iap2/Ev.smali 843
 
     if-eqz p0, :cond_8
 
-    .line 153
+    .line 159
     array-length v0, p0
 
     if-lez v0, :cond_8
@@ -10991,6 +11026,7 @@ R Lcom/yawl/ev/iap2/Ev$1; val$charger:Z
 R Lcom/yawl/ev/iap2/Ev$1; val$m:I
 R Lcom/yawl/ev/iap2/Ev$1; val$s:J
 R Lcom/yawl/ev/iap2/Ev; access$000()Lcom/yawl/ev/car/Precond;
+R Lcom/yawl/ev/iap2/Ev; asks(I)I
 R Lcom/yawl/ev/iap2/Ev; declined:Z
 R Lcom/yawl/ev/iap2/Ev; destination:Ljava/lang/String;
 R Lcom/yawl/ev/iap2/Ev; event(I)V

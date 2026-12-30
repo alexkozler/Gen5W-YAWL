@@ -670,6 +670,78 @@ public final class DaemonTests {
 		l.booted();
 		check(o.take().equals(startsOn), "Android is up: said again");
 
+		// B28: the hotspot goes while wireless Android Auto runs or starts: it starts once the hotspot is back
+		String goes = "[gpm start addr=" + B + "]";
+		o = new Sent();
+		l = new Link(o);
+		ev(l, "bt.acl-up " + B + " cp=0");
+		ev(l, "bt.hf " + B + " 2 prev=1 cp=0");
+		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=2");
+		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=3");
+		o.take();
+		l.hotspot(false);
+		l.hotspot(true);
+		check(o.take().equals("[]"), "the hotspot was away for a moment and the session is not over: the car's own retry will do");
+		l.hotspot(false);
+		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=4");
+		o.take();
+		l.hotspot(true);
+		check(o.take().equals(goes), "the link broke, then the hotspot is back: Android Auto starts");
+		l.hotspot(true);
+		check(o.take().equals("[]"), "once");
+		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=2");
+		ev(l, "gpm.start addr=" + B + " ok=1");
+		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=3");
+		o.take();
+		// away for longer: the car's own retry finds no hotspot, and gives up without a word
+		l.hotspot(false);
+		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=4");
+		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=2");
+		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=4");
+		o.take();
+		l.hotspot(true);
+		check(o.take().equals(goes), "minutes later, after the car's own retry came to nothing");
+		ev(l, "gpm.start addr=" + B + " ok=0");
+		check(o.take().equals("[proj connect addr=" + B + " serial=]"), "no data link to the phone: the way that opens it");
+		// a first start with the hotspot not there yet
+		l.hotspot(false);
+		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=2");
+		o.take();
+		l.hotspot(true);
+		check(o.take().equals(goes), "it was to start with no hotspot yet: starts with it");
+		String[] instead = {"proj.status addr=" + B + " type=aa via=usb status=3", "bt.acl-down " + B + " cp=0", "bt.power delay",
+				"proj.request addr=" + A + " type=cp", "proj.button addr=" + A + " serial=null cp=0 aa=0", "proj.bt addr=" + B + " state=2 hf=0 media=1",
+				"dipo.session-started via=wireless addr=" + A};
+		for (String s : instead) {
+			l = new Link(o);
+			ev(l, "bt.acl-up " + B + " cp=0");
+			ev(l, "bt.hf " + B + " 2 prev=1 cp=0");
+			ev(l, "proj.status addr=" + B + " type=aa via=wifi status=3");
+			l.hotspot(false);
+			ev(l, "proj.status addr=" + B + " type=aa via=wifi status=4");
+			ev(l, s);
+			o.take();
+			l.hotspot(true);
+			check(o.take().equals("[]"), "not after " + s.substring(0, s.indexOf(' ')) + s.substring(s.lastIndexOf(' ')));
+		}
+		l = new Link(o);
+		ev(l, "bt.acl-up " + B + " cp=0");
+		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=3");
+		l.hotspot(false);
+		ev(l, "proj.user-ended addr=" + B + " type=aa via=wifi");
+		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=4");
+		o.take();
+		l.hotspot(true);
+		check(o.take().equals("[]"), "the owner ended it: it stays ended");
+		l = new Link(o);
+		ev(l, "bt.acl-up " + B + " cp=0");
+		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=3");
+		ev(l, "proj.status addr=" + B + " type=aa via=wifi status=4");
+		o.take();
+		l.hotspot(false);
+		l.hotspot(true);
+		check(o.take().equals("[]"), "it ended with the hotspot on: the hotspot's return starts nothing");
+
 		// P5 the other way: the iPhone picked in the car while Android Auto runs, then the Android phone again
 		o = new Sent();
 		l = new Link(o);

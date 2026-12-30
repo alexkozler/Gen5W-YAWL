@@ -24,6 +24,8 @@ public final class Turns {
 	public static final int U_TURN_LEFT = 0x48;
 	public static final int U_TURN_RIGHT = 0x49;
 	public static final int MERGE = 0x56;
+	/** A road that splits in two, the side to take in blue; and one that goes on past a road leaving to that side. */
+	public static final int FORK_RIGHT = 0x90, FORK_LEFT = 0x91, PAST_RIGHT = 0x92, PAST_LEFT = 0x94;
 	public static final int ROUNDABOUT_RIGHT_HAND = 0x60;
 	public static final int ROUNDABOUT_LEFT_HAND = 0xC0;
 	public static final int ARRIVE = 0x70;
@@ -117,9 +119,14 @@ public final class Turns {
 			case SLIGHT_LEFT:
 				return 13;
 			case OFF_RAMP_RIGHT:
+			case PAST_RIGHT:
 				return 17;
 			case OFF_RAMP_LEFT:
+			case PAST_LEFT:
 				return 18;
+			case FORK_RIGHT:
+			case FORK_LEFT:
+				return 25;
 			case U_TURN_LEFT:
 			case U_TURN_RIGHT:
 				return 31;
@@ -129,10 +136,10 @@ public final class Turns {
 		}
 	}
 
-	/** The way the car's own turn points: U-turns and off-ramps to their side, roundabout exits in steps of 45 degrees. */
+	/** The way the car's own turn points: U-turns, off-ramps and forks to their side, roundabout exits in steps of 45 degrees. */
 	public static int ownWay(int icon) {
-		if (icon == OFF_RAMP_RIGHT || icon == U_TURN_RIGHT) return 90;
-		return icon == OFF_RAMP_LEFT ? 270 : (direction(icon) + 22) / 45 * 45;
+		if (icon == OFF_RAMP_RIGHT || icon == FORK_RIGHT || icon == U_TURN_RIGHT) return 90;
+		return icon == OFF_RAMP_LEFT || icon == FORK_LEFT ? 270 : (direction(icon) + 22) / 45 * 45;
 	}
 
 	/** The bar beside the car's own turn, 90 down to 10 as it comes nearer. */
@@ -174,6 +181,14 @@ public final class Turns {
 				return "exit right";
 			case OFF_RAMP_LEFT:
 				return "exit left";
+			case FORK_RIGHT:
+				return "fork right";
+			case FORK_LEFT:
+				return "fork left";
+			case PAST_RIGHT:
+				return "straight on, past a road to the right";
+			case PAST_LEFT:
+				return "straight on, past a road to the left";
 			case FERRY:
 				return "ferry";
 			default:

@@ -13,6 +13,8 @@ final class Route {
 	/** The next step: the phone's maneuver type (-1 none yet), roundabout exit number and angle, its road (or cue). */
 	int type = -1, exit = -1, angle = -1;
 	String road, destination;
+	/** The step's lanes, if the phone sent any. */
+	Lanes lanes = new Lanes();
 	/** To the step, then to the last destination: meters, the phone's own text and the cluster's scale. */
 	long meters = -1, left = -1;
 	/** Seconds to the last destination. */
@@ -47,6 +49,7 @@ final class Route {
 				type = 0;
 				exit = angle = -1;
 				road = null;
+				lanes = new Lanes();
 				String cue = null;
 				for (Pb s = m.sub(); s.next();) {
 					if (s.field == 1) {
@@ -57,6 +60,18 @@ final class Route {
 						}
 					} else if (s.field == 2) {
 						for (Pb t = s.sub(); t.next();) if (t.field == 1) road = t.text();
+					} else if (s.field == 3) { // one of its lanes, from the left
+						lanes.lane();
+						for (Pb t = s.sub(); t.next();) {
+							if (t.field != 1) continue;
+							int shape = 0;
+							boolean follow = false;
+							for (Pb a = t.sub(); a.next();) {
+								if (a.field == 1) shape = (int) a.value;
+								else if (a.field == 2) follow = a.value != 0;
+							}
+							lanes.arrow(shape, follow);
+						}
 					} else if (s.field == 4) { // its cue: what to do there, in words; the first is the longest
 						for (Pb t = s.sub(); t.next();) if (t.field == 1 && cue == null) cue = t.text();
 					}
@@ -135,18 +150,21 @@ final class Route {
 		}
 	}
 
-	/** The arrow for the step. A type newer than this table goes straight on. */
+	/** The arrow for the step. */
 	int icon() {
+		return lanes.icon(type, maps());
+	}
+
+	/** The arrow for the phone's maneuver type. One newer than this table goes straight on. */
+	private int maps() {
 		switch (type) {
 			case 3: // keep left
 			case 5:
 			case 13: // on-ramps, by their shape
-			case 25: // fork
 				return Turns.SLIGHT_LEFT;
 			case 4:
 			case 6:
 			case 14:
-			case 26:
 				return Turns.SLIGHT_RIGHT;
 			case 7:
 			case 15:
@@ -172,6 +190,10 @@ final class Route {
 			case 22:
 			case 24:
 				return Turns.OFF_RAMP_RIGHT;
+			case 25:
+				return Turns.FORK_LEFT;
+			case 26:
+				return Turns.FORK_RIGHT;
 			case 32: // through a roundabout: clockwise, then anticlockwise
 			case 33:
 			case 43:

@@ -11,7 +11,7 @@ import com.yawl.ev.car.Plugs;
  * factory offers no fuel data, fuel type "unknown" and plug type "unknown".
  */
 final class Sensors {
-	static final int FUEL = 6, ENERGY_MODEL = 23;
+	static final int FUEL = 6, ENERGY_MODEL = 23, SHOWN = 26;
 	static final int FUEL_ELECTRIC = 10;
 	static final int J1772 = 1, MENNEKES = 2, COMBO_1 = 4, COMBO_2 = 5;
 
@@ -34,7 +34,7 @@ final class Sensors {
 		}
 		boolean m = Conf.on("ev.maps", true) && Lib.aa();
 		int[] t = add(f[0], FUEL);
-		if (m) t = add(t, ENERGY_MODEL);
+		if (m) t = add(add(t, ENERGY_MODEL), SHOWN);
 		int plugs = Plugs.now();
 		int[] p = plugs == Plugs.CCS1 ? new int[] {J1772, COMBO_1} : plugs == Plugs.CCS2 ? new int[] {MENNEKES, COMBO_2} : null;
 		on = true;

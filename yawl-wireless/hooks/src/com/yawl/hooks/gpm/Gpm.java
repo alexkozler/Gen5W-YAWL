@@ -8,12 +8,15 @@ import android.hardware.usb.UsbManager;
 import android.os.Handler;
 
 import com.google.android.projection.protocol.SensorSource;
+import com.google.android.projection.protocol.WirelessExplorer;
 import com.google.android.projection.service.GalReceiverService;
 import com.google.android.projection.sink.d.d;
 import com.hkmc.usm.USMManager;
 import com.yawl.hooks.Cluster;
 import com.yawl.hooks.H265;
 import com.yawl.hooks.Yawl;
+
+import java.lang.reflect.Method;
 
 /**
  * YAWL Wireless in the factory Android Auto app: each method here is called from one place
@@ -41,6 +44,8 @@ public final class Gpm {
 	private static boolean listening;
 	private static final Cluster cluster = new Cluster(SRC);
 	private static Route route = new Route();
+	/** The lanes of the last step, as said on the timeline. */
+	private static String lanesSaid;
 	private static volatile boolean clockwise;
 	private static volatile int units = Tbt.UNITS_PHONE;
 	private static int density = -1;
@@ -112,6 +117,7 @@ public final class Gpm {
 			@Override
 			public void on(String what, Intent i) {
 				if ("replug".equals(what)) replug();
+				else if ("start".equals(what)) start(i.getStringExtra("addr"));
 			}
 		});
 	}
@@ -126,6 +132,28 @@ public final class Gpm {
 		if (go) s.callResetDBUS();
 		Yawl.ev("gpm.replug", "result=" + (go ? "asked" : "skipped"));
 		if (go) Yawl.step(SRC, "USB hub reset: Android Auto starts anew");
+	}
+
+	/**
+	 * start: wireless Android Auto for a phone whose session the car lost while the hotspot was off, by the factory's own
+	 * retry after a lost link, now. That one gives up when there is no hotspot, and one still to come is replaced by this.
+	 */
+	private static void start(String addr) {
+		GalReceiverService s = service;
+		WirelessExplorer w = WirelessExplorer.getWirelessExplorer();
+		boolean go = s != null && w != null && w.isReadyWirelessConnect(addr);
+		try {
+			if (go) {
+				s.setWirelessReconnectAddress(addr, false);
+				Method retry = GalReceiverService.class.getDeclaredMethod("sendWifiReconnectMessage", int.class);
+				retry.setAccessible(true);
+				retry.invoke(s, 0);
+			}
+		} catch (Exception e) {
+			Yawl.warn(SRC, "start", e);
+			go = false;
+		}
+		Yawl.ev("gpm.start", "addr=" + addr + " ok=" + (go ? 1 : 0));
 	}
 
 	// Turn-by-turn on the cluster and head-up display
@@ -178,6 +206,9 @@ public final class Gpm {
 			if (!r.read(event, message) || !cluster.on(context)) return true;
 			if (event == Route.STEP) {
 				cluster.destination(r.destination);
+				String lanes = r.lanes.toString();
+				if (lanes != null && !lanes.equals(lanesSaid)) Yawl.step(SRC, "lanes: " + lanes + "; the phone calls it " + r.type);
+				lanesSaid = lanes;
 				return true; // its distance is the next message: the arrow waits for it
 			}
 			cluster.arrival(r.leftShown, r.leftScale, r.left, r.seconds);

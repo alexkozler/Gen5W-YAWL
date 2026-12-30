@@ -8,18 +8,18 @@ import java.io.ByteArrayOutputStream;
 import java.util.List;
 
 /**
- * Android Auto's energy-model sensor data (sensor type 23), written by hand: the factory's message
- * classes are older than it. What the car says goes in by itself, what it cannot say comes from the
+ * Android Auto's energy-model sensor data (sensor type 23), and the battery percent the dash shows for it (26), written
+ * by hand: the factory's message classes are older than both. What the car says goes in by itself, what it cannot say comes from the
  * owner (the app's Expert page), our figures for a battery we know, or the drive record. The phone's
  * servers work out the rest, and bring the weather, the hills and the traffic themselves.
  */
 final class Model {
-	/** Tells the changed library that the rest is a ready sensor message for type 23. */
+	/** Tells the changed library that the rest is a ready sensor message, for type 23 or 26. */
 	static final byte[] MARK = {'N', 'E', 'V', '1'};
-	/** The most the changed library holds after the mark until the phone asks. */
+	/** The most of the energy model the changed library holds after the mark until the phone asks. */
 	static final int HOLD = 248;
 	static final int SENSOR_BATCH = 0x8003;
-	static final int BATCH_ENERGY_MODEL = 23;
+	static final int BATCH_ENERGY_MODEL = 23, BATCH_SHOWN = 26;
 	/** The phone drops a model whose energy now is 0 or missing: never below this. */
 	static final long LEAST_WH = 500;
 	/** The fast chargers a charging curve is worked out for (kW), and the battery levels of each (%). */
@@ -40,11 +40,31 @@ final class Model {
 		if (n.drain >= 0) m.part(6, new Msg().number(1, 0).part(3, amount(n.drain)));
 		if (l != null) for (double[] p : l.draw) m.part(7, new Msg().real(1, p[0]).part(4, amount(p[1])));
 		if (l != null && !l.curve.isEmpty()) m.part(8, charging(n, l.curve));
+		return batch(BATCH_ENERGY_MODEL, m);
+	}
+
+	/**
+	 * What the dash shows for the energy in message(): Maps works its percent out from that and is a point or two off,
+	 * as the car's own count does not start at the energy's zero. One point is enough: Maps draws a line from it to 0
+	 * and to 100. A quarter goes on top of the dash's whole percent (it counts halves and drops them), so the same number
+	 * comes out whether Maps rounds or cuts. Null when Maps would not take it.
+	 */
+	static byte[] shown(Energy n, int soc) {
+		double is = now(n) * 100.0 / n.full;
+		if (soc < 0 || soc > 100 || !(is < 100)) return null;
+		return batch(BATCH_SHOWN, new Msg().part(1, new Msg().part(1, new Msg().part(4, new Msg().real(3, is).real(4, Math.min(100, soc + 0.25))))));
+	}
+
+	private static long now(Energy n) {
+		return Math.max(LEAST_WH, n.wh);
+	}
+
+	private static byte[] batch(int type, Msg m) {
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
 		out.write(MARK, 0, MARK.length);
 		out.write(SENSOR_BATCH >> 8);
 		out.write(SENSOR_BATCH & 0xff);
-		byte[] b = new Msg().part(BATCH_ENERGY_MODEL, m).bytes();
+		byte[] b = new Msg().part(type, m).bytes();
 		out.write(b, 0, b.length);
 		return out.toByteArray();
 	}
@@ -55,7 +75,7 @@ final class Model {
 		double charge = x.fastest(n.size) * 1000;
 		Msg b = new Msg();
 		if (mass == mass) b.part(2, amount(mass));
-		b.part(3, amount(Math.max(LEAST_WH, n.wh)));
+		b.part(3, amount(now(n)));
 		b.part(4, amount(n.full));
 		if (n.climate > 0) b.number(5, n.climate);
 		if (n.outside == n.outside) b.real(7, n.outside);

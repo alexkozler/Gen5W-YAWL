@@ -7,7 +7,7 @@ import android.os.Looper;
  * app_process with this jar as CLASSPATH. It keeps running; if it ends, NEMESIS starts it again.
  */
 public final class Main {
-	static final String VERSION = "0.5.3";
+	static final String VERSION = "0.5.4";
 
 	private Main() {}
 

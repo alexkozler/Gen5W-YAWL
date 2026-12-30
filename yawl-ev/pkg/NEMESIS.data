@@ -4,8 +4,8 @@ id=yawl.ev
 name=YAWL EV
 favicon=files/icon.png
 type=application
-package-version=0.5.3
-changelog="Goes with YAWL Wireless 0.5.3, works with 0.4.6 too"
+package-version=0.5.4
+changelog="Google Maps shows the same battery percent as the dash"
 short-desc="CarPlay and Android Auto know the car is electric."
 detailed-desc="Adds your EV to YAWL Wireless (required). Google Maps and Apple Maps get battery, plugs, energy use and charging speed, to plan charging stops and the charge on arrival. An Expert page takes what the car cannot say. Preconditioning is a switch, off first."
 os=any
@@ -28,7 +28,7 @@ component=com.yawl.ev/.MainActivity
 target=/system/lib/libyawlev.so
 source=files/libyawlev.so
 
-; Android Auto: the energy-model sensor (type 23) can be offered, requested and sent
+; Android Auto: the energy-model sensor (type 23) and the percent the dash shows (26) can be offered, requested and sent
 [patch.1]
 target=/system/lib/libautoreceiver_infobank.so
 engine=exec

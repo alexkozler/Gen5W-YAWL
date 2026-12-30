@@ -7269,7 +7269,7 @@ N Lcom/yawl/ev/gpm/Ev$4; com/yawl/ev/gpm/Ev$4.smali 74
     return-void
 .end method
 
-N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
+N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1062
 .class public final Lcom/yawl/ev/gpm/Ev;
 .super Ljava/lang/Object;
 .source "Ev.java"
@@ -7297,6 +7297,8 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
 .field private static sentKm:I
 
 .field private static sentModel:[B
+
+.field private static sentShown:[B
 
 .field private static sentSoc:I
 
@@ -7393,7 +7395,7 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
         }
     .end annotation
 
-    .line 205
+    .line 209
     sget-object v0, Lcom/yawl/ev/gpm/Ev;->diagCall:Ljava/lang/reflect/Method;
 
     const/4 v1, 0x0
@@ -7402,7 +7404,7 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
 
     if-nez v0, :cond_1b
 
-    .line 206
+    .line 210
     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
     move-result-object v0
@@ -7421,10 +7423,10 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
 
     sput-object v0, Lcom/yawl/ev/gpm/Ev;->diagCall:Ljava/lang/reflect/Method;
 
-    .line 207
+    .line 211
     invoke-virtual {v0, v2}, Ljava/lang/reflect/Method;->setAccessible(Z)V
 
-    .line 209
+    .line 213
     :cond_1b
     sget-object v0, Lcom/yawl/ev/gpm/Ev;->diagCall:Ljava/lang/reflect/Method;
 
@@ -7445,7 +7447,7 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
         }
     .end annotation
 
-    .line 195
+    .line 199
     sget-object v0, Lcom/yawl/ev/gpm/Ev;->fuelCall:Ljava/lang/reflect/Method;
 
     const/4 v1, 0x5
@@ -7462,14 +7464,14 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
 
     const/4 v7, 0x1
 
-    .line 200
+    .line 204
     invoke-static {v7}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
 
     move-result-object v8
 
     if-nez v0, :cond_38
 
-    .line 196
+    .line 200
     invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 
     move-result-object v0
@@ -7508,10 +7510,10 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
 
     sput-object v0, Lcom/yawl/ev/gpm/Ev;->fuelCall:Ljava/lang/reflect/Method;
 
-    .line 198
+    .line 202
     invoke-virtual {v0, v7}, Ljava/lang/reflect/Method;->setAccessible(Z)V
 
-    .line 200
+    .line 204
     :cond_38
     sget-object v0, Lcom/yawl/ev/gpm/Ev;->fuelCall:Ljava/lang/reflect/Method;
 
@@ -7765,11 +7767,11 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
 
     move-result-object v3
 
-    if-eqz v2, :cond_df
+    if-eqz v2, :cond_100
 
     if-nez v3, :cond_12
 
-    goto/16 :goto_df
+    goto/16 :goto_100
 
     .line 162
     :cond_12
@@ -7799,13 +7801,13 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
     :try_start_25
     sget-object v9, Lcom/yawl/ev/gpm/Ev;->src:Ljava/lang/Object;
     :try_end_27
-    .catchall {:try_start_25 .. :try_end_27} :catchall_dc
+    .catchall {:try_start_25 .. :try_end_27} :catchall_fd
 
-    if-eqz v9, :cond_da
+    if-eqz v9, :cond_fb
 
     if-gez v4, :cond_2d
 
-    goto/16 :goto_da
+    goto/16 :goto_fb
 
     .line 167
     :cond_2d
@@ -7865,7 +7867,7 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
     move-object v3, v9
 
     :goto_53
-    if-eqz v3, :cond_88
+    if-eqz v3, :cond_9d
 
     .line 175
     invoke-virtual {v7}, Lcom/yawl/ev/car/Expert;->learned()Z
@@ -7929,16 +7931,40 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
     :cond_86
     sput-object v6, Lcom/yawl/ev/gpm/Ev;->sentModel:[B
 
-    .line 180
-    :cond_88
-    sget-boolean v6, Lcom/yawl/ev/gpm/Ev;->logged:Z
+    .line 179
+    invoke-static {v3, v4}, Lcom/yawl/ev/gpm/Model;->shown(Lcom/yawl/ev/car/Energy;I)[B
 
-    if-nez v6, :cond_d8
+    move-result-object v6
+
+    if-eqz v6, :cond_9b
+
+    .line 180
+    sget-object v7, Lcom/yawl/ev/gpm/Ev;->sentShown:[B
+
+    invoke-static {v6, v7}, Ljava/util/Arrays;->equals([B[B)Z
+
+    move-result v7
+
+    if-nez v7, :cond_9b
+
+    sget-object v7, Lcom/yawl/ev/gpm/Ev;->src:Ljava/lang/Object;
+
+    invoke-static {v7, v6}, Lcom/yawl/ev/gpm/Ev;->diagnostics(Ljava/lang/Object;[B)V
 
     .line 181
+    :cond_9b
+    sput-object v6, Lcom/yawl/ev/gpm/Ev;->sentShown:[B
+
+    .line 183
+    :cond_9d
+    sget-boolean v6, Lcom/yawl/ev/gpm/Ev;->logged:Z
+
+    if-nez v6, :cond_f9
+
+    .line 184
     sput-boolean v11, Lcom/yawl/ev/gpm/Ev;->logged:Z
 
-    .line 182
+    .line 185
     new-instance v6, Ljava/lang/StringBuilder;
 
     invoke-direct {v6, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
@@ -7949,32 +7975,32 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
 
     invoke-virtual {v6, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    if-gez v5, :cond_a0
+    if-gez v5, :cond_b5
 
     const-string v1, "unknown"
 
-    goto :goto_a4
+    goto :goto_b9
 
-    :cond_a0
+    :cond_b5
     invoke-virtual {v2, v5}, Lcom/yawl/ev/car/Car;->dist(I)Ljava/lang/String;
 
     move-result-object v1
 
-    :goto_a4
+    :goto_b9
     invoke-virtual {v6, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    .line 183
+    .line 186
     sget-boolean v1, Lcom/yawl/ev/gpm/Ev;->model:Z
 
-    if-eqz v1, :cond_c5
+    if-eqz v1, :cond_da
 
-    if-nez v3, :cond_b0
+    if-nez v3, :cond_c5
 
     const-string v0, ", energy model left out (battery size unknown)"
 
-    goto :goto_c7
+    goto :goto_dc
 
-    :cond_b0
+    :cond_c5
     new-instance v1, Ljava/lang/StringBuilder;
 
     invoke-direct {v1, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
@@ -7993,60 +8019,75 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
 
     move-result-object v0
 
-    goto :goto_c7
+    goto :goto_dc
 
-    :cond_c5
+    :cond_da
     const-string v0, ""
 
-    :goto_c7
+    :goto_dc
+    invoke-virtual {v6, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 187
+    sget-object v0, Lcom/yawl/ev/gpm/Ev;->sentShown:[B
+
+    if-nez v0, :cond_e6
+
+    const-string v0, ""
+
+    goto :goto_e8
+
+    :cond_e6
+    const-string v0, ", the dash\'s percent with it"
+
+    :goto_e8
     invoke-virtual {v6, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
 
-    .line 182
+    .line 185
     invoke-static {v0}, Lcom/yawl/ev/car/Bus;->step(Ljava/lang/String;)V
-    :try_end_d1
-    .catchall {:try_start_2d .. :try_end_d1} :catchall_d2
+    :try_end_f2
+    .catchall {:try_start_2d .. :try_end_f2} :catchall_f3
 
-    goto :goto_d8
+    goto :goto_f9
 
-    :catchall_d2
+    :catchall_f3
     move-exception v0
 
-    .line 186
-    :try_start_d3
+    .line 190
+    :try_start_f4
     const-string v1, "report"
 
     invoke-static {v1, v0}, Lcom/yawl/ev/car/Bus;->warn(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 188
-    :cond_d8
-    :goto_d8
+    .line 192
+    :cond_f9
+    :goto_f9
     monitor-exit v8
 
-    goto :goto_df
+    goto :goto_100
 
     .line 165
-    :cond_da
-    :goto_da
+    :cond_fb
+    :goto_fb
     monitor-exit v8
 
     return-void
 
-    :catchall_dc
+    :catchall_fd
     move-exception v0
 
-    .line 188
+    .line 192
     monitor-exit v8
-    :try_end_de
-    .catchall {:try_start_d3 .. :try_end_de} :catchall_dc
+    :try_end_ff
+    .catchall {:try_start_f4 .. :try_end_ff} :catchall_fd
 
     throw v0
 
-    :cond_df
-    :goto_df
+    :cond_100
+    :goto_100
     return-void
 .end method
 
@@ -8095,7 +8136,7 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
 
     const/4 v0, 0x0
 
-    if-eqz p0, :cond_32
+    if-eqz p0, :cond_34
 
     .line 78
     :try_start_3
@@ -8103,7 +8144,7 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
 
     if-nez v1, :cond_8
 
-    goto :goto_32
+    goto :goto_34
 
     .line 79
     :cond_8
@@ -8111,7 +8152,7 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
 
     monitor-enter v1
     :try_end_b
-    .catchall {:try_start_3 .. :try_end_b} :catchall_2c
+    .catchall {:try_start_3 .. :try_end_b} :catchall_2e
 
     .line 80
     :try_start_b
@@ -8137,15 +8178,17 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
     sput p0, Lcom/yawl/ev/gpm/Ev;->sentSoc:I
 
     .line 84
+    sput-object v0, Lcom/yawl/ev/gpm/Ev;->sentShown:[B
+
     sput-object v0, Lcom/yawl/ev/gpm/Ev;->sentModel:[B
 
     .line 85
     monitor-exit v1
-    :try_end_1e
-    .catchall {:try_start_b .. :try_end_1e} :catchall_29
+    :try_end_20
+    .catchall {:try_start_b .. :try_end_20} :catchall_2b
 
     .line 86
-    :try_start_1e
+    :try_start_20
     sget-object p0, Lcom/yawl/ev/gpm/Ev;->main:Landroid/os/Handler;
 
     new-instance v1, Lcom/yawl/ev/gpm/Ev$2;
@@ -8153,26 +8196,26 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
     invoke-direct {v1}, Lcom/yawl/ev/gpm/Ev$2;-><init>()V
 
     invoke-virtual {p0, v1}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
-    :try_end_28
-    .catchall {:try_start_1e .. :try_end_28} :catchall_2c
+    :try_end_2a
+    .catchall {:try_start_20 .. :try_end_2a} :catchall_2e
 
-    goto :goto_32
+    goto :goto_34
 
-    :catchall_29
+    :catchall_2b
     move-exception p0
 
     .line 85
-    :try_start_2a
+    :try_start_2c
     monitor-exit v1
-    :try_end_2b
-    .catchall {:try_start_2a .. :try_end_2b} :catchall_29
+    :try_end_2d
+    .catchall {:try_start_2c .. :try_end_2d} :catchall_2b
 
-    :try_start_2b
+    :try_start_2d
     throw p0
-    :try_end_2c
-    .catchall {:try_start_2b .. :try_end_2c} :catchall_2c
+    :try_end_2e
+    .catchall {:try_start_2d .. :try_end_2e} :catchall_2e
 
-    :catchall_2c
+    :catchall_2e
     move-exception p0
 
     .line 96
@@ -8180,8 +8223,8 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1019
 
     invoke-static {v1, p0}, Lcom/yawl/ev/car/Bus;->warn(Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    :cond_32
-    :goto_32
+    :cond_34
+    :goto_34
     return-object v0
 .end method
 
@@ -8373,7 +8416,7 @@ N Lcom/yawl/ev/gpm/Lib; com/yawl/ev/gpm/Lib.smali 315
     .array-data 1
         0x1t
         0x38t
-        0x16t
+        0x19t
         0x28t
     .end array-data
 
@@ -8381,7 +8424,7 @@ N Lcom/yawl/ev/gpm/Lib; com/yawl/ev/gpm/Lib.smali 315
     .array-data 1
         -0x16t
         -0x10t
-        0x62t
+        0x6at
         -0x41t
     .end array-data
 
@@ -8630,10 +8673,10 @@ N Lcom/yawl/ev/gpm/Model$Msg; com/yawl/ev/gpm/Model$Msg.smali 209
 .method constructor <init>()V
     .registers 2
 
-    .line 98
+    .line 118
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
-    .line 99
+    .line 119
     new-instance v0, Ljava/io/ByteArrayOutputStream;
 
     invoke-direct {v0}, Ljava/io/ByteArrayOutputStream;-><init>()V
@@ -8657,7 +8700,7 @@ N Lcom/yawl/ev/gpm/Model$Msg; com/yawl/ev/gpm/Model$Msg.smali 209
 
     if-eqz v4, :cond_17
 
-    .line 126
+    .line 146
     iget-object v0, p0, Lcom/yawl/ev/gpm/Model$Msg;->o:Ljava/io/ByteArrayOutputStream;
 
     const-wide/16 v1, 0x7f
@@ -8676,7 +8719,7 @@ N Lcom/yawl/ev/gpm/Model$Msg; com/yawl/ev/gpm/Model$Msg.smali 209
 
     goto :goto_0
 
-    .line 129
+    .line 149
     :cond_17
     iget-object v0, p0, Lcom/yawl/ev/gpm/Model$Msg;->o:Ljava/io/ByteArrayOutputStream;
 
@@ -8692,7 +8735,7 @@ N Lcom/yawl/ev/gpm/Model$Msg; com/yawl/ev/gpm/Model$Msg.smali 209
 .method bytes()[B
     .registers 2
 
-    .line 133
+    .line 153
     iget-object v0, p0, Lcom/yawl/ev/gpm/Model$Msg;->o:Ljava/io/ByteArrayOutputStream;
 
     invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
@@ -8709,10 +8752,10 @@ N Lcom/yawl/ev/gpm/Model$Msg; com/yawl/ev/gpm/Model$Msg.smali 209
 
     int-to-long v0, p1
 
-    .line 102
+    .line 122
     invoke-direct {p0, v0, v1}, Lcom/yawl/ev/gpm/Model$Msg;->varint(J)V
 
-    .line 103
+    .line 123
     invoke-direct {p0, p2, p3}, Lcom/yawl/ev/gpm/Model$Msg;->varint(J)V
 
     return-object p0
@@ -8723,7 +8766,7 @@ N Lcom/yawl/ev/gpm/Model$Msg; com/yawl/ev/gpm/Model$Msg.smali 209
 
     if-eqz p2, :cond_28
 
-    .line 116
+    .line 136
     iget-object v0, p2, Lcom/yawl/ev/gpm/Model$Msg;->o:Ljava/io/ByteArrayOutputStream;
 
     invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->size()I
@@ -8741,10 +8784,10 @@ N Lcom/yawl/ev/gpm/Model$Msg; com/yawl/ev/gpm/Model$Msg.smali 209
 
     int-to-long v0, p1
 
-    .line 117
+    .line 137
     invoke-direct {p0, v0, v1}, Lcom/yawl/ev/gpm/Model$Msg;->varint(J)V
 
-    .line 118
+    .line 138
     iget-object p1, p2, Lcom/yawl/ev/gpm/Model$Msg;->o:Ljava/io/ByteArrayOutputStream;
 
     invoke-virtual {p1}, Ljava/io/ByteArrayOutputStream;->size()I
@@ -8755,12 +8798,12 @@ N Lcom/yawl/ev/gpm/Model$Msg; com/yawl/ev/gpm/Model$Msg.smali 209
 
     invoke-direct {p0, v0, v1}, Lcom/yawl/ev/gpm/Model$Msg;->varint(J)V
 
-    .line 119
+    .line 139
     invoke-virtual {p2}, Lcom/yawl/ev/gpm/Model$Msg;->bytes()[B
 
     move-result-object p1
 
-    .line 120
+    .line 140
     iget-object p2, p0, Lcom/yawl/ev/gpm/Model$Msg;->o:Ljava/io/ByteArrayOutputStream;
 
     const/4 v0, 0x0
@@ -8783,12 +8826,12 @@ N Lcom/yawl/ev/gpm/Model$Msg; com/yawl/ev/gpm/Model$Msg.smali 209
 
     int-to-long v0, p1
 
-    .line 108
+    .line 128
     invoke-direct {p0, v0, v1}, Lcom/yawl/ev/gpm/Model$Msg;->varint(J)V
 
     double-to-float p1, p2
 
-    .line 109
+    .line 129
     invoke-static {p1}, Ljava/lang/Float;->floatToIntBits(F)I
 
     move-result p1
@@ -8800,7 +8843,7 @@ N Lcom/yawl/ev/gpm/Model$Msg; com/yawl/ev/gpm/Model$Msg.smali 209
 
     if-ge p2, p3, :cond_1c
 
-    .line 110
+    .line 130
     iget-object p3, p0, Lcom/yawl/ev/gpm/Model$Msg;->o:Ljava/io/ByteArrayOutputStream;
 
     shr-int v0, p1, p2
@@ -8815,7 +8858,7 @@ N Lcom/yawl/ev/gpm/Model$Msg; com/yawl/ev/gpm/Model$Msg.smali 209
     return-object p0
 .end method
 
-N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
+N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 884
 .class final Lcom/yawl/ev/gpm/Model;
 .super Ljava/lang/Object;
 .source "Model.java"
@@ -8831,6 +8874,8 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
 
 # static fields
 .field static final BATCH_ENERGY_MODEL:I = 0x17
+
+.field static final BATCH_SHOWN:I = 0x1a
 
 .field private static final CHARGERS:[I
 
@@ -8923,7 +8968,7 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
 .method private static amount(D)Lcom/yawl/ev/gpm/Model$Msg;
     .registers 4
 
-    .line 94
+    .line 114
     new-instance v0, Lcom/yawl/ev/gpm/Model$Msg;
 
     invoke-direct {v0}, Lcom/yawl/ev/gpm/Model$Msg;-><init>()V
@@ -8941,17 +8986,70 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
     return-object p0
 .end method
 
+.method private static batch(ILcom/yawl/ev/gpm/Model$Msg;)[B
+    .registers 6
+
+    .line 63
+    new-instance v0, Ljava/io/ByteArrayOutputStream;
+
+    invoke-direct {v0}, Ljava/io/ByteArrayOutputStream;-><init>()V
+
+    .line 64
+    sget-object v1, Lcom/yawl/ev/gpm/Model;->MARK:[B
+
+    array-length v2, v1
+
+    const/4 v3, 0x0
+
+    invoke-virtual {v0, v1, v3, v2}, Ljava/io/ByteArrayOutputStream;->write([BII)V
+
+    const/16 v1, 0x80
+
+    .line 65
+    invoke-virtual {v0, v1}, Ljava/io/ByteArrayOutputStream;->write(I)V
+
+    const/4 v1, 0x3
+
+    .line 66
+    invoke-virtual {v0, v1}, Ljava/io/ByteArrayOutputStream;->write(I)V
+
+    .line 67
+    new-instance v1, Lcom/yawl/ev/gpm/Model$Msg;
+
+    invoke-direct {v1}, Lcom/yawl/ev/gpm/Model$Msg;-><init>()V
+
+    invoke-virtual {v1, p0, p1}, Lcom/yawl/ev/gpm/Model$Msg;->part(ILcom/yawl/ev/gpm/Model$Msg;)Lcom/yawl/ev/gpm/Model$Msg;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Lcom/yawl/ev/gpm/Model$Msg;->bytes()[B
+
+    move-result-object p0
+
+    .line 68
+    array-length p1, p0
+
+    invoke-virtual {v0, p0, v3, p1}, Ljava/io/ByteArrayOutputStream;->write([BII)V
+
+    .line 69
+    invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
 .method private static battery(Lcom/yawl/ev/car/Energy;Lcom/yawl/ev/car/Expert;)Lcom/yawl/ev/gpm/Model$Msg;
     .registers 13
 
-    .line 53
+    .line 73
     iget-wide v0, p0, Lcom/yawl/ev/car/Energy;->size:J
 
     invoke-static {v0, v1}, Lcom/yawl/ev/car/Expert;->known(J)[I
 
     move-result-object v0
 
-    .line 54
+    .line 74
     iget-wide v1, p0, Lcom/yawl/ev/car/Energy;->size:J
 
     invoke-virtual {p1, v1, v2}, Lcom/yawl/ev/car/Expert;->mass(J)D
@@ -8972,7 +9070,7 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
 
     move-result-wide v4
 
-    .line 55
+    .line 75
     iget-wide v6, p0, Lcom/yawl/ev/car/Energy;->size:J
 
     invoke-virtual {v3, v6, v7}, Lcom/yawl/ev/car/Expert;->fastest(J)D
@@ -8983,7 +9081,7 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
 
     mul-double v6, v6, v8
 
-    .line 56
+    .line 76
     new-instance p1, Lcom/yawl/ev/gpm/Model$Msg;
 
     invoke-direct {p1}, Lcom/yawl/ev/gpm/Model$Msg;-><init>()V
@@ -8994,20 +9092,16 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
 
     const/4 v3, 0x2
 
-    .line 57
+    .line 77
     invoke-static {v1, v2}, Lcom/yawl/ev/gpm/Model;->amount(D)Lcom/yawl/ev/gpm/Model$Msg;
 
     move-result-object v1
 
     invoke-virtual {p1, v3, v1}, Lcom/yawl/ev/gpm/Model$Msg;->part(ILcom/yawl/ev/gpm/Model$Msg;)Lcom/yawl/ev/gpm/Model$Msg;
 
+    .line 78
     :cond_37
-    const-wide/16 v1, 0x1f4
-
-    .line 58
-    iget-wide v8, p0, Lcom/yawl/ev/car/Energy;->wh:J
-
-    invoke-static {v1, v2, v8, v9}, Ljava/lang/Math;->max(JJ)J
+    invoke-static {p0}, Lcom/yawl/ev/gpm/Model;->now(Lcom/yawl/ev/car/Energy;)J
 
     move-result-wide v1
 
@@ -9021,7 +9115,7 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
 
     invoke-virtual {p1, v2, v1}, Lcom/yawl/ev/gpm/Model$Msg;->part(ILcom/yawl/ev/gpm/Model$Msg;)Lcom/yawl/ev/gpm/Model$Msg;
 
-    .line 59
+    .line 79
     iget-wide v1, p0, Lcom/yawl/ev/car/Energy;->full:J
 
     long-to-double v1, v1
@@ -9034,10 +9128,10 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
 
     invoke-virtual {p1, v2, v1}, Lcom/yawl/ev/gpm/Model$Msg;->part(ILcom/yawl/ev/gpm/Model$Msg;)Lcom/yawl/ev/gpm/Model$Msg;
 
-    .line 60
+    .line 80
     iget v1, p0, Lcom/yawl/ev/car/Energy;->climate:I
 
-    if-lez v1, :cond_5e
+    if-lez v1, :cond_5a
 
     iget v1, p0, Lcom/yawl/ev/car/Energy;->climate:I
 
@@ -9047,15 +9141,15 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
 
     invoke-virtual {p1, v3, v1, v2}, Lcom/yawl/ev/gpm/Model$Msg;->number(IJ)Lcom/yawl/ev/gpm/Model$Msg;
 
-    .line 61
-    :cond_5e
+    .line 81
+    :cond_5a
     iget-wide v1, p0, Lcom/yawl/ev/car/Energy;->outside:D
 
     iget-wide v8, p0, Lcom/yawl/ev/car/Energy;->outside:D
 
     cmpl-double v3, v1, v8
 
-    if-nez v3, :cond_6c
+    if-nez v3, :cond_68
 
     const/4 v1, 0x7
 
@@ -9063,15 +9157,15 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
 
     invoke-virtual {p1, v1, v2, v3}, Lcom/yawl/ev/gpm/Model$Msg;->real(ID)Lcom/yawl/ev/gpm/Model$Msg;
 
-    .line 62
-    :cond_6c
+    .line 82
+    :cond_68
     iget-wide v1, p0, Lcom/yawl/ev/car/Energy;->battery:D
 
     iget-wide v8, p0, Lcom/yawl/ev/car/Energy;->battery:D
 
     cmpl-double v3, v1, v8
 
-    if-nez v3, :cond_7b
+    if-nez v3, :cond_77
 
     const/16 v1, 0x8
 
@@ -9079,12 +9173,12 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
 
     invoke-virtual {p1, v1, v2, v3}, Lcom/yawl/ev/gpm/Model$Msg;->real(ID)Lcom/yawl/ev/gpm/Model$Msg;
 
-    :cond_7b
-    if-eqz v0, :cond_86
+    :cond_77
+    if-eqz v0, :cond_82
 
     const/4 p0, 0x1
 
-    .line 63
+    .line 83
     aget p0, v0, p0
 
     int-to-long v0, p0
@@ -9093,45 +9187,45 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
 
     invoke-virtual {p1, p0, v0, v1}, Lcom/yawl/ev/gpm/Model$Msg;->number(IJ)Lcom/yawl/ev/gpm/Model$Msg;
 
-    :cond_86
+    :cond_82
     cmpl-double p0, v6, v6
 
-    if-nez p0, :cond_93
+    if-nez p0, :cond_8f
 
     const/16 p0, 0xa
 
-    .line 64
+    .line 84
     invoke-static {v6, v7}, Ljava/lang/Math;->round(D)J
 
     move-result-wide v0
 
     invoke-virtual {p1, p0, v0, v1}, Lcom/yawl/ev/gpm/Model$Msg;->number(IJ)Lcom/yawl/ev/gpm/Model$Msg;
 
-    :cond_93
+    :cond_8f
     cmpl-double p0, v4, v4
 
-    if-nez p0, :cond_a7
+    if-nez p0, :cond_a3
 
     const-wide/16 v0, 0x0
 
     cmpl-double p0, v4, v0
 
-    if-lez p0, :cond_a0
+    if-lez p0, :cond_9c
 
     const-wide/16 v0, 0x1
 
-    goto :goto_a2
+    goto :goto_9e
 
-    :cond_a0
+    :cond_9c
     const-wide/16 v0, 0x0
 
-    :goto_a2
+    :goto_9e
     const/16 p0, 0xb
 
-    .line 65
+    .line 85
     invoke-virtual {p1, p0, v0, v1}, Lcom/yawl/ev/gpm/Model$Msg;->number(IJ)Lcom/yawl/ev/gpm/Model$Msg;
 
-    :cond_a7
+    :cond_a3
     return-object p1
 .end method
 
@@ -9147,12 +9241,12 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
         }
     .end annotation
 
-    .line 71
+    .line 91
     new-instance v0, Lcom/yawl/ev/gpm/Model$Msg;
 
     invoke-direct {v0}, Lcom/yawl/ev/gpm/Model$Msg;-><init>()V
 
-    .line 72
+    .line 92
     sget-object v1, Lcom/yawl/ev/gpm/Model;->CHARGERS:[I
 
     array-length v2, v1
@@ -9183,7 +9277,7 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
 .end method
 
 .method static message(Lcom/yawl/ev/car/Energy;Lcom/yawl/ev/car/Expert;Lcom/yawl/ev/car/Learn;)[B
-    .registers 11
+    .registers 10
 
     .line 36
     new-instance v0, Lcom/yawl/ev/gpm/Model$Msg;
@@ -9274,134 +9368,111 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
 
     invoke-virtual {v2, p1, v3}, Lcom/yawl/ev/gpm/Model$Msg;->part(ILcom/yawl/ev/gpm/Model$Msg;)Lcom/yawl/ev/gpm/Model$Msg;
 
-    move-result-object v2
+    move-result-object p1
 
-    const/4 v3, 0x6
+    const/4 v2, 0x6
 
-    invoke-virtual {v0, v3, v2}, Lcom/yawl/ev/gpm/Model$Msg;->part(ILcom/yawl/ev/gpm/Model$Msg;)Lcom/yawl/ev/gpm/Model$Msg;
+    invoke-virtual {v0, v2, p1}, Lcom/yawl/ev/gpm/Model$Msg;->part(ILcom/yawl/ev/gpm/Model$Msg;)Lcom/yawl/ev/gpm/Model$Msg;
 
     :cond_5d
-    const/4 v2, 0x0
-
     if-eqz p2, :cond_8d
 
     .line 41
-    iget-object v3, p2, Lcom/yawl/ev/car/Learn;->draw:Ljava/util/List;
+    iget-object p1, p2, Lcom/yawl/ev/car/Learn;->draw:Ljava/util/List;
 
-    invoke-interface {v3}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+    invoke-interface {p1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object p1
+
+    :goto_65
+    invoke-interface {p1}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v2
+
+    if-eqz v2, :cond_8d
+
+    invoke-interface {p1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v2
+
+    check-cast v2, [D
+
+    new-instance v3, Lcom/yawl/ev/gpm/Model$Msg;
+
+    invoke-direct {v3}, Lcom/yawl/ev/gpm/Model$Msg;-><init>()V
+
+    const/4 v4, 0x0
+
+    aget-wide v4, v2, v4
+
+    invoke-virtual {v3, v1, v4, v5}, Lcom/yawl/ev/gpm/Model$Msg;->real(ID)Lcom/yawl/ev/gpm/Model$Msg;
 
     move-result-object v3
 
-    :goto_66
-    invoke-interface {v3}, Ljava/util/Iterator;->hasNext()Z
+    aget-wide v4, v2, v1
 
-    move-result v4
+    invoke-static {v4, v5}, Lcom/yawl/ev/gpm/Model;->amount(D)Lcom/yawl/ev/gpm/Model$Msg;
 
-    if-eqz v4, :cond_8d
+    move-result-object v2
 
-    invoke-interface {v3}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    const/4 v4, 0x4
 
-    move-result-object v4
+    invoke-virtual {v3, v4, v2}, Lcom/yawl/ev/gpm/Model$Msg;->part(ILcom/yawl/ev/gpm/Model$Msg;)Lcom/yawl/ev/gpm/Model$Msg;
 
-    check-cast v4, [D
+    move-result-object v2
 
-    new-instance v5, Lcom/yawl/ev/gpm/Model$Msg;
+    const/4 v3, 0x7
 
-    invoke-direct {v5}, Lcom/yawl/ev/gpm/Model$Msg;-><init>()V
+    invoke-virtual {v0, v3, v2}, Lcom/yawl/ev/gpm/Model$Msg;->part(ILcom/yawl/ev/gpm/Model$Msg;)Lcom/yawl/ev/gpm/Model$Msg;
 
-    aget-wide v6, v4, v2
-
-    invoke-virtual {v5, v1, v6, v7}, Lcom/yawl/ev/gpm/Model$Msg;->real(ID)Lcom/yawl/ev/gpm/Model$Msg;
-
-    move-result-object v5
-
-    aget-wide v6, v4, v1
-
-    invoke-static {v6, v7}, Lcom/yawl/ev/gpm/Model;->amount(D)Lcom/yawl/ev/gpm/Model$Msg;
-
-    move-result-object v4
-
-    const/4 v6, 0x4
-
-    invoke-virtual {v5, v6, v4}, Lcom/yawl/ev/gpm/Model$Msg;->part(ILcom/yawl/ev/gpm/Model$Msg;)Lcom/yawl/ev/gpm/Model$Msg;
-
-    move-result-object v4
-
-    const/4 v5, 0x7
-
-    invoke-virtual {v0, v5, v4}, Lcom/yawl/ev/gpm/Model$Msg;->part(ILcom/yawl/ev/gpm/Model$Msg;)Lcom/yawl/ev/gpm/Model$Msg;
-
-    goto :goto_66
+    goto :goto_65
 
     :cond_8d
     if-eqz p2, :cond_a2
 
     .line 42
-    iget-object v1, p2, Lcom/yawl/ev/car/Learn;->curve:Ljava/util/List;
+    iget-object p1, p2, Lcom/yawl/ev/car/Learn;->curve:Ljava/util/List;
 
-    invoke-interface {v1}, Ljava/util/List;->isEmpty()Z
+    invoke-interface {p1}, Ljava/util/List;->isEmpty()Z
 
-    move-result v1
+    move-result p1
 
-    if-nez v1, :cond_a2
+    if-nez p1, :cond_a2
 
-    iget-object p2, p2, Lcom/yawl/ev/car/Learn;->curve:Ljava/util/List;
+    iget-object p1, p2, Lcom/yawl/ev/car/Learn;->curve:Ljava/util/List;
 
-    invoke-static {p0, p2}, Lcom/yawl/ev/gpm/Model;->charging(Lcom/yawl/ev/car/Energy;Ljava/util/List;)Lcom/yawl/ev/gpm/Model$Msg;
+    invoke-static {p0, p1}, Lcom/yawl/ev/gpm/Model;->charging(Lcom/yawl/ev/car/Energy;Ljava/util/List;)Lcom/yawl/ev/gpm/Model$Msg;
 
     move-result-object p0
 
-    const/16 p2, 0x8
+    const/16 p1, 0x8
 
-    invoke-virtual {v0, p2, p0}, Lcom/yawl/ev/gpm/Model$Msg;->part(ILcom/yawl/ev/gpm/Model$Msg;)Lcom/yawl/ev/gpm/Model$Msg;
+    invoke-virtual {v0, p1, p0}, Lcom/yawl/ev/gpm/Model$Msg;->part(ILcom/yawl/ev/gpm/Model$Msg;)Lcom/yawl/ev/gpm/Model$Msg;
+
+    :cond_a2
+    const/16 p0, 0x17
 
     .line 43
-    :cond_a2
-    new-instance p0, Ljava/io/ByteArrayOutputStream;
-
-    invoke-direct {p0}, Ljava/io/ByteArrayOutputStream;-><init>()V
-
-    .line 44
-    sget-object p2, Lcom/yawl/ev/gpm/Model;->MARK:[B
-
-    array-length v1, p2
-
-    invoke-virtual {p0, p2, v2, v1}, Ljava/io/ByteArrayOutputStream;->write([BII)V
-
-    const/16 p2, 0x80
-
-    .line 45
-    invoke-virtual {p0, p2}, Ljava/io/ByteArrayOutputStream;->write(I)V
-
-    .line 46
-    invoke-virtual {p0, p1}, Ljava/io/ByteArrayOutputStream;->write(I)V
-
-    .line 47
-    new-instance p1, Lcom/yawl/ev/gpm/Model$Msg;
-
-    invoke-direct {p1}, Lcom/yawl/ev/gpm/Model$Msg;-><init>()V
-
-    const/16 p2, 0x17
-
-    invoke-virtual {p1, p2, v0}, Lcom/yawl/ev/gpm/Model$Msg;->part(ILcom/yawl/ev/gpm/Model$Msg;)Lcom/yawl/ev/gpm/Model$Msg;
-
-    move-result-object p1
-
-    invoke-virtual {p1}, Lcom/yawl/ev/gpm/Model$Msg;->bytes()[B
-
-    move-result-object p1
-
-    .line 48
-    array-length p2, p1
-
-    invoke-virtual {p0, p1, v2, p2}, Ljava/io/ByteArrayOutputStream;->write([BII)V
-
-    .line 49
-    invoke-virtual {p0}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
+    invoke-static {p0, v0}, Lcom/yawl/ev/gpm/Model;->batch(ILcom/yawl/ev/gpm/Model$Msg;)[B
 
     move-result-object p0
 
     return-object p0
+.end method
+
+.method private static now(Lcom/yawl/ev/car/Energy;)J
+    .registers 5
+
+    const-wide/16 v0, 0x1f4
+
+    .line 59
+    iget-wide v2, p0, Lcom/yawl/ev/car/Energy;->wh:J
+
+    invoke-static {v0, v1, v2, v3}, Ljava/lang/Math;->max(JJ)J
+
+    move-result-wide v0
+
+    return-wide v0
 .end method
 
 .method static seconds(Ljava/util/List;DJI)D
@@ -9425,7 +9496,7 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
 
     const-wide/high16 v4, 0x4059000000000000L    # 100.0
 
-    .line 88
+    .line 108
     invoke-static {v2, v3}, Ljava/lang/Double;->isNaN(D)Z
 
     div-double/2addr v2, v4
@@ -9462,6 +9533,113 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
     return-wide v0
 .end method
 
+.method static shown(Lcom/yawl/ev/car/Energy;I)[B
+    .registers 12
+
+    .line 53
+    invoke-static {p0}, Lcom/yawl/ev/gpm/Model;->now(Lcom/yawl/ev/car/Energy;)J
+
+    move-result-wide v0
+
+    long-to-double v0, v0
+
+    const-wide/high16 v2, 0x4059000000000000L    # 100.0
+
+    invoke-static {v0, v1}, Ljava/lang/Double;->isNaN(D)Z
+
+    mul-double v0, v0, v2
+
+    iget-wide v4, p0, Lcom/yawl/ev/car/Energy;->full:J
+
+    long-to-double v4, v4
+
+    invoke-static {v4, v5}, Ljava/lang/Double;->isNaN(D)Z
+
+    div-double/2addr v0, v4
+
+    if-ltz p1, :cond_5b
+
+    const/16 p0, 0x64
+
+    if-gt p1, p0, :cond_5b
+
+    cmpg-double p0, v0, v2
+
+    if-ltz p0, :cond_1e
+
+    goto :goto_5b
+
+    .line 55
+    :cond_1e
+    new-instance p0, Lcom/yawl/ev/gpm/Model$Msg;
+
+    invoke-direct {p0}, Lcom/yawl/ev/gpm/Model$Msg;-><init>()V
+
+    new-instance v4, Lcom/yawl/ev/gpm/Model$Msg;
+
+    invoke-direct {v4}, Lcom/yawl/ev/gpm/Model$Msg;-><init>()V
+
+    new-instance v5, Lcom/yawl/ev/gpm/Model$Msg;
+
+    invoke-direct {v5}, Lcom/yawl/ev/gpm/Model$Msg;-><init>()V
+
+    new-instance v6, Lcom/yawl/ev/gpm/Model$Msg;
+
+    invoke-direct {v6}, Lcom/yawl/ev/gpm/Model$Msg;-><init>()V
+
+    const/4 v7, 0x3
+
+    invoke-virtual {v6, v7, v0, v1}, Lcom/yawl/ev/gpm/Model$Msg;->real(ID)Lcom/yawl/ev/gpm/Model$Msg;
+
+    move-result-object v0
+
+    int-to-double v6, p1
+
+    const-wide/high16 v8, 0x3fd0000000000000L    # 0.25
+
+    invoke-static {v6, v7}, Ljava/lang/Double;->isNaN(D)Z
+
+    add-double/2addr v6, v8
+
+    invoke-static {v2, v3, v6, v7}, Ljava/lang/Math;->min(DD)D
+
+    move-result-wide v1
+
+    const/4 p1, 0x4
+
+    invoke-virtual {v0, p1, v1, v2}, Lcom/yawl/ev/gpm/Model$Msg;->real(ID)Lcom/yawl/ev/gpm/Model$Msg;
+
+    move-result-object v0
+
+    invoke-virtual {v5, p1, v0}, Lcom/yawl/ev/gpm/Model$Msg;->part(ILcom/yawl/ev/gpm/Model$Msg;)Lcom/yawl/ev/gpm/Model$Msg;
+
+    move-result-object p1
+
+    const/4 v0, 0x1
+
+    invoke-virtual {v4, v0, p1}, Lcom/yawl/ev/gpm/Model$Msg;->part(ILcom/yawl/ev/gpm/Model$Msg;)Lcom/yawl/ev/gpm/Model$Msg;
+
+    move-result-object p1
+
+    invoke-virtual {p0, v0, p1}, Lcom/yawl/ev/gpm/Model$Msg;->part(ILcom/yawl/ev/gpm/Model$Msg;)Lcom/yawl/ev/gpm/Model$Msg;
+
+    move-result-object p0
+
+    const/16 p1, 0x1a
+
+    invoke-static {p1, p0}, Lcom/yawl/ev/gpm/Model;->batch(ILcom/yawl/ev/gpm/Model$Msg;)[B
+
+    move-result-object p0
+
+    return-object p0
+
+    :cond_5b
+    :goto_5b
+    const/4 p0, 0x0
+
+    return-object p0
+.end method
+
 .method private static times(Ljava/util/List;IJ)Lcom/yawl/ev/gpm/Model$Msg;
     .registers 16
     .annotation system Ldalvik/annotation/Signature;
@@ -9473,7 +9651,7 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
         }
     .end annotation
 
-    .line 78
+    .line 98
     new-instance v0, Lcom/yawl/ev/gpm/Model$Msg;
 
     invoke-direct {v0}, Lcom/yawl/ev/gpm/Model$Msg;-><init>()V
@@ -9490,7 +9668,7 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
 
     move-result-object v0
 
-    .line 79
+    .line 99
     sget-object v1, Lcom/yawl/ev/gpm/Model;->LEVELS:[I
 
     array-length v2, v1
@@ -9502,7 +9680,7 @@ N Lcom/yawl/ev/gpm/Model; com/yawl/ev/gpm/Model.smali 749
 
     aget v10, v1, v4
 
-    .line 80
+    .line 100
     new-instance v5, Lcom/yawl/ev/gpm/Model$Msg;
 
     invoke-direct {v5}, Lcom/yawl/ev/gpm/Model$Msg;-><init>()V
@@ -11000,7 +11178,7 @@ N Lcom/yawl/ev/gpm/Rec; com/yawl/ev/gpm/Rec.smali 1299
     return-void
 .end method
 
-N Lcom/yawl/ev/gpm/Sensors; com/yawl/ev/gpm/Sensors.smali 324
+N Lcom/yawl/ev/gpm/Sensors; com/yawl/ev/gpm/Sensors.smali 332
 .class final Lcom/yawl/ev/gpm/Sensors;
 .super Ljava/lang/Object;
 .source "Sensors.java"
@@ -11020,6 +11198,8 @@ N Lcom/yawl/ev/gpm/Sensors; com/yawl/ev/gpm/Sensors.smali 324
 .field static final J1772:I = 0x1
 
 .field static final MENNEKES:I = 0x2
+
+.field static final SHOWN:I = 0x1a
 
 .field static volatile model:Z
 
@@ -11093,20 +11273,20 @@ N Lcom/yawl/ev/gpm/Sensors; com/yawl/ev/gpm/Sensors.smali 324
 
     const/4 v1, 0x0
 
-    if-eqz p0, :cond_c7
+    if-eqz p0, :cond_cd
 
     .line 29
     array-length v2, p0
 
     const/4 v3, 0x3
 
-    if-ne v2, v3, :cond_c7
+    if-ne v2, v3, :cond_cd
 
     aget-object v2, p0, v0
 
     if-nez v2, :cond_12
 
-    goto/16 :goto_c7
+    goto/16 :goto_cd
 
     .line 30
     :cond_12
@@ -11117,7 +11297,7 @@ N Lcom/yawl/ev/gpm/Sensors; com/yawl/ev/gpm/Sensors.smali 324
     .line 31
     const-string v4, ")"
 
-    if-eqz v2, :cond_aa
+    if-eqz v2, :cond_b0
 
     invoke-virtual {v2}, Lcom/yawl/ev/car/Car;->electric()Z
 
@@ -11125,7 +11305,7 @@ N Lcom/yawl/ev/gpm/Sensors; com/yawl/ev/gpm/Sensors.smali 324
 
     if-nez v5, :cond_22
 
-    goto/16 :goto_aa
+    goto/16 :goto_b0
 
     .line 35
     :cond_22
@@ -11162,7 +11342,7 @@ N Lcom/yawl/ev/gpm/Sensors; com/yawl/ev/gpm/Sensors.smali 324
 
     move-result-object p0
 
-    if-eqz v7, :cond_43
+    if-eqz v7, :cond_49
 
     const/16 v8, 0x17
 
@@ -11171,15 +11351,21 @@ N Lcom/yawl/ev/gpm/Sensors; com/yawl/ev/gpm/Sensors.smali 324
 
     move-result-object p0
 
+    const/16 v8, 0x1a
+
+    invoke-static {p0, v8}, Lcom/yawl/ev/gpm/Sensors;->add([II)[I
+
+    move-result-object p0
+
     .line 38
-    :cond_43
+    :cond_49
     invoke-static {}, Lcom/yawl/ev/car/Plugs;->now()I
 
     move-result v8
 
     const/4 v9, 0x2
 
-    if-ne v8, v6, :cond_52
+    if-ne v8, v6, :cond_58
 
     .line 39
     new-array v1, v9, [I
@@ -11190,10 +11376,10 @@ N Lcom/yawl/ev/gpm/Sensors; com/yawl/ev/gpm/Sensors.smali 324
 
     aput v10, v1, v6
 
-    goto :goto_5b
+    goto :goto_61
 
-    :cond_52
-    if-ne v8, v9, :cond_5b
+    :cond_58
+    if-ne v8, v9, :cond_61
 
     new-array v1, v9, [I
 
@@ -11204,8 +11390,8 @@ N Lcom/yawl/ev/gpm/Sensors; com/yawl/ev/gpm/Sensors.smali 324
     aput v10, v1, v6
 
     .line 40
-    :cond_5b
-    :goto_5b
+    :cond_61
+    :goto_61
     sput-boolean v6, Lcom/yawl/ev/gpm/Sensors;->on:Z
 
     .line 41
@@ -11226,16 +11412,16 @@ N Lcom/yawl/ev/gpm/Sensors; com/yawl/ev/gpm/Sensors.smali 324
 
     const-string v8, ""
 
-    if-eqz v7, :cond_74
+    if-eqz v7, :cond_7a
 
     const-string v11, ", energy model"
 
-    goto :goto_75
+    goto :goto_7b
 
-    :cond_74
+    :cond_7a
     move-object v11, v8
 
-    :goto_75
+    :goto_7b
     invoke-virtual {v10, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     .line 43
@@ -11243,13 +11429,13 @@ N Lcom/yawl/ev/gpm/Sensors; com/yawl/ev/gpm/Sensors.smali 324
 
     move-result v5
 
-    if-eqz v5, :cond_82
+    if-eqz v5, :cond_88
 
-    if-nez v7, :cond_82
+    if-nez v7, :cond_88
 
     const-string v8, " (energy model needs the library change: not in)"
 
-    :cond_82
+    :cond_88
     invoke-virtual {v10, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string v5, " (car data: "
@@ -11290,26 +11476,26 @@ N Lcom/yawl/ev/gpm/Sensors; com/yawl/ev/gpm/Sensors.smali 324
     return-object v2
 
     .line 32
-    :cond_aa
-    :goto_aa
+    :cond_b0
+    :goto_b0
     new-instance p0, Ljava/lang/StringBuilder;
 
     const-string v0, "Android Auto: not offered as electric (car data: "
 
     invoke-direct {p0, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    if-nez v2, :cond_b6
+    if-nez v2, :cond_bc
 
     const-string v0, "none"
 
-    goto :goto_ba
+    goto :goto_c0
 
-    :cond_b6
+    :cond_bc
     invoke-virtual {v2}, Lcom/yawl/ev/car/Car;->raw()Ljava/lang/String;
 
     move-result-object v0
 
-    :goto_ba
+    :goto_c0
     invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     invoke-virtual {p0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
@@ -11320,8 +11506,8 @@ N Lcom/yawl/ev/gpm/Sensors; com/yawl/ev/gpm/Sensors.smali 324
 
     invoke-static {p0}, Lcom/yawl/ev/car/Bus;->step(Ljava/lang/String;)V
 
-    :cond_c7
-    :goto_c7
+    :cond_cd
+    :goto_cd
     return-object v1
 .end method
 
@@ -12323,6 +12509,7 @@ R Lcom/yawl/ev/gpm/Ev; report:Ljava/lang/Runnable;
 R Lcom/yawl/ev/gpm/Ev; sensors(Ljava/lang/Object;)Ljava/lang/Object;
 R Lcom/yawl/ev/gpm/Ev; sentKm:I
 R Lcom/yawl/ev/gpm/Ev; sentModel:[B
+R Lcom/yawl/ev/gpm/Ev; sentShown:[B
 R Lcom/yawl/ev/gpm/Ev; sentSoc:I
 R Lcom/yawl/ev/gpm/Ev; sentWarn:I
 R Lcom/yawl/ev/gpm/Ev; src:Ljava/lang/Object;
@@ -12344,10 +12531,13 @@ R Lcom/yawl/ev/gpm/Model; CHARGERS:[I
 R Lcom/yawl/ev/gpm/Model; LEVELS:[I
 R Lcom/yawl/ev/gpm/Model; MARK:[B
 R Lcom/yawl/ev/gpm/Model; amount(D)Lcom/yawl/ev/gpm/Model$Msg;
+R Lcom/yawl/ev/gpm/Model; batch(ILcom/yawl/ev/gpm/Model$Msg;)[B
 R Lcom/yawl/ev/gpm/Model; battery(Lcom/yawl/ev/car/Energy;Lcom/yawl/ev/car/Expert;)Lcom/yawl/ev/gpm/Model$Msg;
 R Lcom/yawl/ev/gpm/Model; charging(Lcom/yawl/ev/car/Energy;Ljava/util/List;)Lcom/yawl/ev/gpm/Model$Msg;
 R Lcom/yawl/ev/gpm/Model; message(Lcom/yawl/ev/car/Energy;Lcom/yawl/ev/car/Expert;Lcom/yawl/ev/car/Learn;)[B
+R Lcom/yawl/ev/gpm/Model; now(Lcom/yawl/ev/car/Energy;)J
 R Lcom/yawl/ev/gpm/Model; seconds(Ljava/util/List;DJI)D
+R Lcom/yawl/ev/gpm/Model; shown(Lcom/yawl/ev/car/Energy;I)[B
 R Lcom/yawl/ev/gpm/Model; times(Ljava/util/List;IJ)Lcom/yawl/ev/gpm/Model$Msg;
 R Lcom/yawl/ev/gpm/Rec$1; <init>()V
 R Lcom/yawl/ev/gpm/Rec$2; <init>(Ljava/lang/String;D)V

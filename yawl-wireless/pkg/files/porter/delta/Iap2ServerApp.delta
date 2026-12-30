@@ -2016,7 +2016,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
     goto :goto_3b
 .end method
 
-N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
+N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1335
 .class public final Lcom/yawl/hooks/Turns;
 .super Ljava/lang/Object;
 .source "Turns.java"
@@ -2037,6 +2037,10 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
 .field public static final FERRY:I = 0xb0
 
+.field public static final FORK_LEFT:I = 0x91
+
+.field public static final FORK_RIGHT:I = 0x90
+
 .field public static final KILOMETERS:I = 0x1
 
 .field public static final LEFT:I = 0x46
@@ -2056,6 +2060,10 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 .field public static final OFF_RAMP_RIGHT:I = 0xa4
 
 .field public static final ON_RAMP:I = 0xa0
+
+.field public static final PAST_LEFT:I = 0x94
+
+.field public static final PAST_RIGHT:I = 0x92
 
 .field public static final RIGHT:I = 0x43
 
@@ -2090,7 +2098,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 .method static constructor <clinit>()V
     .registers 2
 
-    .line 47
+    .line 49
     const-string v0, "\\bexits?\\s+(\\d+(?:[a-z](?![a-z]))?(?:\\s?[-/]\\s?(?:\\d+[a-z]?|[a-z])(?![a-z0-9]))*)"
 
     const/4 v1, 0x2
@@ -2107,7 +2115,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 .method private constructor <init>()V
     .registers 1
 
-    .line 50
+    .line 52
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -2122,7 +2130,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     const-wide/16 v0, 0x1c9
 
-    .line 140
+    .line 147
     div-long/2addr p0, v0
 
     const-wide/16 v0, 0x1
@@ -2231,7 +2239,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
     :cond_8
     const/4 v2, 0x0
 
-    .line 194
+    .line 209
     :goto_9
     invoke-static {p1}, Lcom/yawl/hooks/Turns;->metric(I)Z
 
@@ -2244,7 +2252,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     if-eq p1, v2, :cond_25
 
-    .line 196
+    .line 211
     invoke-static {p0}, Lcom/yawl/hooks/Turns;->number(Ljava/lang/String;)F
 
     move-result p0
@@ -2259,7 +2267,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     const/4 p2, 0x2
 
-    .line 197
+    .line 212
     new-array p2, p2, [F
 
     aput p0, p2, v0
@@ -2282,7 +2290,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
     :cond_2d
     if-nez p4, :cond_36
 
-    .line 200
+    .line 215
     invoke-static {p1}, Lcom/yawl/hooks/Turns;->metric(I)Z
 
     move-result p0
@@ -2314,7 +2322,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     if-eqz p0, :cond_4d
 
-    .line 58
+    .line 60
     invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
 
     move-result-object v0
@@ -2327,7 +2335,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     goto :goto_4d
 
-    .line 59
+    .line 61
     :cond_d
     sget-object v0, Lcom/yawl/hooks/Turns;->EXIT:Ljava/util/regex/Pattern;
 
@@ -2335,7 +2343,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     move-result-object v1
 
-    .line 60
+    .line 62
     invoke-virtual {v1}, Ljava/util/regex/Matcher;->find()Z
 
     move-result v2
@@ -2356,7 +2364,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     goto :goto_4c
 
-    .line 61
+    .line 63
     :cond_26
     invoke-virtual {v0, p1}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
 
@@ -2429,7 +2437,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     div-float/2addr p1, p0
 
-    .line 219
+    .line 234
     invoke-static {p1}, Ljava/lang/Math;->round(F)I
 
     move-result p0
@@ -2453,7 +2461,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     div-float/2addr p0, p1
 
-    .line 220
+    .line 235
     invoke-static {p0}, Lcom/yawl/hooks/Turns;->tenths(F)F
 
     move-result p0
@@ -2511,7 +2519,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     div-float/2addr p0, p1
 
-    .line 212
+    .line 227
     invoke-static {p0}, Ljava/lang/Math;->round(F)I
 
     move-result p0
@@ -2537,7 +2545,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     div-float/2addr p0, p1
 
-    .line 213
+    .line 228
     invoke-static {p0}, Lcom/yawl/hooks/Turns;->tenths(F)F
 
     move-result p0
@@ -2558,147 +2566,182 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     const/4 v0, 0x3
 
-    if-eq p0, v0, :cond_4a
+    if-eq p0, v0, :cond_5d
 
     const/16 v0, 0x56
 
-    if-eq p0, v0, :cond_47
+    if-eq p0, v0, :cond_5a
+
+    const/16 v0, 0x94
+
+    if-eq p0, v0, :cond_57
 
     const/16 v0, 0xa0
 
-    if-eq p0, v0, :cond_44
+    if-eq p0, v0, :cond_54
 
     const/16 v0, 0xb0
 
-    if-eq p0, v0, :cond_41
+    if-eq p0, v0, :cond_51
 
     const/16 v0, 0xa4
 
-    if-eq p0, v0, :cond_3e
+    if-eq p0, v0, :cond_4e
 
     const/16 v0, 0xa5
 
-    if-eq p0, v0, :cond_3b
+    if-eq p0, v0, :cond_4b
 
-    packed-switch p0, :pswitch_data_4e
+    packed-switch p0, :pswitch_data_60
 
-    packed-switch p0, :pswitch_data_64
+    packed-switch p0, :pswitch_data_76
 
-    .line 180
+    packed-switch p0, :pswitch_data_80
+
+    .line 195
     const-string p0, "roundabout"
 
     return-object p0
 
-    .line 168
-    :pswitch_20
+    .line 189
+    :pswitch_27
+    const-string p0, "straight on, past a road to the right"
+
+    return-object p0
+
+    .line 187
+    :pswitch_2a
+    const-string p0, "fork left"
+
+    return-object p0
+
+    .line 185
+    :pswitch_2d
+    const-string p0, "fork right"
+
+    return-object p0
+
+    .line 175
+    :pswitch_30
     const-string p0, "destination"
 
     return-object p0
 
-    .line 162
-    :pswitch_23
+    .line 169
+    :pswitch_33
     const-string p0, "U-turn"
 
     return-object p0
 
-    .line 159
-    :pswitch_26
+    .line 166
+    :pswitch_36
     const-string p0, "slight left"
 
     return-object p0
 
-    .line 157
-    :pswitch_29
+    .line 164
+    :pswitch_39
     const-string p0, "left"
 
     return-object p0
 
-    .line 155
-    :pswitch_2c
+    .line 162
+    :pswitch_3c
     const-string p0, "sharp left"
 
     return-object p0
 
-    .line 153
-    :pswitch_2f
+    .line 160
+    :pswitch_3f
     const-string p0, "sharp right"
 
     return-object p0
 
-    .line 151
-    :pswitch_32
+    .line 158
+    :pswitch_42
     const-string p0, "right"
 
     return-object p0
 
-    .line 149
-    :pswitch_35
+    .line 156
+    :pswitch_45
     const-string p0, "slight right"
 
     return-object p0
 
-    .line 147
-    :pswitch_38
+    .line 154
+    :pswitch_48
     const-string p0, "straight on"
 
     return-object p0
 
-    .line 176
-    :cond_3b
+    .line 183
+    :cond_4b
     const-string p0, "exit left"
 
     return-object p0
 
-    .line 174
-    :cond_3e
+    .line 181
+    :cond_4e
     const-string p0, "exit right"
 
     return-object p0
 
-    .line 178
-    :cond_41
+    .line 193
+    :cond_51
     const-string p0, "ferry"
 
     return-object p0
 
-    .line 172
-    :cond_44
+    .line 179
+    :cond_54
     const-string p0, "on-ramp"
 
     return-object p0
 
-    .line 164
-    :cond_47
+    .line 191
+    :cond_57
+    const-string p0, "straight on, past a road to the left"
+
+    return-object p0
+
+    .line 171
+    :cond_5a
     const-string p0, "merge"
 
     return-object p0
 
-    .line 170
-    :cond_4a
+    .line 177
+    :cond_5d
     const-string p0, "arrived"
 
     return-object p0
 
-    nop
-
-    :pswitch_data_4e
+    :pswitch_data_60
     .packed-switch 0x41
-        :pswitch_38
-        :pswitch_35
-        :pswitch_32
-        :pswitch_2f
-        :pswitch_2c
-        :pswitch_29
-        :pswitch_26
-        :pswitch_23
-        :pswitch_23
+        :pswitch_48
+        :pswitch_45
+        :pswitch_42
+        :pswitch_3f
+        :pswitch_3c
+        :pswitch_39
+        :pswitch_36
+        :pswitch_33
+        :pswitch_33
     .end packed-switch
 
-    :pswitch_data_64
+    :pswitch_data_76
     .packed-switch 0x70
-        :pswitch_20
-        :pswitch_20
-        :pswitch_20
+        :pswitch_30
+        :pswitch_30
+        :pswitch_30
+    .end packed-switch
+
+    :pswitch_data_80
+    .packed-switch 0x90
+        :pswitch_2d
+        :pswitch_2a
+        :pswitch_27
     .end packed-switch
 .end method
 
@@ -2711,13 +2754,13 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     return v0
 
-    .line 230
+    .line 245
     :cond_5
     invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
 
     move-result-object p0
 
-    .line 232
+    .line 247
     const-string v1, "[1-9][0-9]{0,2}(,[0-9]{3})+"
 
     invoke-virtual {p0, v1}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
@@ -2745,7 +2788,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     move-result-object p0
 
-    .line 233
+    .line 248
     :goto_22
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
@@ -2755,14 +2798,14 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     return v0
 
-    .line 235
+    .line 250
     :cond_29
     :try_start_29
     invoke-static {p0}, Ljava/lang/Float;->parseFloat(Ljava/lang/String;)F
 
     move-result p0
 
-    .line 236
+    .line 251
     invoke-static {p0}, Ljava/lang/Float;->isNaN(F)Z
 
     move-result v1
@@ -2797,79 +2840,98 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 .method public static own(I)I
     .registers 2
 
+    const/16 v0, 0x94
+
+    if-eq p0, v0, :cond_36
+
     const/16 v0, 0xa4
 
-    if-eq p0, v0, :cond_2c
+    if-eq p0, v0, :cond_33
 
     const/16 v0, 0xa5
 
-    if-eq p0, v0, :cond_29
+    if-eq p0, v0, :cond_36
 
-    packed-switch p0, :pswitch_data_30
+    packed-switch p0, :pswitch_data_3a
+
+    packed-switch p0, :pswitch_data_50
 
     const/16 v0, 0xc0
 
-    if-lt p0, v0, :cond_16
+    if-lt p0, v0, :cond_1d
 
     const/16 v0, 0xcc
 
-    if-ge p0, v0, :cond_16
+    if-ge p0, v0, :cond_1d
 
     const/16 p0, 0x21
 
     return p0
 
-    :cond_16
+    :cond_1d
     const/16 v0, 0x60
 
-    if-lt p0, v0, :cond_21
+    if-lt p0, v0, :cond_28
 
     const/16 v0, 0x6c
 
-    if-ge p0, v0, :cond_21
+    if-ge p0, v0, :cond_28
 
     const/16 p0, 0x20
 
     return p0
 
-    :cond_21
+    :cond_28
     const/4 p0, -0x1
 
     return p0
 
-    :pswitch_23
+    :pswitch_2a
+    const/16 p0, 0x19
+
+    return p0
+
+    :pswitch_2d
     const/16 p0, 0x1f
 
     return p0
 
-    :pswitch_26
+    :pswitch_30
     const/16 p0, 0xd
 
     return p0
 
-    :cond_29
-    const/16 p0, 0x12
+    :cond_33
+    :pswitch_33
+    const/16 p0, 0x11
 
     return p0
 
-    :cond_2c
-    const/16 p0, 0x11
+    :cond_36
+    const/16 p0, 0x12
 
     return p0
 
     nop
 
-    :pswitch_data_30
+    :pswitch_data_3a
     .packed-switch 0x41
-        :pswitch_26
-        :pswitch_26
-        :pswitch_26
-        :pswitch_26
-        :pswitch_26
-        :pswitch_26
-        :pswitch_26
-        :pswitch_23
-        :pswitch_23
+        :pswitch_30
+        :pswitch_30
+        :pswitch_30
+        :pswitch_30
+        :pswitch_30
+        :pswitch_30
+        :pswitch_30
+        :pswitch_2d
+        :pswitch_2d
+    .end packed-switch
+
+    :pswitch_data_50
+    .packed-switch 0x90
+        :pswitch_2a
+        :pswitch_2a
+        :pswitch_33
     .end packed-switch
 .end method
 
@@ -2878,25 +2940,31 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     const/16 v0, 0xa4
 
-    if-eq p0, v0, :cond_1b
+    if-eq p0, v0, :cond_24
+
+    const/16 v0, 0x90
+
+    if-eq p0, v0, :cond_24
 
     const/16 v0, 0x49
 
-    if-ne p0, v0, :cond_9
+    if-ne p0, v0, :cond_d
 
-    goto :goto_1b
+    goto :goto_24
 
-    :cond_9
+    :cond_d
     const/16 v0, 0xa5
 
-    if-ne p0, v0, :cond_10
+    if-eq p0, v0, :cond_21
 
-    const/16 p0, 0x10e
+    const/16 v0, 0x91
 
-    return p0
+    if-ne p0, v0, :cond_16
 
-    .line 135
-    :cond_10
+    goto :goto_21
+
+    .line 142
+    :cond_16
     invoke-static {p0}, Lcom/yawl/hooks/Turns;->direction(I)I
 
     move-result p0
@@ -2909,8 +2977,14 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     return p0
 
-    :cond_1b
-    :goto_1b
+    :cond_21
+    :goto_21
+    const/16 p0, 0x10e
+
+    return p0
+
+    :cond_24
+    :goto_24
     const/16 p0, 0x5a
 
     return p0
@@ -2919,7 +2993,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 .method public static roundabout(ZI)I
     .registers 3
 
-    .line 76
+    .line 78
     rem-int/lit16 p1, p1, 0x168
 
     add-int/lit16 p1, p1, 0x168
@@ -2928,7 +3002,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     add-int/lit8 p1, p1, 0xf
 
-    .line 77
+    .line 79
     div-int/lit8 p1, p1, 0x1e
 
     rem-int/lit8 p1, p1, 0xc
@@ -2969,7 +3043,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     const/4 v0, 0x0
 
-    .line 205
+    .line 220
     aget v1, p0, v0
 
     const/4 v2, 0x0
@@ -2998,7 +3072,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     div-float/2addr v1, v3
 
-    .line 206
+    .line 221
     invoke-static {v1}, Ljava/lang/Math;->round(F)I
 
     move-result v1
@@ -3026,7 +3100,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     if-ltz v0, :cond_c
 
-    .line 224
+    .line 239
     invoke-static {p0}, Ljava/lang/Math;->round(F)I
 
     move-result p0
@@ -3054,7 +3128,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 .method public static turn(I)I
     .registers 3
 
-    .line 66
+    .line 68
     invoke-static {p0}, Ljava/lang/Math;->abs(I)I
 
     move-result v0
@@ -3131,7 +3205,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 .method public static units(Ljava/lang/String;I)I
     .registers 4
 
-    .line 252
+    .line 267
     const-string v0, "km"
 
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -3144,7 +3218,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     return v1
 
-    .line 253
+    .line 268
     :cond_a
     const-string v0, "mi"
 
@@ -3179,7 +3253,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
 
     if-nez p0, :cond_5
 
-    .line 244
+    .line 259
     const-string p0, ""
 
     return-object p0
@@ -3187,7 +3261,7 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
     :cond_5
     const/4 v0, 0x0
 
-    .line 245
+    .line 260
     aget v1, p0, v0
 
     invoke-static {v1}, Ljava/lang/Math;->round(F)I
@@ -3222,12 +3296,12 @@ N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1261
     :goto_22
     const/4 v1, 0x1
 
-    .line 246
+    .line 261
     aget p0, p0, v1
 
     float-to-int p0, p0
 
-    .line 247
+    .line 262
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V

@@ -175,6 +175,7 @@ final class Hotspot {
 			} else {
 				Lg.d(TAG, "hotspot " + was + " -> " + a);
 			}
+			core.link.hotspot(a == AP_ENABLED && k.mode == MODE_PROJECTION);
 			core.publish();
 		}
 		int c = call("getWifiEnabledState", k.client);

@@ -1,7 +1,10 @@
 # YAWL
 
-Yet Another Wireless Library, for Gen5W head units running [NEMESIS](https://github.com/xwtk/hmg_nemesis). One repository, two
-packages:
+Yet Another Wireless Library, for Gen5W head units running [NEMESIS](https://github.com/xwtk/hmg_nemesis), is a mix of its own work and what all sorts of
+other wireless CarPlay, Android Auto and EV projects figured out, brought together in one place. Much of what it does, somebody else worked out
+first: the [credits](#credits) say who, and what YAWL owes them.
+
+One repository, two packages:
 
 | | Package | What it does |
 |---|---|---|
@@ -40,6 +43,7 @@ buttons, menus and Device Connections stay as they are.
 | Two phones on Bluetooth and an iPhone is tapped | nothing happens: the car keeps two at most | *new* one of the two goes for it. The phone with hands-free stays, else the one that was on the screen |
 | A tapped iPhone that does not come | no word, and Android Auto is gone | *new* a message says why, and Android Auto comes back |
 | An iPhone plugged in while Android Auto runs | CarPlay does not start | the car asks, with both names (not tried in a car yet) |
+| The hotspot goes away under Android Auto | one try 3 seconds after the phone is lost, then nothing | *new* Android Auto starts again as soon as the hotspot is back |
 | Changing the driver profile | ends every session | a phone that is connected stays |
 | A USB stick, hub or keyboard | can keep wireless Android Auto from starting | does not matter |
 
@@ -86,6 +90,8 @@ buttons, menus and Device Connections stay as they are.
 A switch, off at first. For CarPlay and Android Auto alike:
 
 - Near a turn the car's own turn picture with the distance bar, farther out a phone-style arrow. Roundabouts, exit numbers and road names too.
+- *new* Android Auto's exits and forks as its lanes show them: a "keep right" where one lane of five leaves is an exit, an "exit" where the road splits in
+  half is a fork, a left turn onto a motorway is a left turn, and staying on past an exit is straight on. Without lanes, Maps' own word counts.
 - Distances as the car is set, or always in kilometers or miles, and rounded to 5 or 10 if you like.
 - The car's own speed-limit and camera warnings stay (a switch).
 - The car's navigation leaves the cluster to the phone while the phone guides. When the route ends, the last arrow goes, the compass is right again, and there is no
@@ -129,6 +135,8 @@ The factory tells the phones nothing about the car's battery.
 
 - **Google Maps and Apple Maps know the car is electric:** charge, range, energy now and when full, what the car uses, how fast it charges, and its plugs. With that they
   plan charging stops and show the charge left on arrival.
+- *new* **Google Maps shows the dash's percent.** Maps works its own out from the energy, which came out a point or two beside the dash.
+- *new* **No updates into a dead link.** When the link to an iPhone gives up, YAWL EV stops sending, and starts again when an iPhone asks.
 - **Units and plugs** by the car's market, or as you choose.
 - **Expert page:** your own figures where the car's do not fit (battery size, weight, charging power, heat pump), next to what the car says now.
 - **Learning from your drives:** how easily the car rolls, what climate and electronics draw, and the fast charging curve. It is worked out in the car from about one line a
@@ -209,12 +217,14 @@ comparison is still to be run for them.
 | [wireless.projection](https://github.com/xwtk/wireless.projection) and [projection.wifi-recovery](https://github.com/xwtk/projection.wifi-recovery) (NEMESIS) | AGPL-3.0 | what wireless projection needs on these units: the features to switch on, the hotspot, its firewall, and getting it back after Wi-Fi was used |
 | [projection.carplay-aa](https://github.com/xwtk/projection.carplay-aa) (NEMESIS) | AGPL-3.0 | which faults of the factory's CarPlay and Android Auto need fixing, and dropping Bluetooth music while Android Auto runs |
 | [projection.turn-by-turn](https://github.com/xwtk/projection.turn-by-turn) (NEMESIS) | AGPL-3.0 | what the cluster draws for a phone's route, the car's own turn pictures near a turn, rounded distances, that the bar beside a turn travels in the speed sign's message, giving the cluster back when the route ends (it learned some of that from [HMG_Phone_Projection_TBT](https://github.com/ch0iiih/HMG_Phone_Projection_TBT)) |
+| + [projection-tbt](https://github.com/Open-HMG/projection-tbt) (HMG-API) | AGPL-3.0 | how the lanes in Android Auto's directions tell an exit from a fork, and a turn onto a motorway from a ramp |
+| + [cluster-icons](https://gen5w-garage.github.io/cluster-icons/) by gen5w-garage | none given | which pictures this cluster draws, each one filmed on a parked Ioniq 5 |
 | [asurada.wired-carplay-aa-tbt](https://github.com/asvrada/asurada.wired-carplay-aa-tbt) by asvrada, built on the one above | AGPL-3.0 | the message that takes the last arrow off the cluster when the phone's route ends, found and first tried on their own car |
 | [enhanced.projection](https://github.com/xwtk/enhanced.projection) (NEMESIS) | AGPL-3.0 | which switches and status an owner needs |
-| [projection.ev-routing](https://github.com/xwtk/projection.ev-routing) (NEMESIS, from E-GMP CarPlay EV Routing) | GPL-3.0 | the battery, plug and charging messages Apple Maps takes (it credits [evmaps](https://github.com/augard/evmaps) for part of their layout) |
-| [hmgapi-wireless-cp-aa](https://github.com/Open-HMG/hmgapi-wireless-cp-aa) (HMG-API) | AGPL-3.0 | the order in which wireless CarPlay starts, waiting longer for its picture, Now Playing and calls without a cable, and several crashes to fix |
+| [projection.ev-routing](https://github.com/xwtk/projection.ev-routing) (NEMESIS, from E-GMP CarPlay EV Routing) | GPL-3.0 | the battery, plug and charging messages Apple Maps takes (it credits [evmaps](https://github.com/augard/evmaps) for part of their layout), and that updates have to stop when the iPhone's link has given up |
+| [hmgapi-wireless-cp-aa](https://github.com/Open-HMG/hmgapi-wireless-cp-aa) (HMG-API) | AGPL-3.0 | the order in which wireless CarPlay starts, waiting longer for its picture, Now Playing and calls without a cable, several crashes to fix, and that Android Auto needs a new start once a lost hotspot is back |
 | [HMG-API](https://github.com/Open-HMG/HMG-API) | AGPL-3.0 | checking the hotspot again when the car wakes |
-| [projection-ev-routing](https://github.com/Open-HMG/projection-ev-routing) (HMG-API) and [egmp-aa-ev-feat](https://github.com/willemcvu/egmp-aa-ev-feat), which it grew from | AGPL-3.0; none given | the energy message Google Maps takes, and what its numbers mean |
+| [projection-ev-routing](https://github.com/Open-HMG/projection-ev-routing) (HMG-API) and [egmp-aa-ev-feat](https://github.com/willemcvu/egmp-aa-ev-feat), which it grew from | AGPL-3.0; none given | the energy message Google Maps takes, what its numbers mean, and the one that gives Maps the dash's percent |
 | [HMG Leafia Plus](https://github.com/VysseCodes/HMG-Leafia-Plus) | GPL-3.0 | keeping the car's speed-limit and camera warnings while the phone guides |
 | [gen5w-Evergreen](https://github.com/zpoon/gen5w-Evergreen) | GPL-3.0 | warming the battery only when the car's own setting for it is on, and drive logs on a stick |
 | [ccnc-gen5w](https://github.com/JacobPantuso/ccnc-gen5w) | MIT | opening CarPlay by itself |
@@ -238,7 +248,7 @@ comparison is still to be run for them.
 Looked at to compare or to find a cause, nothing taken.
 
 **For these head units:** [projection.carplay-ultra](https://github.com/xwtk/projection.carplay-ultra),
-[projection-tools](https://github.com/xwtk/projection-tools), [projection-tbt](https://github.com/Open-HMG/projection-tbt),
+[projection-tools](https://github.com/xwtk/projection-tools),
 [ultimate-wireless-projection](https://github.com/KSubedi/ultimate-wireless-projection),
 [carplay-ultra-lite-gen5w](https://github.com/SafariForest/carplay-ultra-lite-gen5w),
 [gen5-codec-patch](https://github.com/KramerTech/gen5-codec-patch), [gen5w-youtube-app](https://github.com/DeFlight/gen5w-youtube-app),
@@ -250,7 +260,7 @@ Looked at to compare or to find a cause, nothing taken.
 [gen5w-audio-shortcuts](https://github.com/nmz787/gen5w-audio-shortcuts) and [gen5w-emu](https://github.com/gen5w-tools/gen5w-emu).
 
 **Android Auto:** [aasdk](https://github.com/opencardev/aasdk) by opencardev, [openauto](https://github.com/opencardev/openauto) by opencardev,
-[aasdk](https://github.com/f1xpl/aasdk) by f1xpl, [openauto](https://github.com/f1xpl/openauto) by f1xpl,
+[aasdk](https://github.com/f1xpl/aasdk) by f1xpl, [aasdk](https://github.com/Pixelslot/aasdk) by Pixelslot, [openauto](https://github.com/f1xpl/openauto) by f1xpl,
 [android-auto-jetson](https://github.com/zucch1/android-auto-jetson), [NemoHeadUnit](https://github.com/nemocrk/NemoHeadUnit),
 [openhu](https://github.com/average-web-dev/openhu), [OpenDroidAuto](https://github.com/hirneagabriel/OpenDroidAuto) by hirneagabriel,
 [OpenDroidAuto](https://github.com/stefano-ciotola/OpenDroidAuto) by stefano-ciotola, [headswap](https://github.com/YegorkaPomidorka/headswap),

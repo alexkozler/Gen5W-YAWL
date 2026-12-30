@@ -25,6 +25,8 @@ public final class Iap2EvTests {
 		stops();
 		eq("route guidance not wanted with preconditioning off (no switch file here)", null, Ev.routeWanted(null));
 		eq("vehicle status events off the path ignored", true, ignored());
+		eq("asked for, not any more, the link gave up; one timeout and all else say nothing", "1 0 0 -1 -1 -1",
+				Ev.asks(15) + " " + Ev.asks(16) + " " + Ev.asks(53) + " " + Ev.asks(51) + " " + Ev.asks(0) + " " + Ev.asks(120));
 		return failed;
 	}
 
@@ -182,7 +184,7 @@ public final class Iap2EvTests {
 		return s.toString();
 	}
 
-	/** Events other than 0, 15 and 16 leave the server alone (they come by thousands). */
+	/** Events other than 0, 15, 16 and 53 leave the server alone (they come by thousands). */
 	private static boolean ignored() {
 		for (int what : new int[] {1, 5, 14, 17, 29, 120}) Ev.event(what);
 		return true;

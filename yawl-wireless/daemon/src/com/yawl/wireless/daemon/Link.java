@@ -118,6 +118,8 @@ final class Link {
 	private int joins; // B14 budget per car-on
 	private boolean called; // B14: Bluetooth was asked for the phone that joined
 	private String calling; // B27: the picked phone Bluetooth connects, until it is there or does not answer
+	private boolean hotspotOff; // the projection hotspot, as last heard
+	private String noHotspot; // B28: the phone whose wireless Android Auto had no hotspot to run on
 
 	Link(Out out) {
 		this.out = out;
@@ -169,6 +171,9 @@ final class Link {
 		else if (app.equals("iap2")) iap2(what, a);
 		else if (app.equals("proj")) proj(what, a);
 		else if (app.equals("dipo")) dipo(what, a);
+		else if (what.equals("start") && a.k("ok").equals("0")) { // B28: the phone's data link is not there: the way that opens it
+			send(PROJ, "connect", id(a.k("addr")), "it has no data link to the car", "serial", "");
+		}
 		if (what.equals("version")) aaRuns = new Runs(a.k("asked"), a.k("phone"));
 		else if (what.equals("picture")) (app.equals("dipo") ? cpRuns : aaRuns).picture(a);
 		if (what.equals("no-picture") && running() && app.equals(cp != null ? "dipo" : "gpm")) noPicture();
@@ -208,6 +213,30 @@ final class Link {
 			out.changed();
 		}
 		if (n > 0) bluetoothBack();
+	}
+
+	/**
+	 * The projection hotspot came up or went. B28: the car starts Android Auto again by itself once, three seconds after
+	 * the link broke, and with no hotspot yet nothing comes of it. The phone it was for starts when the hotspot is back.
+	 */
+	void hotspot(boolean up) {
+		hotspotOff = !up;
+		if (!up || noHotspot == null) return;
+		Phone p = phone(noHotspot);
+		noHotspot = null;
+		if (running() || nextAddr != null || carOff || p.aaHold || !linked(p)) return;
+		p.aaFailed = false;
+		send(GPM, "start", p.addr, "the hotspot is back");
+	}
+
+	/** B28: this phone's Android Auto ended, or was to start, with the hotspot off. */
+	private void missesHotspot(String addr) {
+		if (hotspotOff && !carOff) noHotspot = addr;
+	}
+
+	/** Another phone was asked for since. */
+	private void askedFor(String addr) {
+		if (!addr.equals(noHotspot)) noHotspot = null;
 	}
 
 	/**
@@ -285,6 +314,7 @@ final class Link {
 			p.acl = p.spp = p.iap2 = false;
 			p.hf = p.media = 0;
 			p.left = true;
+			if (addr.equals(noHotspot)) noHotspot = null; // back on Bluetooth it starts as ever
 			if (addr.equals(nextAddr)) {
 				pickOver();
 				nextInLine(p);
@@ -409,6 +439,7 @@ final class Link {
 			if (p.cpHold) hold(p, false, "the user asked");
 			if (p.aaHold) aaHold(p, false, "the user asked");
 			p.aaFailed = false;
+			askedFor(addr);
 			if (!addr.equals(nextAddr)) pickOver();
 			if (a.k("type").equals("cp")) out.cmd(DIPO, "picked", "addr", addr);
 			joins = 0;
@@ -419,6 +450,7 @@ final class Link {
 			boolean overCp = cp != null && cpRuns, free = !running() && !cpRuns && !aaRuns;
 			if (addr.equals(cp) || addr.equals(aa) || !(overCp || aa != null && aaRuns || free)) return;
 			Phone p = phone(addr);
+			askedFor(addr);
 			if (a.k("type").equals("cp")) offersCarPlay(p);
 			if (!addr.equals(nextAddr)) pickOver();
 			if (p.cp) out.cmd(DIPO, "picked", "addr", addr); // its CarPlay opens by itself
@@ -474,8 +506,10 @@ final class Link {
 	private void status(String addr, String type, String via, int s) {
 		boolean isCp = type.equals("cp");
 		if (addr.length() == 0 || !(isCp || type.equals("aa"))) return;
-		if (s == 2 && !isCp && via.equals("wifi")) aaStarts(addr);
-		else if (s == 3) started(phone(addr), isCp, via);
+		if (s == 2 && !isCp && via.equals("wifi")) {
+			missesHotspot(addr);
+			aaStarts(addr);
+		} else if (s == 3) started(phone(addr), isCp, via);
 		else if (s == 0 || s == 4) {
 			if (!isCp) unsaid = false;
 			if (!isCp && addr.equals(btKnows)) aaOver();
@@ -487,7 +521,7 @@ final class Link {
 	private void started(Phone p, boolean isCp, String via) {
 		String addr = p.addr;
 		if (isCp ? addr.equals(cp) : addr.equals(aa)) return; // both apps report it
-		again = null;
+		again = noHotspot = null;
 		unsaid = false;
 		boolean late = running() && "wifi".equals(via);
 		if (isCp) {
@@ -592,6 +626,7 @@ final class Link {
 		}
 		boolean onCable = "usb".equals(wasCp ? cpVia : aaVia);
 		boolean byPhone = !ours && !carOff && !p.userEnded && !profileSwitched;
+		boolean lost = byPhone && !wasCp && !onCable; // or the hotspot went
 		p.userEnded = false;
 		profileSwitched = false;
 		if (addr.equals(again)) {
@@ -605,6 +640,7 @@ final class Link {
 			startPicked(n, nextSerial);
 			return;
 		}
+		if (lost) missesHotspot(addr);
 		// the phone kept Bluetooth: its CarPlay channel back (if it closed) for the next start; else the turn of
 		// one that waited
 		p.sppAsks = 0;
@@ -793,6 +829,7 @@ final class Link {
 		} else if (s.equals("delay") || s.equals("off")) {
 			if (!carOff) Lg.step("link", "the car is going off");
 			carOff = true;
+			noHotspot = null;
 			unsaid = false;
 			// B5: the car is going off: end CarPlay and the wireless link so the phone is free
 			if (cp != null) send(DIPO, "end", cp, "car off");

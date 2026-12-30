@@ -35,7 +35,7 @@ public final class Ev {
 	private static Object src; // the session's SensorSource, null between sessions
 	private static boolean model, logged;
 	private static int sentSoc = -2, sentKm = -2, sentWarn = -2;
-	private static byte[] sentModel;
+	private static byte[] sentModel, sentShown;
 
 	private static final Runnable report = new Runnable() {
 		@Override
@@ -81,7 +81,7 @@ public final class Ev {
 				model = Sensors.model;
 				logged = false;
 				sentSoc = sentKm = sentWarn = -2;
-				sentModel = null;
+				sentModel = sentShown = null;
 			}
 			main.post(new Runnable() {
 				@Override
@@ -153,7 +153,7 @@ public final class Ev {
 	 * Battery level, range and energy model to the session when they changed (main thread). The fuel report is
 	 * kept for a phone that has not asked yet. The energy model goes at once, and one that is short enough is
 	 * kept for the phone's ask as well, if it comes: with what was learned it may not be, so the first goes
-	 * out without them too.
+	 * out without them too. The dash's percent goes with it: Maps shows that, not its own.
 	 */
 	static void report() {
 		Car car = Car.get();
@@ -176,11 +176,15 @@ public final class Ev {
 					if (sentModel == null && whole.length - Model.MARK.length > Model.HOLD) diagnostics(src, Model.message(n, x, null));
 					if (!Arrays.equals(whole, sentModel)) diagnostics(src, whole);
 					sentModel = whole;
+					byte[] shown = Model.shown(n, soc);
+					if (shown != null && !Arrays.equals(shown, sentShown)) diagnostics(src, shown);
+					sentShown = shown;
 				}
 				if (!logged) {
 					logged = true;
 					Bus.step("Android Auto: battery " + soc + "%, range " + (km < 0 ? "unknown" : car.dist(km))
-							+ (model ? n == null ? ", energy model left out (battery size unknown)" : ", energy model " + n.words(car.miles()) : ""));
+							+ (model ? n == null ? ", energy model left out (battery size unknown)" : ", energy model " + n.words(car.miles()) : "")
+							+ (sentShown == null ? "" : ", the dash's percent with it"));
 				}
 			} catch (Throwable t) {
 				Bus.warn("report", t);

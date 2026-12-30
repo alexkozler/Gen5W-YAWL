@@ -31,6 +31,12 @@ public final class GpmEvTests {
 		n.drain = 2600;
 		eq("live values", "[78, 69, 86, 49, 128, 3, 186, 1, 35, 10, 24, 26, 4, 8, 208, 134, 3, 34, 4, 8, 128, 244, 3, 40, 2, "
 				+ "61, 0, 0, 0, 64, 69, 0, 0, 128, 63, 50, 7, 8, 0, 26, 3, 8, 168, 20]", bytes(Model.message(n, none, null)));
+		// 26 { 1 { 1 { 4 { 3: 43.4 as a float, 4: 45.25 } } } }
+		eq("what the dash shows for it", "[78, 69, 86, 49, 128, 3, 210, 1, 16, 10, 14, 10, 12, 34, 10, 29, 154, 153, 45, 66, 37, 0, 0, 53, 66]",
+				bytes(Model.shown(car(30814, 71000, 77400), 45)));
+		eq("nearly empty: the energy as it was sent", bytes(Model.shown(car(500, 64000, 64000), 0)), bytes(Model.shown(car(0, 64000, 64000), 0)));
+		eq("full, or no percent known: nothing to say", "null null null", Model.shown(car(64000, 64000, 64000), 99) + " " + Model.shown(car(30000, 64000, 64000), -1)
+				+ " " + Model.shown(car(30000, 64000, 64000), 128));
 		eq("the owner's weight; nonsense and what older versions took are ignored", "[78, 69, 86, 49, 128, 3, 186, 1, 27, 10, 25, 18, 3, 8, 208, 15, 26, 4, 8, "
 				+ "208, 134, 3, 34, 4, 8, 144, 194, 4, 72, 192, 160, 10, 80, 248, 171, 14]",
 				bytes(Model.message(car(50000, 74000, 77400), with("mass", "2000", "motor_kw", "90", "charge_kw", "99999", "air", "1.1", "climate", "-"), null)));

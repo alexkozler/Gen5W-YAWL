@@ -40,6 +40,16 @@ public class GalReceiverService extends Service {
 		throw new RuntimeException("stub");
 	}
 
+	/** The phone the factory's retry after a lost wireless link is for; clear forgets it. */
+	public final void setWirelessReconnectAddress(String addr, boolean clear) {
+		throw new RuntimeException("stub");
+	}
+
+	/** The factory's own retry over Wi-Fi, after so many ms; one that waits already is replaced. Private in the factory's app. */
+	private void sendWifiReconnectMessage(int ms) {
+		throw new RuntimeException("stub");
+	}
+
 	@Override
 	public IBinder onBind(Intent i) {
 		return null;

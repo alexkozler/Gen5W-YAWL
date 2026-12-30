@@ -24,8 +24,8 @@ public final class Ev {
 	static final int RG_STATE = 1, RG_DESTINATION = 4, RG_TIME_LEFT = 6, RG_DISTANCE_LEFT = 7;
 	/** Route guidance states with a route: route set, rerouting, proceed to route. */
 	static final int ROUTE_SET = 1, REROUTING = 5, PROCEED = 6;
-	/** The server's events: the phone took the identification, it starts and stops asking for the car's status. */
-	private static final int IDENTIFIED = 0, STATUS_START = 15, STATUS_STOP = 16;
+	/** The server's events: the phone took the identification, it starts and stops asking for the car's status, the link gave up. */
+	private static final int IDENTIFIED = 0, STATUS_START = 15, STATUS_STOP = 16, LINK_DEAD = 53;
 	/** In a wish for route guidance: the car can warm its battery on the way to a charger, so say where one is. */
 	private static final int PRECONDITIONS = 4, PRECONDITIONS_STOPS = 5;
 
@@ -134,8 +134,9 @@ public final class Ev {
 	/** Every event from the phone: they come by thousands. */
 	public static void event(int what) {
 		try {
-			if (what != IDENTIFIED && what != STATUS_START && what != STATUS_STOP || !Link.ready()) return;
-			if (what != IDENTIFIED) Status.started(what == STATUS_START);
+			int asks = asks(what);
+			if (what != IDENTIFIED && asks < 0 || !Link.ready()) return;
+			if (asks >= 0) Status.started(asks > 0);
 			else if (Link.refused()) {
 				Status.rangeOnly();
 				Bus.step("CarPlay: the phone did not take the battery and plug details; it goes on without them");
@@ -143,6 +144,11 @@ public final class Ev {
 		} catch (Throwable t) {
 			Bus.warn("event " + what, t);
 		}
+	}
+
+	/** What an event says of the phone's wish for the car's status: 1 it asks, 0 not any more (nobody is there either), -1 nothing. */
+	static int asks(int what) {
+		return what == STATUS_START ? 1 : what == STATUS_STOP || what == LINK_DEAD ? 0 : -1;
 	}
 
 	private static int first(int[] a, int def) {

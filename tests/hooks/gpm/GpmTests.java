@@ -71,6 +71,7 @@ public final class GpmTests {
 		eq("bigger", 213, Tbt.density(160, 320));
 		eq("factory", 160, Tbt.density(160, -1));
 		route();
+		lanes();
 		zero();
 
 		// picture and sound: off, or on with a correction
@@ -161,6 +162,92 @@ public final class GpmTests {
 		around("first exit", 34, 1, -1, 0x63);
 		around("second exit", 34, 2, -1, 0x60);
 		around("third exit, clockwise", 32, 3, -1, 0xC3);
+	}
+
+	/** What a step looks like by its lanes: one letter an arrow (s, l r slight, L R, 6 7 sharp, U V back), capitals or not, + after one to follow. */
+	private static void lanes() {
+		// one lane of five leaves: an exit, whatever Maps calls it; a lane for both ways goes on
+		for (int type : new int[] {3, 4, 21, 22, 23, 24, 25, 26}) {
+			lane("one of five to the right, type " + type, type, "s s s s r+", Turns.OFF_RAMP_RIGHT);
+			lane("one of five to the left, type " + type, type, "l+ s s s s", Turns.OFF_RAMP_LEFT);
+			lane("one and a half of five, type " + type, type, "s s s sr+ r+", Turns.OFF_RAMP_RIGHT);
+			// as many leave as go on, or more: the road splits
+			lane("two and two, type " + type, type, "l l r+ r+", Turns.FORK_RIGHT);
+			lane("two straight and three, type " + type, type, "l+ l+ l+ s s", Turns.FORK_LEFT);
+		}
+		lane("one of the two that leave is to be followed", 24, "s s s r r+", Turns.OFF_RAMP_RIGHT);
+		lane("one and one stays an exit", 22, "s r+", Turns.OFF_RAMP_RIGHT);
+		lane("one and one stays a fork", 25, "l+ s", Turns.FORK_LEFT);
+		lane("an exit at a turn stays one", 24, "s R+ R+", Turns.OFF_RAMP_RIGHT);
+		lane("a fork without lanes", 26, "", Turns.FORK_RIGHT);
+		// staying on the motorway
+		lane("past an exit on the right", 3, "s+ s+ s+ r", Turns.PAST_RIGHT);
+		lane("past an exit on the left", 4, "l ls+ s+ s+", Turns.PAST_LEFT);
+		lane("straight on, others too", 3, "s+ s+ s r", Turns.SLIGHT_LEFT);
+		lane("straight on between two exits", 4, "l s+ s+ r", Turns.SLIGHT_RIGHT);
+		lane("an exit whose lanes go straight on", 24, "l l s+ s+", Turns.OFF_RAMP_RIGHT);
+		// a street: too few lanes, or turns among them
+		lane("three lanes stay a keep", 4, "s s r+", Turns.SLIGHT_RIGHT);
+		lane("a turn lane beside it stays a keep", 4, "L s s r+", Turns.SLIGHT_RIGHT);
+		lane("a lane back beside it stays a keep", 3, "U l+ s s", Turns.SLIGHT_LEFT);
+		// from a street onto a motorway
+		for (int type : new int[] {13, 14, 15, 17, 25, 26}) {
+			lane("two turn left, type " + type, type, "L+ L+ s s", Turns.LEFT);
+			lane("a turn and a slight one, type " + type, type, "s r+ R+", Turns.RIGHT);
+			lane("a sharp turn, type " + type, type, "6+ s s", Turns.SHARP_LEFT);
+		}
+		lane("a slight ramp stays one", 14, "s s r+", Turns.SLIGHT_RIGHT);
+		lane("a ramp by a lane that goes on too stays one", 13, "s+ L+", Turns.SLIGHT_LEFT);
+		// nothing clear, or none of their business
+		lane("none to follow", 24, "s s r", Turns.OFF_RAMP_RIGHT);
+		lane("all to follow", 26, "r+ r+", Turns.FORK_RIGHT);
+		lane("both ways to follow", 22, "l+ s r+", Turns.OFF_RAMP_RIGHT);
+		lane("an arrow nobody knows", 4, "s s s ? r+", Turns.SLIGHT_RIGHT);
+		lane("a plain turn", 8, "s s s s r+", Turns.RIGHT);
+		lane("the destination", 39, "s s s s r+", Turns.ARRIVE);
+		lane("twelve lanes", 24, "s s s s s s s s s s s r+", Turns.OFF_RAMP_RIGHT);
+		// they belong to their own step
+		Route r = new Route();
+		r.read(0x8006, laned(4, "s s s s r+"));
+		same("in words", "ahead | ahead | ahead | ahead | [slight right]", r.lanes.toString());
+		r.read(0x8007, at(800, "0.5", 5));
+		r.read(0x8006, block(1, block(1, num(1, 4))));
+		eq("the next step has none", Turns.SLIGHT_RIGHT, r.icon());
+		check("no words then", r.lanes.toString() == null);
+		r.read(0x8006, join(block(1, block(1, num(1, 4))), laned(4, "s s s s r+")));
+		eq("nor does it take the ones after it", Turns.SLIGHT_RIGHT, r.icon());
+		r = new Route();
+		r.read(0x8006, laned(4, "s sr+ ?"));
+		same("two in one, and an unknown", "ahead | ahead, [slight right] | ?", r.lanes.toString());
+		// the car's own pictures close by
+		eq("a fork of the car's", 25, Turns.own(Turns.FORK_LEFT));
+		eq("to the left", 270, Turns.ownWay(Turns.FORK_LEFT));
+		eq("to the right", 90, Turns.ownWay(Turns.FORK_RIGHT));
+		eq("past an exit: the car's exit", 17, Turns.own(Turns.PAST_RIGHT));
+		eq("not taken", 0, Turns.ownWay(Turns.PAST_RIGHT));
+		eq("the same on the left", 18, Turns.own(Turns.PAST_LEFT));
+		eq("not taken", 0, Turns.ownWay(Turns.PAST_LEFT));
+	}
+
+	private static void lane(String what, int type, String lanes, int want) {
+		Route r = new Route();
+		check(what + ": read", r.read(0x8006, laned(type, lanes)));
+		eq("lanes, " + what, want, r.icon());
+	}
+
+	private static byte[] laned(int type, String lanes) {
+		byte[] step = block(1, num(1, type));
+		for (String l : lanes.length() == 0 ? new String[0] : lanes.split(" ")) {
+			byte[] lane = new byte[0];
+			for (int i = 0; i < l.length(); i++) {
+				if (l.charAt(i) == '+') continue;
+				int shape = "?slrLR67UV".indexOf(l.charAt(i));
+				boolean follow = i + 1 < l.length() && l.charAt(i + 1) == '+';
+				lane = join(lane, block(1, join(num(1, shape), num(2, follow ? 1 : 0))));
+			}
+			step = join(step, block(3, lane));
+		}
+		return block(1, step);
 	}
 
 	/** A 0 before any distance is none; one after is the turn itself. */
