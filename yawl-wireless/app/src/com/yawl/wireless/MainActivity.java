@@ -176,17 +176,22 @@ public final class MainActivity extends Activity {
 		((TextView) findViewById(R.id.note_restart)).setText(button);
 	}
 
-	/** Ends the phone's session, which then starts anew. */
-	final Runnable reconnect = new Runnable() {
-		public void run() {
-			Daemon.ask("reconnect", new Daemon.Reply() {
-				@Override
-				public void on(Daemon.Answer x) {
-					if (!x.ok) note("Could not reconnect: " + x.head, true, false);
-				}
-			});
-		}
-	};
+	/** Ends the phone's session, which then starts anew; toCable: over the cable instead of Wi-Fi. */
+	final Runnable reconnect = asks("reconnect", "Could not reconnect: "), toCable = asks("to-cable", "Could not switch to the cable: ");
+
+	private Runnable asks(final String what, final String failed) {
+		return new Runnable() {
+			@Override
+			public void run() {
+				Daemon.ask(what, new Daemon.Reply() {
+					@Override
+					public void on(Daemon.Answer x) {
+						if (!x.ok) note(failed + x.head, true, false);
+					}
+				});
+			}
+		};
+	}
 
 	private static Page section(Page p) {
 		return p.parent != null ? p.parent : p;

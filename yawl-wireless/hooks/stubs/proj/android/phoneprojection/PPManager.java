@@ -7,6 +7,11 @@ public class PPManager {
 		throw new RuntimeException("stub");
 	}
 
+	/** transfer: 0 the cable, 1 Wi-Fi. */
+	public void connectPP(int type, String addr, String serial, int transfer) {
+		throw new RuntimeException("stub");
+	}
+
 	public void disconnectPP(int type, String addr, String serial, int transfer) {
 		throw new RuntimeException("stub");
 	}

@@ -55,12 +55,12 @@ public final class Ev {
 			boolean status = Link.ready(), maps = Conf.on("ev.maps", true);
 			String said = "CarPlay: told the phone the car is electric";
 			if (status) {
-				int plugs = Plugs.now();
-				Link.add(Link.IDENTIFY, Ident.VEHICLE_INFO, maps ? Maps.plugs(plugs, Maps.fastest(Expert.now(), car.capacityWh())) : null);
+				int plugs = Plugs.now(), adapter = Plugs.adapter();
+				Link.add(Link.IDENTIFY, Ident.VEHICLE_INFO, maps ? Maps.plugs(plugs, adapter, Maps.fastest(Expert.now(), car.capacityWh())) : null);
 				Link.add(Link.IDENTIFY, Ident.VEHICLE_STATUS, maps ? Maps.offer() : null);
-				Link.add(Link.ROUTE, Link.TOP, Conf.on("ev.precondition", false) ? new Params().flag(PRECONDITIONS).flag(PRECONDITIONS_STOPS).bytes() : null);
+				Link.add(Link.ROUTE, Link.TOP, Conf.on("ev.precondition", true) ? new Params().flag(PRECONDITIONS).flag(PRECONDITIONS_STOPS).bytes() : null);
 				Status.offered(maps);
-				said += maps ? ", range and energy offered, plugs " + Plugs.name(plugs) : ", range offered";
+				said += maps ? ", range and energy offered, plugs " + Plugs.name(plugs, adapter) : ", range offered";
 			}
 			Bus.step(said + " (car data: " + car.raw() + ")");
 			return Ident.electric((Iap2NotiMsg) msg, status);
@@ -76,7 +76,7 @@ public final class Ev {
 	 */
 	public static Object routeWanted(Object unused) {
 		try {
-			return Conf.on("ev.precondition", false) ? Boolean.TRUE : null;
+			return Conf.on("ev.precondition", true) ? Boolean.TRUE : null;
 		} catch (Throwable t) {
 			return null;
 		}
@@ -86,7 +86,7 @@ public final class Ev {
 	public static Object routeUpdate(Object p) {
 		try {
 			if (!(p instanceof Parcel)) return null;
-			if (!Conf.on("ev.precondition", false) && state < 0) return null;
+			if (!Conf.on("ev.precondition", true) && state < 0) return null;
 			Iap2NotiMsg.Iap2ObjGroup g = new Iap2NotiMsg((Parcel) p).getItemGroup();
 			for (int i = 0; i < g.getItemCnt(); i++) {
 				int id = g.getItemId(i);

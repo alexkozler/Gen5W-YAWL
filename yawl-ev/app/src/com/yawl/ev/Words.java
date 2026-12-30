@@ -17,14 +17,20 @@ final class Words {
 		}
 		if (key.equals("ev.units")) {
 			return new String[] {"Units in this app",
-				"Distances, temperatures and weights: as the car is set, or always metric or American. The phones get "
-						+ "what they ask for either way.", "car", "As the car is set", "km", "Metric", "mi", "American"};
+				"Distances, temperatures and weights in the car's own units, or always metric or American. The phones get "
+						+ "what they ask for either way.", "car", "Same as the car", "km", "Metric", "mi", "American"};
 		}
 		if (key.equals("ev.plugs")) {
 			return new String[] {"Charging plugs",
 				"What the car's charging port takes. Auto goes by the unit's market: North America and Korea J1772 "
 						+ "and CCS1, Europe and Australia Type 2 and CCS2.", "auto", "Auto", "ccs1", "J1772 and CCS1", "ccs2",
 				"Type 2 and CCS2"};
+		}
+		if (key.equals("ev.nacs")) {
+			return new String[] {"NACS adapter",
+				"Pick one if you keep an adapter for Tesla's plug in the car. Maps may then plan stops at those chargers "
+						+ "too. Only V3 and V4 Superchargers work with other makes, so check the stop.",
+				"none", "None", "dc", "Fast charging (Superchargers)", "all", "Fast and AC charging"};
 		}
 		if (key.equals("ev.record")) {
 			return new String[] {"Drive record",
@@ -35,7 +41,7 @@ final class Words {
 			return new String[] {"Battery preconditioning",
 				"Warms the battery on the way to a DC charger the phone is routing to, only while the car is READY "
 						+ "and its own battery conditioning setting is on. Apple Maps says when a stop is one; else its "
-						+ "name tells. Not yet proven on a car.", "0", "Off", "1", "On"};
+						+ "name tells. Not yet proven on a car.", "1", "On", "0", "Off"};
 		}
 		return null;
 	}

@@ -48,7 +48,8 @@ final class Core {
 	final Conf pp = new Conf(Proto.WIRELESS_CONF,
 			new Conf.Key("log.level", "live", "info", "warn", "error", "debug"),
 			new Conf.Key("hotspot.recover", "live", "1", "0"),
-			new Conf.Key("tbt", "session", "0", "1"),
+			new Conf.Key("drive.side", "session", "car", "left", "right"), // told to both phones; the car: what it says itself
+			new Conf.Key("tbt", "session", "1", "0"),
 			new Conf.Key("tbt.units", "live", "car", "km", "mi"),
 			new Conf.Key("tbt.round", "live", "0", "5", "10"),
 			new Conf.Key("tbt.warnings", "live", "1", "0"),
@@ -83,6 +84,11 @@ final class Core {
 			StringBuilder all = new StringBuilder();
 			for (String a : Lg.read(f).split("\n")) if (a.length() > 0 && !a.equals(addr)) all.append(a).append('\n');
 			Lg.overwrite(f, all.append(addr).append('\n').toString());
+		}
+
+		@Override
+		public void cableOnly(boolean on) {
+			firewall.cableOnly(on);
 		}
 	});
 	private final Firewall.Shell shell = new Firewall.Shell() {
@@ -286,7 +292,7 @@ final class Core {
 	/** The sticky STATE broadcast; sent only when something in it changed. Our app redraws on it. */
 	void publish() {
 		if (!booted) return;
-		String s = link.state() + '|' + link.phoneName() + '|' + link.runs() + '|' + link.guidance() + '|' + link.routesOver() + '|' + hotspot.state() + '|' + hotspot.clientOn() + '|'
+		String s = link.state() + '|' + link.phoneName() + '|' + link.runs() + '|' + link.guidance() + '|' + link.routesOver() + '|' + link.cableToo() + '|' + hotspot.state() + '|' + hotspot.clientOn() + '|'
 				+ firewall.state() + '|' + Lg.steps;
 		if (s.equals(lastState)) return;
 		lastState = s;
@@ -369,6 +375,7 @@ final class Core {
 			return ok ? "ok" : "err not every log could be cleared";
 		}
 		if (cmd.equals("reconnect")) return link.reconnect() ? "ok" : "err no phone is connected";
+		if (cmd.equals("to-cable")) return link.toCable() ? "ok" : "err the phone is not on the cable";
 		if (cmd.equals("reboot")) {
 			Lg.step("daemon", "head unit restart asked from the app");
 			Sys.run("sh", "-c", "nemesis reboot >/dev/null 2>&1 &");
@@ -453,6 +460,7 @@ final class Core {
 			line(sb, "picture", r.picture);
 			line(sb, "picture-not", r.not);
 			line(sb, "h265-chosen", pp.get(aa ? "aa.h265" : "cp.h265"));
+			line(sb, "cable", link.cableToo() ? "yes" : "no");
 		}
 		line(sb, "hotspot", hotspot.state());
 		line(sb, "network", hotspot.network());

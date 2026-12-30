@@ -102,9 +102,9 @@ final class StatusPage extends Page {
 					: "Battery level shown and no fuel range") + ": the phones are told only for an EV.",
 				ev ? "Yes" : "No", ev ? "good" : "warn"});
 			int soc = car.soc();
-			r.add(new String[] {"Battery", "As the car shows it.", soc < 0 ? "Unknown" : soc + "%", "sub"});
+			r.add(new String[] {"Battery", "The same percent as on the dash.", soc < 0 ? "Unknown" : soc + "%", "sub"});
 			int range = car.range();
-			r.add(new String[] {"Range", "As the car shows it.",
+			r.add(new String[] {"Range", "The same as on the dash.",
 				range < 0 ? "Unknown" : car.distance(range, car.units(units).miles), "sub"});
 			r.add(new String[] {"Range warning", "", car.read(CarData.DTE_WARNING) == 1 ? "On" : "Off", "sub"});
 			r.add(new String[] {"READY", "Preconditioning acts only while the car is READY.",

@@ -148,6 +148,9 @@ public final class DipoTests {
 		if (!"-".equals(DipoHook.word(null)) || !"My_iPhone".equals(DipoHook.word("My iPhone"))) fail("word");
 
 		// CarPlay display size: a smaller picture of the same shape, in whole 16-pixel blocks
+		int sides = 0;
+		for (String s : new String[] {"car", "left", "right", "odd"}) for (int car = 0; car < 2; car++) sides = sides * 10 + (DipoHook.rightHand(s, car == 1) ? 1 : 0);
+		eq("driver's side: the car's, left, right, and the car's for anything else", 1001101, sides);
 		eq("size off", 100, DipoHook.sizeWanted("factory"));
 		eq("size none", 100, DipoHook.sizeWanted(null));
 		eq("size junk", 100, DipoHook.sizeWanted("big"));

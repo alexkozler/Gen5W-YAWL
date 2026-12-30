@@ -10,8 +10,8 @@ import java.util.Map;
 
 /** Where everything stands, as the daemon tells it: one row each, the state on the right. */
 final class StatusPage extends Page {
-	/** Only while a phone projects. */
-	private Btn again;
+	/** Only while a phone projects; and over Wi-Fi with the cable in it as well. */
+	private Btn again, cable;
 
 	StatusPage(MainActivity a) {
 		super(a);
@@ -36,6 +36,13 @@ final class StatusPage extends Page {
 			}
 		});
 		again.setVisibility(View.GONE);
+		cable = Ui.tool(bar, "Switch to cable", new View.OnClickListener() {
+			@Override
+			public void onClick(View v) {
+				a.toCable.run();
+			}
+		});
+		cable.setVisibility(View.GONE);
 		Ui.tool(bar, Glyph.text(a, Glyph.REFRESH, 22, "Check now"), new View.OnClickListener() {
 			@Override
 			public void onClick(View v) {
@@ -61,6 +68,7 @@ final class StatusPage extends Page {
 				// nothing changed: no redraw, no jump
 				rows.show(out);
 				again.setVisibility(x.ok && Words.projects(s) ? View.VISIBLE : View.GONE);
+				cable.setVisibility(x.ok && Words.cableToo(s) ? View.VISIBLE : View.GONE);
 			}
 		});
 	}

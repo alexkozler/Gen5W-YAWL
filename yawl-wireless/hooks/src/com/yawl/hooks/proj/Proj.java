@@ -35,6 +35,8 @@ public final class Proj {
 	private static final String SRC = "proj";
 	private static final String ANY = "*";
 	private static final int ANDROID_AUTO = 1;
+	/** The same as a kind of projection, and the way over the cable. */
+	private static final int ANDROID_AUTO_PP = 2, USB = 0;
 	private static final ParcelUuid CARPLAY = ParcelUuid.fromString("00000000-deca-fade-deca-deafdecacafe");
 
 	private static volatile WirelessPhoneProjectionService svc;
@@ -265,6 +267,11 @@ public final class Proj {
 			String serial = i.getStringExtra("serial");
 			if ("connect".equals(what)) {
 				connect(s, addr, serial);
+			} else if ("cable".equals(what)) {
+				// the car's own request for a session over USB; one over Wi-Fi that still ends is waited for
+				PPManager m = (PPManager) s.getSystemService("phoneprojection");
+				if (m != null) m.connectPP(ANDROID_AUTO_PP, addr, serial, USB);
+				Yawl.step(SRC, "Android Auto over the cable asked for " + addr);
 			} else if ("hold".equals(what)) {
 				hold(addr, "1".equals(i.getStringExtra("on")));
 			} else if (Text.profileCommand(what)) {

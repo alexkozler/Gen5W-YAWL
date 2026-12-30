@@ -4923,7 +4923,7 @@ N Lcom/yawl/hooks/iap2/Iap2$In; com/yawl/hooks/iap2/Iap2$In.smali 90
     return-object v0
 .end method
 
-N Lcom/yawl/hooks/iap2/Iap2; com/yawl/hooks/iap2/Iap2.smali 1368
+N Lcom/yawl/hooks/iap2/Iap2; com/yawl/hooks/iap2/Iap2.smali 1366
 .class public final Lcom/yawl/hooks/iap2/Iap2;
 .super Ljava/lang/Object;
 .source "Iap2.java"
@@ -5733,7 +5733,7 @@ N Lcom/yawl/hooks/iap2/Iap2; com/yawl/hooks/iap2/Iap2.smali 1368
 .end method
 
 .method public static route(I)I
-    .registers 7
+    .registers 8
 
     const-string v0, "route guidance offered to the phone ("
 
@@ -5741,7 +5741,7 @@ N Lcom/yawl/hooks/iap2/Iap2; com/yawl/hooks/iap2/Iap2.smali 1368
     :try_start_2
     const-string v1, "tbt"
 
-    const/4 v2, 0x0
+    const/4 v2, 0x1
 
     invoke-static {v1, v2}, Lcom/yawl/hooks/Yawl;->on(Ljava/lang/String;Z)Z
 
@@ -5750,54 +5750,52 @@ N Lcom/yawl/hooks/iap2/Iap2; com/yawl/hooks/iap2/Iap2.smali 1368
     if-nez v1, :cond_1d
 
     .line 81
-    sget-object v2, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
+    sget-object v3, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
-    const-string v3, "com.yawl.ev.iap2.Ev"
+    const-string v4, "com.yawl.ev.iap2.Ev"
 
-    const-string v4, "routeWanted"
+    const-string v5, "routeWanted"
 
-    const/4 v5, 0x0
+    const/4 v6, 0x0
 
-    invoke-static {v3, v4, v5}, Lcom/yawl/hooks/Yawl;->addon(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-static {v4, v5, v6}, Lcom/yawl/hooks/Yawl;->addon(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
 
-    move-result-object v3
+    move-result-object v4
 
-    invoke-virtual {v2, v3}, Ljava/lang/Boolean;->equals(Ljava/lang/Object;)Z
+    invoke-virtual {v3, v4}, Ljava/lang/Boolean;->equals(Ljava/lang/Object;)Z
 
-    move-result v2
+    move-result v3
 
-    if-nez v2, :cond_1d
+    if-nez v3, :cond_1d
 
-    goto :goto_42
+    goto :goto_41
 
     .line 82
     :cond_1d
-    sget-boolean v2, Lcom/yawl/hooks/iap2/Iap2;->routeLogged:Z
+    sget-boolean v3, Lcom/yawl/hooks/iap2/Iap2;->routeLogged:Z
 
-    const/4 v3, 0x1
-
-    if-nez v2, :cond_41
+    if-nez v3, :cond_40
 
     .line 83
-    sput-boolean v3, Lcom/yawl/hooks/iap2/Iap2;->routeLogged:Z
+    sput-boolean v2, Lcom/yawl/hooks/iap2/Iap2;->routeLogged:Z
 
     .line 84
-    const-string v2, "iap2"
+    const-string v3, "iap2"
 
     new-instance v4, Ljava/lang/StringBuilder;
 
     invoke-direct {v4, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    if-eqz v1, :cond_30
+    if-eqz v1, :cond_2f
 
     const-string v0, "switch tbt"
 
-    goto :goto_32
+    goto :goto_31
 
-    :cond_30
+    :cond_2f
     const-string v0, "YAWL EV"
 
-    :goto_32
+    :goto_31
     invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     const-string v0, ")"
@@ -5808,15 +5806,15 @@ N Lcom/yawl/hooks/iap2/Iap2; com/yawl/hooks/iap2/Iap2.smali 1368
 
     move-result-object v0
 
-    invoke-static {v2, v0}, Lcom/yawl/hooks/Yawl;->log(Ljava/lang/String;Ljava/lang/String;)V
-    :try_end_41
-    .catchall {:try_start_2 .. :try_end_41} :catchall_42
+    invoke-static {v3, v0}, Lcom/yawl/hooks/Yawl;->log(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_40
+    .catchall {:try_start_2 .. :try_end_40} :catchall_41
 
-    :cond_41
-    return v3
+    :cond_40
+    return v2
 
-    :catchall_42
-    :goto_42
+    :catchall_41
+    :goto_41
     return p0
 .end method
 

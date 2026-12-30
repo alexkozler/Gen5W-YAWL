@@ -77,7 +77,7 @@ public final class Iap2 {
 	 */
 	public static int route(int used) {
 		try {
-			boolean tbt = Yawl.on("tbt", false);
+			boolean tbt = Yawl.on("tbt", true);
 			if (!tbt && !Boolean.TRUE.equals(Yawl.addon(EV, "routeWanted", null))) return used;
 			if (!routeLogged) {
 				routeLogged = true;

@@ -10,7 +10,8 @@ rm -f $A.new
 {
 	echo "setting=ev.maps session 1 0"
 	echo "setting=ev.plugs session auto ccs1 ccs2"
-	echo "setting=ev.precondition session 0 1"
+	echo "setting=ev.nacs session none dc all"
+	echo "setting=ev.precondition session 1 0"
 	echo "setting=ev.units live car km mi"
 	echo "setting=ev.record live 1 0"
 } > $A.new || { echo "cannot write $A"; exit 1; }

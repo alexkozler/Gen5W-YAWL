@@ -1,7 +1,9 @@
 package com.yawl.hooks.gpm;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbInterface;
 import android.hardware.usb.UsbManager;
@@ -30,8 +32,9 @@ public final class Gpm {
 	/** Messages inside the app: start over USB, look for a phone that shows as a CD-ROM. */
 	private static final int MSG_USB_INIT = 0;
 	private static final int MSG_CDROM_CHECK = 5;
+	private static final int APPLE = 1452;
 	/** Vendors the factory never takes for an Android phone (its modems, and Apple). */
-	private static final int[] NOT_PHONES = {7531, 7738, 7540, 1452};
+	private static final int[] NOT_PHONES = {7531, 7738, 7540, APPLE};
 	/** The phone's route status: guiding, and working out a new route (which the factory does not know). */
 	private static final int GUIDES = 1, REROUTING = 3;
 
@@ -60,19 +63,54 @@ public final class Gpm {
 		free(s, h, "none");
 	}
 
-	/** The factory's CD-ROM check found a plain USB stick, not a phone. */
-	public static void notInstaller(GalReceiverService s, Handler h) {
-		free(s, h, "storage");
+	/** The factory's look for a phone that shows as a CD-ROM is over; found none: a plain USB stick. */
+	public static void checked(GalReceiverService s, Handler h, boolean found) {
+		if (!found) free(s, h, "storage");
+	}
+
+	/**
+	 * The app's service starts: from here on it hears when a USB device goes away, after the factory has, and of an iPhone
+	 * that offers no CarPlay on the cable (the car says nothing of one that does).
+	 */
+	public static void watch(final GalReceiverService s, final Handler h) {
+		try {
+			IntentFilter usb = new IntentFilter(UsbManager.ACTION_USB_DEVICE_DETACHED);
+			usb.addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED);
+			usb.setPriority(-1);
+			s.registerReceiver(new BroadcastReceiver() {
+				@Override
+				public void onReceive(Context c, Intent i) {
+					if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(i.getAction())) {
+						usbGone(s, h);
+						return;
+					}
+					UsbDevice dev = i.getParcelableExtra(UsbManager.EXTRA_DEVICE);
+					if (dev != null && dev.getVendorId() == APPLE) Yawl.ev("gpm.iphone", "no-carplay");
+				}
+			}, usb);
+		} catch (Throwable t) {
+			Yawl.warn(SRC, "usb watch", t);
+		}
 	}
 
 	/** A USB device went away; free the app unless a device that may be a phone is still there. */
-	public static void usbGone(GalReceiverService s, Handler h) {
+	private static void usbGone(GalReceiverService s, Handler h) {
 		try {
 			UsbManager m = (UsbManager) s.getSystemService(Context.USB_SERVICE);
 			if (m != null && phoneOn(m)) return;
+			Yawl.ev("gpm.cable", "on=0");
 			free(s, h, "gone");
 		} catch (Throwable t) {
 			Yawl.warn(SRC, "usb gone", t);
+		}
+	}
+
+	/** The phone that runs Android Auto over Wi-Fi was plugged in (on): the session stays as it is, as in stock. */
+	public static void cable(GalReceiverService s, boolean on) {
+		try {
+			if (on) Yawl.ev("gpm.cable", "on=1 serial=" + s.getGpmSerial(-1));
+		} catch (Throwable t) {
+			Yawl.warn(SRC, "cable", t);
 		}
 	}
 
@@ -166,7 +204,7 @@ public final class Gpm {
 				listen(c.getApplicationContext());
 			}
 			Sync.context = c.getApplicationContext();
-			tbtOn = Yawl.on("tbt", false);
+			tbtOn = Yawl.on("tbt", true);
 			if (!tbtOn) return false;
 			ours = true;
 			context = c.getApplicationContext();
@@ -289,6 +327,25 @@ public final class Gpm {
 			Yawl.warn(SRC, "density", t);
 			return stock;
 		}
+	}
+
+	// The driver's side (setting drive.side)
+
+	/** What the phone is told of where the driver sits: 0 left, 1 right. car: what the car says (2 is the center, 3 unknown). */
+	public static int side(int car) {
+		try {
+			String want = Yawl.conf("drive.side", "car");
+			int side = side(want, car);
+			if (side != car) Yawl.step(SRC, "the phone is told that the driver sits on the " + want + ", as set; the car says otherwise");
+			return side;
+		} catch (Throwable t) {
+			Yawl.warn(SRC, "driver's side", t);
+			return car;
+		}
+	}
+
+	static int side(String want, int car) {
+		return "left".equals(want) ? 0 : "right".equals(want) ? 1 : car;
 	}
 
 	// The version of Android Auto that the car asks for (setting aa.version)

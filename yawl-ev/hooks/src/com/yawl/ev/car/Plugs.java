@@ -6,6 +6,8 @@ import java.lang.reflect.Method;
 public final class Plugs {
 	/** CCS1: J1772 and CCS Combo 1 (North America, Korea). CCS2: Type 2 and CCS Combo 2 (Europe, Australia). */
 	public static final int UNKNOWN = 0, CCS1 = 1, CCS2 = 2;
+	/** An adapter for North America's Tesla plug (NACS): none, one for Superchargers, or that and one for AC. */
+	public static final int NONE = 0, NACS_DC = 1, NACS_ALL = 2;
 
 	private Plugs() {}
 
@@ -18,6 +20,15 @@ public final class Plugs {
 		return of("auto", region());
 	}
 
+	/** The owner's adapters: Maps then counts the stations they fit too. */
+	public static int adapter() {
+		return adapter(Conf.get("ev.nacs", "none"));
+	}
+
+	static int adapter(String setting) {
+		return setting.equals("dc") ? NACS_DC : setting.equals("all") ? NACS_ALL : NONE;
+	}
+
 	static int of(String setting, String region) {
 		if (setting.equals("ccs1")) return CCS1;
 		if (setting.equals("ccs2")) return CCS2;
@@ -28,6 +39,11 @@ public final class Plugs {
 
 	public static String name(int plugs) {
 		return plugs == CCS1 ? "J1772 and CCS1" : plugs == CCS2 ? "Type 2 and CCS2" : "unknown";
+	}
+
+	/** For the log: the port and the adapters. */
+	public static String name(int plugs, int adapter) {
+		return name(plugs) + (adapter == NONE ? "" : adapter == NACS_DC ? ", by adapter NACS DC" : ", by adapter NACS DC and AC");
 	}
 
 	private static String region() {

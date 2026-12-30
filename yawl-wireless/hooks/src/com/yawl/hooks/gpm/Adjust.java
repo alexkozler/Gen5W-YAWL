@@ -219,7 +219,7 @@ final class Adjust extends View {
 	/** As the app says it (Words.shift). */
 	static String words(int ms) {
 		int hundredths = Math.abs(ms) / 10;
-		return ms == 0 ? "Picture as measured"
+		return ms == 0 ? "No adjustment"
 				: "Picture " + hundredths / 100 + "." + hundredths / 10 % 10 + hundredths % 10 + " s " + (ms > 0 ? "later" : "sooner");
 	}
 

@@ -25,6 +25,36 @@ public class HfDeviceBTCMService {
 		throw new RuntimeException("stub");
 	}
 
+	/** The CarPlay phone's address while it is on Bluetooth, else null. */
+	public String dJ() {
+		throw new RuntimeException("stub");
+	}
+
+	/** What the manager is doing: 0 nothing, 1 connecting, 2 connected. */
+	public int btcmGetCurrentState() {
+		throw new RuntimeException("stub");
+	}
+
+	/** The address of the phone it is connecting, or null (ours). */
+	public String yawlConnecting() {
+		throw new RuntimeException("stub");
+	}
+
+	/** Nobody was sent away for CarPlay (ours: clears the factory's note to call that phone again). */
+	public void yawlOthersStay() {
+		throw new RuntimeException("stub");
+	}
+
+	/** After CarPlay the car calls this phone first, not the one CarPlay ran on (ours, for the factory's private iJ). */
+	public void yawlCallFirst(String addr) {
+		throw new RuntimeException("stub");
+	}
+
+	/** The car is in valet mode (ours, for the factory's private ec()). */
+	public boolean yawlValet() {
+		throw new RuntimeException("stub");
+	}
+
 	/** The phone at this address is the one CarPlay runs on. */
 	public boolean ar(String addr) {
 		throw new RuntimeException("stub");

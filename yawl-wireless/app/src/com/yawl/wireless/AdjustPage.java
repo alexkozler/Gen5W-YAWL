@@ -59,7 +59,7 @@ final class AdjustPage extends Page {
 			}
 		}));
 		if (ms.equals("0")) out.add(Row.tall(Words.shift(ms), "Nothing is changed by the slider."));
-		else out.add(Row.tall("Reset", "Back to the picture as measured.").value(Words.shift(ms), 0).tap(new Runnable() {
+		else out.add(Row.tall("Reset", "Back to no adjustment.").value(Words.shift(ms), 0).tap(new Runnable() {
 			public void run() {
 				ms = "0";
 				set("aa.sync.ms", "0");

@@ -23,7 +23,7 @@ public final class Iap2EvTests {
 		params();
 		status();
 		stops();
-		eq("route guidance not wanted with preconditioning off (no switch file here)", null, Ev.routeWanted(null));
+		eq("route guidance wanted: preconditioning is on until switched off (no switch file here)", Boolean.TRUE, Ev.routeWanted(null));
 		eq("vehicle status events off the path ignored", true, ignored());
 		eq("asked for, not any more, the link gave up; one timeout and all else say nothing", "1 0 0 -1 -1 -1",
 				Ev.asks(15) + " " + Ev.asks(16) + " " + Ev.asks(53) + " " + Ev.asks(51) + " " + Ev.asks(0) + " " + Ev.asks(120));
@@ -115,9 +115,13 @@ public final class Iap2EvTests {
 		eq("a length that leads out of it", -1, Params.find(new byte[] {0, 9, 0, 1, 2}, 0, 5, 1));
 		eq("a length of nothing", -1, Params.find(new byte[] {0, 0, 0, 1, 2}, 0, 5, 1));
 		// CCS1 and J1772, 235 and 11 kW
-		eq("plugs, North America", "0005000b00 0005000b02 0008000c000395f8 0008000e00002af8".replace(" ", ""), hex(Maps.plugs(Plugs.CCS1, 235)));
-		eq("plugs, Europe", "0005000b01 0005000b04 0008000d000395f8 0008001000002af8".replace(" ", ""), hex(Maps.plugs(Plugs.CCS2, 235)));
-		eq("plugs not known", null, Maps.plugs(Plugs.UNKNOWN, 235));
+		eq("plugs, North America", "0005000b00 0005000b02 0008000c000395f8 0008000e00002af8".replace(" ", ""), hex(Maps.plugs(Plugs.CCS1, Plugs.NONE, 235)));
+		eq("plugs, Europe", "0005000b01 0005000b04 0008000d000395f8 0008001000002af8".replace(" ", ""), hex(Maps.plugs(Plugs.CCS2, Plugs.NONE, 235)));
+		eq("and an adapter for Superchargers: 125 kW at most there", "0005000b00 0005000b02 0005000b07 0008000c000395f8 0008000e00002af8 000800130001e848".replace(" ", ""),
+				hex(Maps.plugs(Plugs.CCS1, Plugs.NACS_DC, 235)));
+		eq("one for AC too, a car that takes less than that", "0005000b00 0005000b02 0005000b07 0005000b08 0008000c00011170 0008000e00002af8 0008001300011170 0008001400002af8".replace(" ", ""),
+				hex(Maps.plugs(Plugs.CCS1, Plugs.NACS_ALL, 70)));
+		eq("plugs not known", null, Maps.plugs(Plugs.UNKNOWN, Plugs.NACS_ALL, 235));
 		eq("the offer", "0004000300040006000400150004001e", hex(Maps.offer()));
 		eq("the range alone", "0006000b01f40005000f01", hex(Maps.range(500, true)));
 		eq("no range", "0005000f00", hex(Maps.range(-1, false)));

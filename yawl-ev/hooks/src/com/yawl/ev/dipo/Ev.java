@@ -15,7 +15,7 @@ public final class Ev {
 	/** YAWL Wireless, at session start: TRUE has the app ask the phone for route guidance. */
 	public static Object routeWanted(Object unused) {
 		try {
-			return Conf.on("ev.precondition", false) ? Boolean.TRUE : null;
+			return Conf.on("ev.precondition", true) ? Boolean.TRUE : null;
 		} catch (Throwable t) {
 			return null;
 		}

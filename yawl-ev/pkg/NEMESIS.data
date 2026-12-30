@@ -4,14 +4,15 @@ id=yawl.ev
 name=YAWL EV
 favicon=files/icon.png
 type=application
-package-version=0.5.4
-changelog="Google Maps shows the same battery percent as the dash"
+package-version=0.5.6
+changelog="No changes, same number as YAWL Wireless"
 short-desc="CarPlay and Android Auto know the car is electric."
-detailed-desc="Adds your EV to YAWL Wireless (required). Google Maps and Apple Maps get battery, plugs, energy use and charging speed, to plan charging stops and the charge on arrival. An Expert page takes what the car cannot say. Preconditioning is a switch, off first."
+detailed-desc="Adds your EV to YAWL Wireless (required). Google Maps and Apple Maps get battery, plugs, energy use and charging speed, to plan charging stops and the charge on arrival. An Expert page takes what the car cannot say. Warms the battery before a fast charger."
 os=any
 models=any
 ; the old EV routing package changes the same apps and libraries
 depends=usb-handler@>=1.17.4,yawl.wireless@>=0.3.0,!projection.ev-routing
+preinstall=scripts/pre.sh
 postinstall=scripts/post.sh
 preuninstall=scripts/preun.sh
 postuninstall=scripts/postun.sh

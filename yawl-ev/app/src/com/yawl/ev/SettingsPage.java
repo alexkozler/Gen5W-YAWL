@@ -88,7 +88,7 @@ final class SettingsPage extends Page {
 			return;
 		}
 		out.add(Row.note("Units and the drive record change at once, the others when the phone connects next: with a phone connected "
-				+ "the app offers to reconnect it. Preconditioning starts off."));
+				+ "the app offers to reconnect it."));
 		rows.show(out);
 	}
 

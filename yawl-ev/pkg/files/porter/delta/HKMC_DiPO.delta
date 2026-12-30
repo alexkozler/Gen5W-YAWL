@@ -306,7 +306,7 @@ N Lcom/yawl/ev/dipo/Ev; com/yawl/ev/dipo/Ev.smali 45
     :try_start_1
     const-string v0, "ev.precondition"
 
-    const/4 v1, 0x0
+    const/4 v1, 0x1
 
     invoke-static {v0, v1}, Lcom/yawl/ev/car/Conf;->on(Ljava/lang/String;Z)Z
 

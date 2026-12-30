@@ -33,6 +33,8 @@ public final class CarEvTests {
 		eq("ccs1 chosen in Europe", Plugs.CCS1, Plugs.of("ccs1", "EUR"));
 		eq("unknown setting", Plugs.UNKNOWN, Plugs.of("type3", "USA"));
 		eq("named", "J1772 and CCS1, Type 2 and CCS2, unknown", Plugs.name(Plugs.CCS1) + ", " + Plugs.name(Plugs.CCS2) + ", " + Plugs.name(Plugs.UNKNOWN));
+		eq("adapters", "0 1 2 0", Plugs.adapter("none") + " " + Plugs.adapter("dc") + " " + Plugs.adapter("all") + " " + Plugs.adapter("odd"));
+		eq("named with one", "J1772 and CCS1, J1772 and CCS1, by adapter NACS DC", Plugs.name(Plugs.CCS1, Plugs.NONE) + ", " + Plugs.name(Plugs.CCS1, Plugs.NACS_DC));
 		eq("this car's market", "USA", Plugs.regionOf("ECOHMC.USA.0000.V016.010.260903"));
 		eq("no build name", "", Plugs.regionOf(null));
 		eq("odd build name", "", Plugs.regionOf("generic"));

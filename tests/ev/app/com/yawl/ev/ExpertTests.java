@@ -88,7 +88,7 @@ final class ExpertTests {
 	private static void words() {
 		String[] w = Words.setting("ev.units");
 		Words.now(w, "car", "miles, °F, lb");
-		eq("units of the car", "As the car is set (miles, °F, lb)|Metric", Words.label(w, "car") + "|" + Words.label(w, "km"));
+		eq("units of the car", "Same as the car (miles, °F, lb)|Metric", Words.label(w, "car") + "|" + Words.label(w, "km"));
 		w = Words.setting("ev.plugs");
 		Words.now(w, "auto", new Now("plugs=J1772 and CCS1\nfull=71900\n").text("plugs"));
 		eq("plugs of the car", "Auto (J1772 and CCS1)|Type 2 and CCS2", Words.label(w, "auto") + "|" + Words.label(w, "ccs2"));

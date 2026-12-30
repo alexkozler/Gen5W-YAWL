@@ -69,6 +69,11 @@ final class Words {
 		return aa(s) || get(s, "link").startsWith("CarPlay");
 	}
 
+	/** Whether it projects over Wi-Fi while it is on the cable. */
+	static boolean cableToo(Map<String, String> s) {
+		return projects(s) && get(s, "cable").equals("yes");
+	}
+
 	private static boolean aa(Map<String, String> s) {
 		return get(s, "link").startsWith("Android Auto");
 	}
@@ -80,12 +85,14 @@ final class Words {
 					: row("Phone", "No phone is connected.", "None", "plain"));
 			return;
 		}
-		rows.add(row("Phone", (phone.length() > 0 ? phone + ": " : "") + link + ".", "Connected", "good"));
+		rows.add(row("Phone", (phone.length() > 0 ? phone + ": " : "") + link + "." + (!cableToo(s) ? "" : !aa(s) ? CABLE : CABLE + TETHER), "Connected", "good"));
 		if (aa(s) && get(s, "version-answered").length() > 0) rows.add(version(s));
 		rows.add(picture(s));
 	}
 
-	private static final String NEXT = " is chosen in Settings and starts when the phone connects next.";
+	private static final String CABLE = " It is plugged in too: Switch to cable moves it over, the screen is gone for a few seconds.",
+			TETHER = " If the phone shares its internet over USB, that stops.";
+	private static final String NEXT = " is set in Settings and starts when the phone connects next.";
 
 	/** The version of Android Auto in use, and why it is not the chosen one. */
 	private static String[] version(Map<String, String> s) {
@@ -99,7 +106,7 @@ final class Words {
 		if (!asked.equals(chosen)) return row("Android Auto version", chosen + NEXT, runs, "warn");
 		if (less) return row("Android Auto version", "The car asked for " + asked + ", but this phone only has " + answered + ".", runs, "warn");
 		// asked for a 1.x, a phone names no newer one that it has
-		return row("Android Auto version", "As chosen in Settings." + (older(asked, "2.0") || asked.equals(answered) ? ""
+		return row("Android Auto version", "Set in Settings." + (older(asked, "2.0") || asked.equals(answered) ? ""
 				: " The phone could do " + answered + "."), runs, "good");
 	}
 
@@ -110,7 +117,7 @@ final class Words {
 		if (is.length() == 0) return row("Picture format", "The phone has not sent one yet.", "None yet", "plain");
 		boolean h265 = is.equals("265");
 		String name = h265 ? "H.265" : "H.264";
-		if (h265 == wanted) return row("Picture format", "As chosen in Settings.", name, "good");
+		if (h265 == wanted) return row("Picture format", "Set in Settings.", name, "good");
 		String why;
 		if (h265) why = "H.264" + NEXT;
 		else if (aa(s) && older(get(s, "version-chosen"), H265_FROM)) why = "H.265 is on in Settings, but needs Android Auto version " + H265_FROM + " or newer.";
@@ -142,18 +149,22 @@ final class Words {
 					"The projection hotspot comes back once Wi-Fi is off again, or once the car's Wi-Fi settings have closed.",
 					"1", "On", "0", "Off"};
 		}
+		if (key.equals("drive.side")) {
+			return new String[] {"Driver's side", "The side of the screen where Android Auto and CarPlay put their controls.",
+					"car", "Same as the car", "left", "Left", "right", "Right"};
+		}
 		if (key.equals("tbt")) {
 			return new String[] {"Turn-by-turn on the cluster and HUD",
 					"The phone's directions, from CarPlay or Android Auto.",
-					"0", "Off", "1", "On"};
+					"1", "On", "0", "Off"};
 		}
 		if (key.equals("tbt.units")) {
-			return new String[] {"Turn-by-turn distances", "Follow the car's setting, or always kilometers or miles.",
-					"car", "As the car is set", "km", "Kilometers", "mi", "Miles"};
+			return new String[] {"Turn-by-turn distances", "In the car's own units, or always in kilometers or miles.",
+					"car", "Same as the car", "km", "Kilometers", "mi", "Miles"};
 		}
 		if (key.equals("tbt.round")) {
 			return new String[] {"Round turn distances", "Meters and feet in steps of 5 or 10, so the number changes less often.",
-					"0", "As the phone says", "5", "Nearest 5", "10", "Nearest 10"};
+					"0", "Off", "5", "Nearest 5", "10", "Nearest 10"};
 		}
 		if (key.equals("tbt.warnings")) {
 			return new String[] {"Keep speed and camera warnings", "The car's own speed-limit and camera warnings stay on while the phone guides.",
@@ -190,7 +201,7 @@ final class Words {
 		}
 		if (key.equals("cp.size")) {
 			// One way only: the other would need a picture larger than the screen
-			return new String[] {"CarPlay display size", "How big CarPlay draws everything. Away from Factory the picture is a little softer.",
+			return new String[] {"CarPlay display size", "A higher percentage makes CarPlay's icons and text smaller. The picture gets a little softer.",
 					"factory", "Factory", "115", "115%", "125", "125%", "136", "136%", "150", "150%"};
 		}
 		if (key.equals("cp.h265")) {
@@ -235,7 +246,7 @@ final class Words {
 			return ms;
 		}
 		int hundredths = Math.abs(v) / 10;
-		return v == 0 ? "Picture as measured"
+		return v == 0 ? "No adjustment"
 				: "Picture " + hundredths / 100 + "." + hundredths / 10 % 10 + hundredths % 10 + " s " + (v > 0 ? "later" : "sooner");
 	}
 
@@ -247,6 +258,7 @@ final class Words {
 	/** The heading a setting goes under. */
 	static String section(String key) {
 		if (key.startsWith("hotspot.")) return "Hotspot";
+		if (key.startsWith("drive.")) return "Android Auto and CarPlay";
 		if (key.equals("tbt") || key.startsWith("tbt.")) return "Turn-by-turn";
 		if (key.startsWith("aa.")) return "Android Auto";
 		if (key.startsWith("cp.")) return "CarPlay";

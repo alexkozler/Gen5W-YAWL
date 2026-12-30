@@ -123,7 +123,7 @@ final class ExpertPage extends Page {
 		out.add(Row.head("Yours to change"));
 		for (Spec s : Spec.ALL) out.add(row(s));
 		out.add(Row.head("From the car now"));
-		out.add(live("Outside temperature", "As the car measures it.", degrees("outside")));
+		out.add(live("Outside temperature", "From the car's own sensor.", degrees("outside")));
 		out.add(live("Battery temperature", "Its coldest part.", degrees("battery")));
 		double climate = now.number("climate"), drain = now.number("drain");
 		out.add(live("Climate", "On when it draws power. Known once the car is READY.", climate == 2 ? "On" : climate == 1 ? "Off" : null));

@@ -65,6 +65,18 @@ public final class Music {
 		return starting && off != null && d != null && off.equals(d.getAddress());
 	}
 
+	/**
+	 * CarPlay is over and the car calls the phones back, the iPhone first. When Android Auto runs beside it, its phone comes
+	 * first: only one gets hands-free, and there is nothing else the car may open to that phone. It would call it and hang
+	 * up, over and over. That phone, or null.
+	 */
+	static synchronized String comesFirst(HfDeviceBTCMService s) {
+		BluetoothDevice p = phone == null || phone.length() == 0 ? null : s.as(phone);
+		if (p == null || s.S(p)) return null;
+		s.yawlCallFirst(phone);
+		return phone;
+	}
+
 	/** The connection manager is about to handle this message. True: it is not to, the music goes off first. */
 	public static synchronized boolean first(HfDeviceBTCMService s, int message) {
 		if (message != NEXT && message != ROUND || phone == null || phone.length() == 0) return false;

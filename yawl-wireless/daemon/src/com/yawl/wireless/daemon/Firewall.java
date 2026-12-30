@@ -1,6 +1,7 @@
 package com.yawl.wireless.daemon;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -20,6 +21,9 @@ final class Firewall {
 	static final String[] UDP4 = {"5000:5001", "5020", "5353", "6000:6003", "6011", "6020", "6030", "7000"};
 	static final String[] ALL6 = {"5000:5001", "5020", "5353", "6000:6003", "6011", "6020", "6030", "6031", "7000"};
 	static final String NET4 = "192.168.0.0/24", NET6 = "fe80::/10";
+	/** cableOnly: a phone on the hotspot is refused CarPlay's port, and does not hear the car offer it (Bonjour). */
+	private static final String[] NO_CARPLAY = {"-p", "tcp", "--dport", "7000", "-j", "REJECT", "--reject-with", "tcp-reset"};
+	private static final String[] NO_OFFER = {"-o", "wlan0", "-p", "udp", "--dport", "5353", "-j", "DROP"};
 
 	interface Shell {
 		Object[] run(String... cmd);
@@ -28,7 +32,7 @@ final class Firewall {
 	private final Core core;
 	private final Shell sh;
 	private String state = "waiting for Android";
-	private boolean noV6;
+	private boolean noV6, cableOnly;
 	private int waits;
 
 	Firewall(Core core, Shell sh) {
@@ -69,6 +73,32 @@ final class Firewall {
 		}
 	}
 
+	/**
+	 * CarPlay is to come over the cable (on): an iPhone that is on the hotspot too would take that. Two rules put in
+	 * front, not the whole list again: they are there before the car offers CarPlay.
+	 */
+	void cableOnly(boolean on) {
+		if (on == cableOnly) return;
+		cableOnly = on;
+		boolean ok = true;
+		for (String bin : noV6 ? new String[] {"iptables"} : new String[] {"iptables", "ip6tables"}) {
+			ok &= on ? ipt(rule(bin, "-I", CHAIN, NO_CARPLAY)) & ipt(rule(bin, "-I", "OUTPUT", NO_OFFER)) : opened(bin);
+		}
+		Lg.step(TAG, (on ? "CarPlay only over the cable for now" : "CarPlay over the hotspot again") + (ok ? "" : " (not every rule was written)"));
+	}
+
+	private boolean opened(String bin) {
+		return ipt(rule(bin, "-D", CHAIN, NO_CARPLAY)) & ipt(rule(bin, "-D", "OUTPUT", NO_OFFER));
+	}
+
+	/** The whole command; one that is put in goes first. */
+	private static String[] rule(String bin, String op, String chain, String[] r) {
+		List<String> cmd = new ArrayList<String>(Arrays.asList(bin, op, chain));
+		if (op.equals("-I")) cmd.add("1");
+		cmd.addAll(Arrays.asList(r));
+		return cmd.toArray(new String[0]);
+	}
+
 	/** "ok", "repaired" or what went wrong. */
 	String ensure(int v, boolean adb) {
 		List<String[]> want = rules(v, adb);
@@ -83,7 +113,7 @@ final class Firewall {
 			return "unreadable";
 		}
 		Object[] chain = sh.run(bin, "-S", CHAIN);
-		if (Sys.rc(chain) == 0 && count(Sys.text(chain), "-A " + CHAIN + " ") == want.size()
+		if (Sys.rc(chain) == 0 && count(Sys.text(chain), "-A " + CHAIN + " ") == want.size() + (cableOnly ? 1 : 0)
 				&& firstRule(Sys.text(input)).equals(jump())) {
 			return "ok";
 		}
@@ -91,14 +121,10 @@ final class Firewall {
 		ipt(bin, "-N", CHAIN); // fails harmlessly when it is there
 		if (!ipt(bin, "-F", CHAIN)) return "busy";
 		int failed = 0;
-		for (String[] r : want) {
-			String[] cmd = new String[r.length + 3];
-			cmd[0] = bin;
-			cmd[1] = "-A";
-			cmd[2] = CHAIN;
-			System.arraycopy(r, 0, cmd, 3, r.length);
-			if (!ipt(cmd)) failed++;
-		}
+		for (String[] r : want) if (!ipt(rule(bin, "-A", CHAIN, r))) failed++;
+		// also what a service that was stopped in the middle left behind
+		if (cableOnly) ipt(rule(bin, "-I", CHAIN, NO_CARPLAY));
+		else ipt(rule(bin, "-D", "OUTPUT", NO_OFFER));
 		for (int i = 0; i < 5 && ipt(bin, "-D", "INPUT", "-i", "wlan0", "-j", CHAIN); i++) {
 			// drop every jump so exactly one ends up first
 		}

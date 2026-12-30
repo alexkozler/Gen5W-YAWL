@@ -43,23 +43,35 @@ public final class WordsTests {
 		return of("link", link, "picture", is, "picture-not", not, "h265-chosen", on, "version-chosen", version)[2];
 	}
 
+	private static boolean cableToo(String link, String cable) {
+		Map<String, String> s = new HashMap<String, String>();
+		s.put("link", link);
+		s.put("cable", cable);
+		return Words.cableToo(s);
+	}
+
 	/** What a session runs with, and why that is not what Settings has. */
 	private static void session() {
-		String AA = "Android Auto over Wi-Fi", CP = "CarPlay over USB", next = " is chosen in Settings and starts when the phone connects next.";
+		String AA = "Android Auto over Wi-Fi", CP = "CarPlay over USB", next = " is set in Settings and starts when the phone connects next.";
 		String[] r = of("link", AA, "phone", "Pixel 9 Pro");
 		check(r[0].equals("Connected|good|Pixel 9 Pro: Android Auto over Wi-Fi."), "the phone by its name: " + r[0]);
 		check(r[1].isEmpty() && r[2].startsWith("None yet|plain|"), "nothing known of the version, no picture yet: " + r[2]);
+		r = of("link", AA, "phone", "Pixel 9 Pro", "cable", "yes");
+		check(r[0].contains("Android Auto over Wi-Fi. It is plugged in too: Switch to cable ") && r[0].contains("internet over USB"), "plugged in too: what the button does, and that a phone's USB internet stops: " + r[0]);
+		r = of("link", "CarPlay over Wi-Fi", "cable", "yes");
+		check(r[0].contains("Switch to cable") && !r[0].contains("internet"), "the same for CarPlay: " + r[0]);
+		check(cableToo(AA, "yes") && !cableToo(AA, "no") && !cableToo("idle", "yes") && !cableToo(AA, ""), "the button is there only then");
 		r = of("link", CP, "picture", "265", "h265-chosen", "1");
-		check(r[0].equals("Connected|good|CarPlay over USB.") && r[1].isEmpty() && r[2].equals("H.265|good|As chosen in Settings."), "CarPlay has no version row");
+		check(r[0].equals("Connected|good|CarPlay over USB.") && r[1].isEmpty() && r[2].equals("H.265|good|Set in Settings."), "CarPlay has no version row");
 		r = of("link", "Waiting for CarPlay");
 		check(r[0].startsWith("Waiting|plain|") && r[2].isEmpty(), "waiting is not connected");
-		check(version("6.2", "6.2", "6.2").equals("6.2|good|As chosen in Settings."), "the version as chosen");
-		check(version("4.3", "6.2", "4.3").equals("4.3|good|As chosen in Settings. The phone could do 6.2."), "an older one by choice");
-		check(version("1.6", "1.7", "1.6").equals("1.6|good|As chosen in Settings."), "1.6: the phone's answer 1.7 says nothing");
+		check(version("6.2", "6.2", "6.2").equals("6.2|good|Set in Settings."), "the version as chosen");
+		check(version("4.3", "6.2", "4.3").equals("4.3|good|Set in Settings. The phone could do 6.2."), "an older one by choice");
+		check(version("1.6", "1.7", "1.6").equals("1.6|good|Set in Settings."), "1.6: the phone's answer 1.7 says nothing");
 		check(version("6.2", "5.1", "6.2").equals("5.1|warn|The car asked for 6.2, but this phone only has 5.1."), "an older phone");
 		check(version("6.0", "6.2", "6.2").equals("6.0|warn|6.2" + next), "changed during the session");
 		check(version("", "1.7", "6.0").startsWith("Factory|warn|Settings has 6.0, but "), "the factory's own version");
-		check(picture(AA, "264", "", "0", "6.0").equals("H.264|good|As chosen in Settings."), "H.264 as chosen");
+		check(picture(AA, "264", "", "0", "6.0").equals("H.264|good|Set in Settings."), "H.264 as chosen");
 		check(picture(AA, "264", "", "1", "6.0").equals("H.264|warn|H.265" + next), "H.265 switched on during the session");
 		check(picture(AA, "265", "", "0", "6.0").equals("H.265|warn|H.264" + next), "and off");
 		check(picture(AA, "264", "version", "1", "5.1").contains("needs Android Auto version 6.0 or newer"), "too old a version for H.265");
@@ -114,13 +126,16 @@ public final class WordsTests {
 		String[] cp = Words.setting("cp.size");
 		order = "";
 		for (int i = 2; i < cp.length; i += 2) order += cp[i] + " ";
-		check(order.equals("factory 115 125 136 150 "), "CarPlay sizes: factory, then bigger: " + order);
+		check(order.equals("factory 115 125 136 150 "), "CarPlay sizes: factory, then up: " + order);
 		check(Words.section("cp.size").equals("CarPlay") && Words.section("aa.density").equals("Android Auto"), "each display size under its app");
 		check("tbt".equals(Words.under("tbt.units")) && "aa.sync".equals(Words.under("aa.sync.ms")) && Words.under("tbt") == null
 				&& Words.under("aa.version") == null, "what does nothing without a switch goes under it");
-		for (String k : new String[] {"aa.version", "aa.fps", "aa.h265", "aa.density", "cp.h265", "cp.size"})
+		for (String k : new String[] {"drive.side", "aa.version", "aa.fps", "aa.h265", "aa.density", "cp.h265", "cp.size"})
 			check(Words.setting(k)[1].length() <= 180, "a few words only for " + k + ": " + Words.setting(k)[1].length());
 		check(Words.label(Words.setting("aa.version"), "6.0").equals("6.0"), "6.0 has no note");
+		check(Words.box(Words.setting("tbt")) && cp[1].contains("smaller"), "turn-by-turn is a checkbox; a higher CarPlay size is smaller");
+		check(!Words.box(Words.setting("drive.side")) && Words.label(Words.setting("drive.side"), "car").equals("Same as the car")
+				&& Words.section("drive.side").equals("Android Auto and CarPlay"), "the driver's side: the car's first, under both phones' heading");
 		check(Words.box(Words.setting("cp.open")) && Words.section("cp.open").equals("CarPlay"), "opening CarPlay by itself is a checkbox under CarPlay");
 		check(Words.box(Words.setting("cp.play")) && Words.section("cp.play").equals("CarPlay"), "its music is one too");
 		check(!Words.box(Words.setting("aa.version")) && Words.label(Words.setting("aa.version"), "1.6").equals("1.6")
@@ -133,7 +148,7 @@ public final class WordsTests {
 				&& Words.section("aa.sync.ms").equals(Words.section("aa.sync")), "its correction is a row under the same heading");
 		check(Words.setting("aa.sync.adjust") == null, "asking for the slider is on the correction's page");
 		check(Words.shift("30").equals("Picture 0.03 s later") && Words.shift("-120").equals("Picture 0.12 s sooner")
-				&& Words.shift("0").equals("Picture as measured") && Words.shift("200").equals("Picture 0.20 s later"), "the correction in words");
+				&& Words.shift("0").equals("No adjustment") && Words.shift("200").equals("Picture 0.20 s later"), "the correction in words");
 		return failed;
 	}
 }

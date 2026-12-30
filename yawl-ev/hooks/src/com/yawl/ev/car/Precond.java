@@ -3,7 +3,7 @@ package com.yawl.ev.car;
 /**
  * Battery preconditioning toward a DC charger the phone routes to: the car is told the distance
  * and time to the charger the way the factory navigation tells it for its own route. Only with the
- * switch on (off at install), the car READY and the car's own conditioning setting on.
+ * switch on (on at install), the car READY and the car's own conditioning setting on.
  */
 public final class Precond {
 	static final int NONE = 0, START = 1, UPDATE = 2, END = 3;
@@ -56,7 +56,7 @@ public final class Precond {
 
 	/** One route event: decide, tell the car, note it in the timeline. */
 	public void route(String who, boolean charger, int meters, long seconds) {
-		boolean on = Conf.on("ev.precondition", false);
+		boolean on = Conf.on("ev.precondition", true);
 		if (!on && !engaged) return;
 		Car car = Car.get();
 		boolean ready = car != null && car.ready();

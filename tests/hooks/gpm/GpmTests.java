@@ -88,7 +88,12 @@ public final class GpmTests {
 		eq("slider, its other end", -200, Adjust.steps(-900));
 		eq("slider says later", 1, Adjust.words(30).equals("Picture 0.03 s later") ? 1 : 0);
 		eq("slider says sooner", 1, Adjust.words(-120).equals("Picture 0.12 s sooner") ? 1 : 0);
-		eq("slider says nothing changed", 1, Adjust.words(0).equals("Picture as measured") ? 1 : 0);
+		eq("driver's side: the car's", 0, Gpm.side("car", 0));
+		eq("  the car's on the right", 1, Gpm.side("car", 1));
+		eq("  not known to the car", 3, Gpm.side("car", 3));
+		eq("  left as set", 0, Gpm.side("left", 1));
+		eq("  right as set", 1, Gpm.side("right", 3));
+		eq("slider says nothing changed", 1, Adjust.words(0).equals("No adjustment") ? 1 : 0);
 		eq("a video app", 1, Sync.video("YouTube") ? 1 : 0);
 		eq("a video app, other case", 1, Sync.video(" youtube ") ? 1 : 0);
 		for (String app : new String[] {"Spotify", "YouTube Music", "Maps", "Google Maps", "Waze", "Pocket Casts", ""})

@@ -59,8 +59,9 @@ public final class DipoHook {
 	private static final int NOTE_INSIDE = 81, TYPE_INSIDE = 2048;
 	/** Who has the screen (CarPlayOwner): the iPhone. */
 	private static final int SCREEN_PHONE = 1;
-	/** A session over Wi-Fi. */
+	/** A session over Wi-Fi: as the factory counts it, and in our words. */
 	private static final int WIRELESS = 1;
+	private static final String WIFI = "wireless";
 	/** Phone bytes kept while the server's session starts (its first messages). */
 	private static final int EARLY_MAX = 32;
 
@@ -99,6 +100,8 @@ public final class DipoHook {
 
 	/** An iAP2 link is up: true gives it the setup of a phone on USB. */
 	public static boolean iap2Up(b p, int comp, String serial) {
+		if (comp != USB && !wireless(comp)) return false;
+		if (WIFI.equals(session)) return joins(p, comp, serial);
 		if (comp == USB) {
 			try {
 				up(p, comp, null);
@@ -110,18 +113,7 @@ public final class DipoHook {
 			}
 			return true;
 		}
-		if (!wireless(comp)) return false;
 		try {
-			if ("wireless".equals(session)) {
-				// the phone's iAP2 back (or moved inside CarPlay) during its session: same phone, no new setup
-				boolean setUp = downLater == null && link == 0; // only if the factory tore the last one down
-				player = p;
-				link = comp;
-				if (comp == CARPLAY_CLIENT) insideUp();
-				Yawl.ev("dipo.iap2-up", "wireless comp=" + comp + " id=" + word(serial) + " rejoin=1");
-				Yawl.step(SRC, "iAP2 " + (comp == CARPLAY_CLIENT ? "inside CarPlay" : "on Bluetooth") + " joins the running session");
-				return setUp;
-			}
 			if (link == USB) {
 				Yawl.ev("dipo.iap2-up", "wireless comp=" + comp + " id=" + word(serial) + " ignored=usb");
 				return false; // a phone on USB has CarPlay: the Bluetooth link waits
@@ -137,6 +129,33 @@ public final class DipoHook {
 		}
 	}
 
+	/**
+	 * An iAP2 link during a session over Wi-Fi: the phone's is back, moved inside CarPlay, or came with the cable. The
+	 * session goes on as it is, with no new setup; stock would start CarPlay anew for the cable, and cut the USB port's
+	 * power when no second session came.
+	 */
+	private static boolean joins(b p, int comp, String serial) {
+		boolean setUp = downLater == null && link == 0; // only if the factory tore the last one down
+		try {
+			player = p;
+			link = comp;
+			if (comp == CARPLAY_CLIENT) insideUp();
+			Yawl.ev("dipo.iap2-up", kind(comp) + " comp=" + comp + " id=" + word(serial) + " rejoin=1");
+			Yawl.step(SRC, "iAP2 " + where(comp) + " joins the running session");
+		} catch (Throwable t) {
+			Yawl.warn(SRC, "joins", t);
+		}
+		return setUp;
+	}
+
+	private static String kind(int comp) {
+		return wireless(comp) ? WIFI : "wired";
+	}
+
+	private static String where(int comp) {
+		return comp == CARPLAY_CLIENT ? "inside CarPlay" : comp == USB ? "over USB" : "on Bluetooth";
+	}
+
 	private static void up(b p, int comp, String address) {
 		player = p;
 		link = comp;
@@ -150,38 +169,37 @@ public final class DipoHook {
 		aaHolds = 0;
 		downLater = null; // a new link sets up anew what that teardown would have
 		DipoService s = DipoService.bC();
-		if (s != null && wirelessStart) s.d(CHECK); // an earlier start's check is not for this one
+		if (s != null) s.d(CHECK); // an earlier start's check is not for this one
 		listen();
 	}
 
 	/**
 	 * An iAP2 link went: true keeps what it set up. The phone may close its iAP2 on Bluetooth once CarPlay runs
-	 * over Wi-Fi, and that must not end the session; the teardown then waits for the session's own end. A link
-	 * that goes with no session running is torn down as stock.
+	 * over Wi-Fi, or lose the one over USB with the cable, and that must not end the session; the teardown then waits
+	 * for the session's own end. A link that goes with no session running is torn down as stock.
 	 */
 	public static boolean iap2Down(Object from, int comp) {
 		try {
-			if (wireless(comp) && "wireless".equals(session)) {
+			if ((wireless(comp) || comp == USB) && WIFI.equals(session)) {
 				if (comp == link) link = 0;
 				if (comp == CARPLAY_CLIENT) insideDown();
+				else if (comp == USB) insideAnew();
 				if (downLater == null) {
 					downLater = (IIap2Listener) from;
 					downComp = comp;
 				}
-				Yawl.ev("dipo.iap2-down", "wireless comp=" + comp + " held=1");
-				Yawl.step(SRC, "iAP2 " + (comp == CARPLAY_CLIENT ? "inside CarPlay" : "on Bluetooth")
-						+ " ended; CarPlay goes on over Wi-Fi, the teardown waits for the session's end");
+				Yawl.ev("dipo.iap2-down", kind(comp) + " comp=" + comp + " held=1");
+				Yawl.step(SRC, "iAP2 " + where(comp) + " ended; CarPlay goes on over Wi-Fi, the teardown waits for the session's end");
 				return true;
 			}
 			if (comp != link) return false; // another component (digital audio, plain Bluetooth)
-			boolean wl = wireless(comp);
 			link = 0; // phone stays for the session's end line
 			asked = null;
 			nowPlaying = false;
 			aaHolds = 0;
 			if (tbtOn()) Guidance.get().stop("the iAP2 link closed");
-			Yawl.ev("dipo.iap2-down", (wl ? "wireless" : "wired") + " comp=" + comp);
-			Yawl.step(SRC, "iAP2 down (" + (wl ? "Bluetooth" : "USB") + ")");
+			Yawl.ev("dipo.iap2-down", kind(comp) + " comp=" + comp);
+			Yawl.step(SRC, "iAP2 down (" + (wireless(comp) ? "Bluetooth" : "USB") + ")");
 		} catch (Throwable t) {
 			Yawl.warn(SRC, "iap2Down", t);
 		}
@@ -241,19 +259,20 @@ public final class DipoHook {
 	}
 
 	/**
-	 * Another source plays while no CarPlay runs. Stock forgets here that CarPlay had the sound, so that the music
-	 * went on after a short break only. The iPhone needs no play command: told that the sound is its own, it goes on
-	 * by itself. If the owner chose another source while CarPlay ran, stock has noted that and it stays so.
+	 * Stock is about to note who has the sound (C); true: the note stays as it is. That is when another source plays
+	 * while no CarPlay runs: stock forgets then that CarPlay had the sound, so that the music went on after a short
+	 * break only. The iPhone needs no play command: told that the sound is its own, it goes on by itself. If the owner
+	 * chose another source while CarPlay ran, stock has noted that and it stays so.
 	 */
-	public static void otherSound(DipoService s) {
-		boolean forget = true;
+	public static boolean otherSound(DipoService s, boolean carPlay) {
 		try {
+			if (carPlay || s.er()) return false;
 			otherPlayed = true;
-			forget = forgets(Yawl.on("cp.play", true));
+			return !forgets(Yawl.on("cp.play", true));
 		} catch (Throwable t) {
 			Yawl.warn(SRC, "otherSound", t);
+			return false;
 		}
-		if (forget) s.C(false);
 	}
 
 	static boolean forgets(boolean play) {
@@ -307,9 +326,13 @@ public final class DipoHook {
 	 */
 	public static String phoneId(String usb, String bt) {
 		try {
-			if (bt != null && bt.length() > 0) btAddr = bt;
-			Format.who(); // on the cable the car learns only here which iPhone it is
 			Yawl.ev("dipo.transport-id", "bt=" + word(bt) + " usb=" + word(usb));
+			if (link == USB && WIFI.equals(session)) {
+				if (bt != null && bt.equalsIgnoreCase(addr())) services(); // the session's own phone, not another one that charges
+			} else {
+				if (bt != null && bt.length() > 0) btAddr = bt;
+				Format.who(); // on the cable the car learns only here which iPhone it is
+			}
 		} catch (Throwable t) {
 			// the id below is what matters
 		}
@@ -323,24 +346,25 @@ public final class DipoHook {
 
 	/**
 	 * The reason Bluetooth gets with "CarPlay runs": 1 over Wi-Fi, where our hook there (bt.Others) keeps the other
-	 * phones connected; 0 on USB, as stock, and nothing else changes with it.
+	 * phones connected (an iPhone on the cable may pick Wi-Fi too); 0 on USB, as stock, and nothing else changes with it.
 	 */
 	public static int reason() {
-		return wirelessStart ? WIRELESS : 0;
+		return wirelessStart || WIFI.equals(session) ? WIRELESS : 0;
 	}
 
 	/**
 	 * CarPlay was started and no session came in time. Over Wi-Fi the phone may still be joining the
-	 * hotspot, so the daemon decides what to do instead of the stock reset and error. True skips the stock
-	 * handling.
+	 * hotspot, so the daemon decides what to do instead of the stock reset and error, which are for the cable. True
+	 * skips the stock handling.
 	 */
 	public static boolean noSession() {
 		try {
+			if (session != null) return true; // it started meanwhile
 			if (!wirelessStart) {
 				Yawl.ev("dipo.no-session", "wired");
 				return false;
 			}
-			if (session != null || link == 0) return true; // it started meanwhile, or the phone is gone again
+			if (link == 0) return true; // the phone is gone again
 			if (justAsked()) return true;
 			Yawl.ev("dipo.no-session", "wireless id=" + word(phone));
 			Yawl.step(SRC, "no CarPlay session yet over Wi-Fi: no USB reset, YAWL Wireless decides");
@@ -361,10 +385,10 @@ public final class DipoHook {
 		boolean go = transport != wirelessTransport;
 		try {
 			player = p;
-			if (!go && (link == BT_CARPLAY || link == CARPLAY_CLIENT)) { // without iAP2: once it is up (iap2Note)
+			if (!go && link != 0) { // without iAP2: once it is up (iap2Note)
 				go = true;
 				nowPlaying = true;
-				Yawl.step(SRC, "Now Playing and call state on over the Bluetooth iAP2 link");
+				Yawl.step(SRC, "Now Playing and call state on, from the iAP2 " + where(link));
 			}
 			if (guidanceWanted()) {
 				DipoService s = DipoService.bC();
@@ -411,21 +435,15 @@ public final class DipoHook {
 			Format.lines();
 			int what = m.arg1;
 			if (what == 0) {
-				final b p = player;
-				boolean again = "wireless".equals(session) && wireless(link) && p != null;
-				Yawl.ev("dipo.iap2-accepted", (wireless(link) ? "wireless" : "wired") + (again ? " rejoin=1" : ""));
-				Yawl.step(SRC, "the phone identified itself (iAP2)" + (again ? " during its session: services again, no new start" : ""));
+				boolean again = WIFI.equals(session) && link != 0;
+				Yawl.ev("dipo.iap2-accepted", kind(link) + (again ? " rejoin=1" : ""));
+				Yawl.step(SRC, "the phone identified itself (iAP2)" + (again ? " during a session: no new start" : ""));
 				if (!again) {
-					newSize();
+					renew();
 					Format.start();
 					return false;
 				}
-				work(new Runnable() {
-					@Override
-					public void run() {
-						p.e(WIRELESS); // Now Playing, call state, route guidance (startServices)
-					}
-				});
+				if (link != USB) services(); // on the cable it may be another phone: it says next who it is (phoneId)
 				return true; // the factory's start of a new phone would restart the running session
 			}
 			if (what < 120 || what > 122) return false;
@@ -437,6 +455,18 @@ public final class DipoHook {
 			Yawl.warn(SRC, "iap2Note", t);
 			return false;
 		}
+	}
+
+	/** The running session's iAP2 is there again: Now Playing, call state and route guidance are asked for anew (startServices). */
+	private static void services() {
+		final b p = player;
+		if (p == null) return;
+		work(new Runnable() {
+			@Override
+			public void run() {
+				p.e(WIRELESS);
+			}
+		});
 	}
 
 	/** The car took turn-by-turn back (or the phone gave it up). */
@@ -461,7 +491,7 @@ public final class DipoHook {
 	/** A session started. */
 	public static void sessionStarted(Object transport) {
 		try {
-			String w = "Wireless".equals(name(transport)) ? "wireless" : "wired";
+			String w = "Wireless".equals(name(transport)) ? WIFI : "wired";
 			session = w;
 			asked = null;
 			picked = null;
@@ -480,7 +510,7 @@ public final class DipoHook {
 	/** A session ended. */
 	public static void sessionEnded(Object transport) {
 		try {
-			String w = "Wireless".equals(name(transport)) ? "wireless" : "wired";
+			String w = "Wireless".equals(name(transport)) ? WIFI : "wired";
 			// who ended it: our end command (head unit), the link going first, else the phone or the library
 			String by = ending ? "hu" : link == 0 ? "link" : "phone";
 			session = null;
@@ -502,7 +532,7 @@ public final class DipoHook {
 	public static void sessionFailed() {
 		try {
 			asked = null;
-			Yawl.ev("dipo.session-failed", "via=" + (wireless(link) ? "wireless" : "wired") + " addr=" + word(addr()));
+			Yawl.ev("dipo.session-failed", "via=" + kind(link) + " addr=" + word(addr()));
 			Yawl.step(SRC, "CarPlay session failed");
 			Format.ended(true, true);
 		} catch (Throwable t) {
@@ -605,7 +635,7 @@ public final class DipoHook {
 	 */
 	public static boolean keepBluetooth(String id) {
 		try {
-			boolean keep = "wireless".equals(session) || wireless(link);
+			boolean keep = WIFI.equals(session) || wireless(link);
 			Yawl.ev("dipo.bt-kept", "id=" + word(id) + " kept=" + (keep ? 1 : 0));
 			if (keep) Yawl.step(SRC, "the phone asked the car to drop Bluetooth: kept up for wireless CarPlay");
 			return keep;
@@ -635,7 +665,7 @@ public final class DipoHook {
 	 */
 	public static void iapIn(byte[] b, int n) {
 		try {
-			if (b == null || n <= 0 || !"wireless".equals(session)) return;
+			if (b == null || n <= 0 || !WIFI.equals(session)) return;
 			byte[] d = Arrays.copyOf(b, Math.min(n, b.length));
 			synchronized (IN) {
 				if (inside == 2) {
@@ -659,7 +689,7 @@ public final class DipoHook {
 		try {
 			final byte[] d = blob(msg);
 			final b p = player;
-			if (d == null || p == null || !"wireless".equals(session)) return true;
+			if (d == null || p == null || !WIFI.equals(session)) return true;
 			synchronized (IN) {
 				pipe().post(new Runnable() {
 					@Override
@@ -691,6 +721,14 @@ public final class DipoHook {
 	private static void insideDown() {
 		synchronized (IN) {
 			inside = 0;
+		}
+	}
+
+	/** The cable is out: what the phone sent inside CarPlay meanwhile is too old to answer now. */
+	private static void insideAnew() {
+		synchronized (IN) {
+			inside = 0;
+			early.clear();
 		}
 	}
 
@@ -953,7 +991,7 @@ public final class DipoHook {
 	}
 
 	private static boolean tbtOn() {
-		return Yawl.on("tbt", false);
+		return Yawl.on("tbt", true);
 	}
 
 	/** One phone at a time: a controller that is clearly another phone is not asked. */
@@ -985,8 +1023,30 @@ public final class DipoHook {
 		return s == null || s.length() == 0 ? "-" : s.replace(' ', '_');
 	}
 
-	// CarPlay display size (switch cp.size): the car asks the iPhone for a smaller picture of the same shape and
-	// shows it on the whole screen, as the CarPlay library does with any picture. Everything in it is bigger.
+	// The driver's side (setting drive.side) and CarPlay's display size (cp.size). The iPhone hears of both only from a
+	// new receiver, so one made for other settings goes when a phone comes.
+
+	private static String madeSide = "car";
+
+	/** The CarPlay receiver is made: does the driver sit on the right? car: what the car says. */
+	public static boolean rightHand(boolean car) {
+		try {
+			madeSide = Yawl.conf("drive.side", "car");
+			boolean right = rightHand(madeSide, car);
+			if (right != car) Yawl.step(SRC, "the iPhone is told that the driver sits on the " + madeSide + ", as set; the car says otherwise");
+			return right;
+		} catch (Throwable t) {
+			Yawl.warn(SRC, "driver's side", t);
+			return car;
+		}
+	}
+
+	static boolean rightHand(String want, boolean car) {
+		return "right".equals(want) || car && !"left".equals(want);
+	}
+
+	// The size: the car asks the iPhone for a smaller picture of the same shape and shows it on the whole screen, as the
+	// CarPlay library does with any picture. The higher the share, the smaller the iPhone's icons and text come out in the car.
 
 	/** The picture asked for, when picture() said so. */
 	public static int width, height;
@@ -1022,9 +1082,9 @@ public final class DipoHook {
 		return y * touchY;
 	}
 
-	/** A phone is about to start CarPlay: a receiver made for another size goes, and the factory's start makes a new one. */
-	private static void newSize() {
-		if (session != null || sizeWanted(Yawl.conf("cp.size", "factory")) == made) return;
+	/** A phone is about to start CarPlay: a receiver made for other settings goes, and the factory's start makes a new one. */
+	private static void renew() {
+		if (session != null || sizeWanted(Yawl.conf("cp.size", "factory")) == made && madeSide.equals(Yawl.conf("drive.side", "car"))) return;
 		DipoService s = DipoService.bC();
 		if (s != null) s.bP();
 	}

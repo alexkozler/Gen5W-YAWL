@@ -15,6 +15,7 @@ final class Maps {
 	private static final int PLUG = 11, PLUG_POWER = 12;
 	// plug types: DC ones first, as in a pair
 	private static final int[] CCS1 = {0, 2}, CCS2 = {1, 4};
+	private static final int NACS_DC = 7, NACS_AC = 8;
 	// vehicle status: the range twice, for a phone that looks at any fuel and for one that looks at electricity
 	private static final int RANGE = 3, RANGE_WARNING = 6, RANGE_ELECTRIC = Ident.RANGE_ELECTRIC, WARNING_ELECTRIC = Ident.RANGE_WARNING_ELECTRIC;
 	private static final int LEAST = 21, FULL = 23, LEVEL = 24, CHARGING = 26, USE = 27, RANGE_FULL = 30;
@@ -24,6 +25,8 @@ final class Maps {
 
 	/** The car's own charger (W). */
 	private static final int AC = 11000;
+	/** What a Supercharger gives through an adapter at most (kW): it charges with 400 V, an Ioniq 5 there with about 125 kW. */
+	private static final double NACS_MOST = 125;
 	/** The speeds (km/h) the use of energy goes by. */
 	private static final int[] SPEEDS = {27, 45, 60, 75, 90, 100, 110, 120, 130, 140};
 	/**
@@ -45,11 +48,18 @@ final class Maps {
 
 	private Maps() {}
 
-	/** The plugs for the vehicle information, null when they are not known. most: fastest DC charging in kW. */
-	static byte[] plugs(int plugs, double most) {
+	/** The plugs for the vehicle information, null when they are not known. adapter: Plugs.adapter(); most: fastest DC charging in kW. */
+	static byte[] plugs(int plugs, int adapter, double most) {
 		int[] t = plugs == Plugs.CCS1 ? CCS1 : plugs == Plugs.CCS2 ? CCS2 : null;
 		if (t == null) return null;
-		return new Params().u8(PLUG, t[0]).u8(PLUG, t[1]).u32(PLUG_POWER + t[0], Math.round(most * 1000)).u32(PLUG_POWER + t[1], AC).bytes();
+		boolean dc = adapter != Plugs.NONE, ac = adapter == Plugs.NACS_ALL;
+		Params p = new Params().u8(PLUG, t[0]).u8(PLUG, t[1]);
+		if (dc) p.u8(PLUG, NACS_DC);
+		if (ac) p.u8(PLUG, NACS_AC);
+		p.u32(PLUG_POWER + t[0], Math.round(most * 1000)).u32(PLUG_POWER + t[1], AC);
+		if (dc) p.u32(PLUG_POWER + NACS_DC, Math.round(Math.min(most, NACS_MOST) * 1000));
+		if (ac) p.u32(PLUG_POWER + NACS_AC, AC);
+		return p.bytes();
 	}
 
 	/** What the car offers besides the electric range and its warning. */

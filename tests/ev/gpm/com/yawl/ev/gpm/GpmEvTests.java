@@ -3,6 +3,7 @@ package com.yawl.ev.gpm;
 import com.yawl.ev.car.Energy;
 import com.yawl.ev.car.Expert;
 import com.yawl.ev.car.Learn;
+import com.yawl.ev.car.Plugs;
 
 import java.util.Arrays;
 
@@ -13,6 +14,8 @@ public final class GpmEvTests {
 	public static int run() throws Exception {
 		failed = 0;
 		eq("fuel added", "[1, 2, 13, 6]", Arrays.toString(Sensors.add(new int[] {1, 2, 13}, Sensors.FUEL)));
+		eq("plugs: the port's, and those an adapter fits", "[1, 4] [1, 4, 8] [2, 5, 8, 7] null", Arrays.toString(Sensors.plugs(Plugs.CCS1, Plugs.NONE)) + " "
+				+ Arrays.toString(Sensors.plugs(Plugs.CCS1, Plugs.NACS_DC)) + " " + Arrays.toString(Sensors.plugs(Plugs.CCS2, Plugs.NACS_ALL)) + " " + Arrays.toString(Sensors.plugs(Plugs.UNKNOWN, Plugs.NACS_DC)));
 		eq("not added twice", "[1, 6]", Arrays.toString(Sensors.add(new int[] {1, 6}, Sensors.FUEL)));
 		// worked out by hand: mark, 0x8003, field 23 { 1 { 2 { 1: 2100 }, 3 { 1: 50000 }, 4 { 1: 74000 }, 9: 168000,
 		// 10: 235000 } }

@@ -4,10 +4,10 @@ id=yawl.wireless
 name=YAWL Wireless
 favicon=files/icon.png
 type=application
-package-version=0.5.4
-changelog="Exits and forks by lanes; back by itself after a lost hotspot"
+package-version=0.5.6
+changelog="Cable never cuts in; Switch to cable; Bluetooth stays put"
 short-desc="Wireless CarPlay and Android Auto on the factory apps."
-detailed-desc="Yet Another Wireless Library. Wireless CarPlay and Android Auto through the car's own apps: connects by itself after a restart, sound through the car. Turn-by-turn on the cluster and display sizes are switches. Replaces the separate projection packages."
+detailed-desc="Yet Another Wireless Library. Wireless CarPlay and Android Auto through the car's own apps: connects by itself after a restart, sound through the car. Turn-by-turn on the cluster, display sizes and more. Replaces the separate projection packages."
 os=any
 models=any
 ; replaces the split projection packages: install it instead of them, not with them. Its own old names
@@ -65,7 +65,7 @@ args=overlay
 optional=1
 
 ; CarPlay's picture: a longer wait for the rest of a screen frame on Wi-Fi.
-; 260903's files only: any other file is refused with what was found, and the install stops.
+; The files of 260507, 260902, 260903 and 261103: any other is refused with what was found, and the install stops.
 [patch.9]
 target=/system/lib/libCarPlayCore.so
 engine=exec
@@ -74,7 +74,7 @@ args=core
 stop=com.daudio.app.dipo
 
 ; CarPlay's sound goes the factory's way, straight to the sound chip; only half as much music waits in the chip's queue:
-; two numbers in 260903's player. On any other file the factory's stays, passed through.
+; two numbers in the player of the versions above. On any other file the factory's stays, passed through.
 [patch.10]
 target=/system/lib/libCarPlayAudio.so
 engine=exec
@@ -84,7 +84,7 @@ stop=com.daudio.app.dipo
 
 ; The cluster's distance bar follows the turn.
 ; Loaded by system_server: a reboot applies it.
-; On any other file the factory's stays, passed through.
+; 260903's file only: on any other the factory's stays, passed through.
 [patch.11]
 target=/system/framework/automotive-service.odex
 engine=exec
