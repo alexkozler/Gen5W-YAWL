@@ -53,6 +53,17 @@ public final class DipoTests {
 		same("merge without words", "I-5 N", Maneuvers.label(53, "", "I-5 N"));
 		same("left turn", "Main St", Maneuvers.label(1, "Turn left onto Main St", "Main St"));
 		same("no road", null, Maneuvers.label(1, "Turn left", null));
+		same("exit", "Exit 25 Atlantic Ave", Maneuvers.label(23, "Take exit 25 for Atlantic Ave", "Atlantic Ave"));
+		same("exit without a side", "Exit 164A I-90 E", Maneuvers.label(8, "Take exit 164A to merge onto I-90 E", "I-90 E"));
+		same("exit on the left", "Exit 2B-C Main St", Maneuvers.label(22, "Take Exit 2B-C on the left toward Main St", "Main St"));
+		same("exit without a number", "Take the exit toward Downtown", Maneuvers.label(23, "Take the exit toward Downtown", "Main St"));
+		same("exit in another language", "Ausfahrt 25 nehmen", Maneuvers.label(23, "Ausfahrt 25 nehmen", "B 27"));
+		same("exit without a road", "Take exit 25", Maneuvers.label(23, "Take exit 25", null));
+		same("exit without words", "Atlantic Ave", Maneuvers.label(23, null, "Atlantic Ave"));
+		same("exit, the road says its number", "Exit 25 Atlantic Ave", Maneuvers.label(23, "Take exit 25", "Exit 25 Atlantic Ave"));
+		same("a number that is the road's", "Exit 12 5th Ave", Maneuvers.label(23, "Take exit 12 - 5th Ave", "5th Ave"));
+		same("a word that begins like a letter", "Exit 7 Main St", Maneuvers.label(23, "Take exit 7 at Main St", "Main St"));
+		same("roundabout exit", "Main St", Maneuvers.label(29, "At the roundabout, take exit 2 onto Main St", "Main St"));
 
 		// whose CarPlay opens by itself
 		String a = "AA:BB:CC:00:00:01", b = "AA:BB:CC:00:00:02";
@@ -67,9 +78,9 @@ public final class DipoTests {
 
 		// whether the car forgets that CarPlay had the sound
 		forgets("nothing else played", false, false, true, true);
-		forgets("nothing else played, another phone's turn or USB", false, false, false, true);
+		forgets("nothing else played, another phone's turn", false, false, false, true);
 		forgets("the radio played since", false, true, true, true);
-		forgets("the radio played, another phone's turn or USB", true, true, false, true);
+		forgets("the radio played, another phone's turn", true, true, false, true);
 		forgets("the radio played, switched off", true, true, true, false);
 
 		// distance: the phone's own text when the units are the wanted ones

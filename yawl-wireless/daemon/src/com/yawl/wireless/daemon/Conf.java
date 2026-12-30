@@ -29,6 +29,17 @@ final class Conf {
 			this.values = values;
 		}
 
+		/** A number from -most to most in steps of by; 0 is the default. */
+		static Key number(String name, String applies, int most, int by) {
+			String[] v = new String[2 * (most / by) + 1];
+			for (int i = 1; i <= most / by; i++) {
+				v[2 * i - 1] = Integer.toString(-i * by);
+				v[2 * i] = Integer.toString(i * by);
+			}
+			v[0] = "0";
+			return new Key(name, applies, v);
+		}
+
 		boolean allows(String v) {
 			for (String s : values) if (s.equals(v)) return true;
 			return false;

@@ -4,18 +4,21 @@ import android.net.wifi.WifiConfiguration;
 
 import java.io.FileInputStream;
 import java.lang.reflect.Method;
+import java.util.List;
 
 /**
  * Keeps the projection hotspot there for a phone to join.
  *
  * - At boot: wifi_ap_on back to 1 (a shutdown, or joining a network, leaves it 0 and the factory
  *   then skips the hotspot at the next start), and the projection hotspot up if nobody started it.
- * - After client Wi-Fi: when joining a network took the projection hotspot down, it comes back once
- *   client Wi-Fi is turned off again. The owner's own hotspot, or one turned off on its own, is
- *   left alone.
+ * - After client Wi-Fi: once it is turned off, also when it was on since before the car started. There is
+ *   one radio, so the factory has no hotspot while client Wi-Fi is on, and starts none after it.
+ * - After the car's Wi-Fi settings: that screen turns any hotspot off each time it comes to the front, and
+ *   leaves it off. The hotspot comes back when the screen has closed.
  * - After a wake: QuickBoot sends no boot broadcast, so a wake checks again (Core).
- * The states are read when the factory announces a change (Core.event), never on a timer; a change
- * goes through the keeper.
+ * A hotspot that goes off in any other way is left alone, and so is one that goes off as the head unit shuts
+ * down. The states are read when the factory announces a change (Core.event); a change goes through the
+ * keeper. A timer runs only while the hotspot waits to come back (look).
  * - Images that broadcast the owner's hotspot name while telling the phone the projection one: the
  *   projection name and key follow the owner's.
  */
@@ -26,23 +29,29 @@ final class Hotspot {
 	static final int MODE_PROJECTION = 2;
 	/** Client Wi-Fi coming on this soon after the projection hotspot went down is what took it. */
 	private static final long DISPLACED_MS = 30000;
+	/** The car's Wi-Fi settings, and the projection app, whose popups can lie over them. */
+	private static final String SETTINGS = "com.hkmc.wifisettings/", PROJECTION = "com.daudio.app.phoneprojection/";
+	/** How often to look whether that screen is still there, and how many looks in a row must miss it. */
+	private static final long LOOK_MS = 2000;
+	private static final int GONE = 2;
 
 	/** The decisions, with no Android in them so the host tests can play sequences through them. */
 	static final class Keeper {
-		static final int NOTHING = 0, UP = 1, LOST = 2, TAKEN = 3, BRING_BACK = 4;
+		static final int NOTHING = 0, UP = 1, LOST = 2, OWNERS_OFF = 3, TAKEN = 4, BRING_BACK = 5;
 		int client = -1, ap = -1, mode = -1;
 		private long lostAt;
-		private boolean displaced;
+		private boolean clientWasOn;
 
 		int ap(int state, int apMode, long now) {
-			boolean wasProjection = mode == MODE_PROJECTION && ap == AP_ENABLED;
+			boolean wasUp = ap == AP_ENABLED;
 			ap = state;
 			if (state == AP_ENABLED) {
 				mode = apMode;
 				lostAt = 0;
 				return UP;
 			}
-			if (wasProjection && (state == AP_DISABLING || state == AP_DISABLED || state == AP_FAILED)) {
+			if (wasUp && (state == AP_DISABLING || state == AP_DISABLED || state == AP_FAILED)) {
+				if (mode != MODE_PROJECTION) return OWNERS_OFF;
 				lostAt = now;
 				return LOST;
 			}
@@ -51,13 +60,14 @@ final class Hotspot {
 
 		int client(int state, long now) {
 			client = state;
-			if ((state == WIFI_ENABLING || state == WIFI_ENABLED) && lostAt > 0 && now - lostAt < DISPLACED_MS) {
+			if (state == WIFI_ENABLING || state == WIFI_ENABLED) {
+				clientWasOn = true;
+				boolean took = lostAt > 0 && now - lostAt < DISPLACED_MS;
 				lostAt = 0;
-				displaced = true;
-				return TAKEN;
+				return took ? TAKEN : NOTHING;
 			}
-			if (state == WIFI_DISABLED && displaced) {
-				displaced = false;
+			if (state == WIFI_DISABLED && clientWasOn) {
+				clientWasOn = false;
 				return BRING_BACK;
 			}
 			return NOTHING;
@@ -73,6 +83,8 @@ final class Hotspot {
 	private final Keeper k = new Keeper();
 	private Object wifi;
 	private Boolean split;
+	private String back; // the hotspot waits to come back: why
+	private int gone; // looks in a row that did not find the Wi-Fi settings
 
 	Hotspot(Core core) {
 		this.core = core;
@@ -103,11 +115,45 @@ final class Hotspot {
 		}
 	};
 
+	/**
+	 * The hotspot comes back in a moment: the owner's own may be on its way (then there is room for none), and
+	 * while the Wi-Fi settings are in front they would only turn it off again.
+	 */
+	private void bringBack(String why) {
+		if (!core.pp.on("hotspot.recover")) {
+			Lg.i(TAG, why + "; bringing the hotspot back is turned off");
+			return;
+		}
+		back = why;
+		gone = 0;
+		core.cancel(look);
+		core.later(LOOK_MS, look);
+	}
+
+	private final Runnable look = new Runnable() {
+		@Override
+		public void run() {
+			gone = settings(Sys.front(4)) ? 0 : gone + 1;
+			if (gone < GONE) core.later(LOOK_MS, this);
+			else check(back);
+		}
+	};
+
+	/** Whether the car's Wi-Fi settings are in front, by the top screens ("package/class"), the first one on top. */
+	static boolean settings(List<String> top) {
+		for (String s : top) {
+			if (s.startsWith(SETTINGS)) return true;
+			if (!s.startsWith(PROJECTION) || !s.contains(".popup.")) return false;
+		}
+		return false;
+	}
+
 	/** Bring the projection hotspot up if client Wi-Fi is off and no hotspot is up or starting. */
 	void check(String why) {
 		if (wifi == null) return;
 		read();
-		if (k.idle()) start(why);
+		if (Sys.prop("sys.shutdown.requested").length() > 0) Lg.d(TAG, "check (" + why + "): the head unit is shutting down");
+		else if (k.idle()) start(why);
 		else Lg.d(TAG, "check (" + why + "): client " + k.client + ", hotspot " + k.ap + " mode " + k.mode);
 	}
 
@@ -122,9 +168,10 @@ final class Hotspot {
 			if (what == Keeper.UP) {
 				Lg.step(TAG, k.mode == MODE_PROJECTION ? "projection hotspot up" : "owner's hotspot up (mode " + k.mode + ")");
 				syncName();
-				core.firewall.check("hotspot up");
-			} else if (what == Keeper.LOST) {
-				Lg.step(TAG, "projection hotspot " + (a == AP_FAILED ? "failed" : "down"));
+				core.letPhonesIn("hotspot up");
+			} else if (what == Keeper.LOST || what == Keeper.OWNERS_OFF) {
+				Lg.step(TAG, (what == Keeper.LOST ? "projection hotspot " : "owner's hotspot ") + (a == AP_FAILED ? "failed" : "down"));
+				if (settings(Sys.front(4))) bringBack("the Wi-Fi settings turned it off and have closed");
 			} else {
 				Lg.d(TAG, "hotspot " + was + " -> " + a);
 			}
@@ -137,13 +184,7 @@ final class Hotspot {
 			if (what == Keeper.TAKEN) {
 				Lg.step(TAG, "client Wi-Fi took the projection hotspot");
 			} else if (what == Keeper.BRING_BACK) {
-				if (core.pp.on("hotspot.recover")) {
-					Lg.step(TAG, "client Wi-Fi off: bringing the projection hotspot back");
-					// asked while client Wi-Fi is still stopping, the factory queues it until stopped
-					check("client Wi-Fi off");
-				} else {
-					Lg.i(TAG, "client Wi-Fi off; bringing the hotspot back is turned off");
-				}
+				bringBack("client Wi-Fi off");
 			}
 			core.publish();
 		}

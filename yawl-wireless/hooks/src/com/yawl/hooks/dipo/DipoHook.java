@@ -57,6 +57,8 @@ public final class DipoHook {
 	private static final long KEY_FRAME_GAP_MS = 2000;
 	/** The notes that carry iAP2 bytes for inside CarPlay, and who listens for them. */
 	private static final int NOTE_INSIDE = 81, TYPE_INSIDE = 2048;
+	/** Who has the screen (CarPlayOwner): the iPhone. */
+	private static final int SCREEN_PHONE = 1;
 	/** A session over Wi-Fi. */
 	private static final int WIRELESS = 1;
 	/** Phone bytes kept while the server's session starts (its first messages). */
@@ -100,7 +102,7 @@ public final class DipoHook {
 		if (comp == USB) {
 			try {
 				up(p, comp, null);
-				toFront(null);
+				toFront(null, "plugged in");
 				Yawl.ev("dipo.iap2-up", "wired comp=1");
 				Yawl.step(SRC, "iAP2 up over USB");
 			} catch (Throwable t) {
@@ -125,7 +127,7 @@ public final class DipoHook {
 				return false; // a phone on USB has CarPlay: the Bluetooth link waits
 			}
 			up(p, comp, isMac(serial) ? serial.toUpperCase() : null);
-			toFront(phone);
+			toFront(phone, null);
 			Yawl.ev("dipo.iap2-up", "wireless comp=" + comp + " id=" + word(serial));
 			Yawl.step(SRC, "iAP2 session on Bluetooth (" + serial + "): CarPlay starts once the phone answers and joins the Wi-Fi");
 			return true;
@@ -210,18 +212,18 @@ public final class DipoHook {
 	 * thing on the screen and the last to play, which it remembers: so it is told the first and may not forget the
 	 * second (otherSound). What it does then is all its own: a call, the camera, the start-up notice and an owner
 	 * busy elsewhere come first. It looks about a second from now, when the phone has said who it is. A phone on
-	 * USB (addr null) has it as stock.
+	 * the cable is always the car's own choice (cable: that reason; addr null).
 	 */
-	private static void toFront(final String addr) {
+	private static void toFront(final String addr, final String cable) {
 		work(new Runnable() {
 			@Override
 			public void run() {
 				DipoService s = DipoService.bC();
 				HfDeviceBTCMManager m = s == null || addr == null ? null : HfDeviceBTCMManager.setInstance(s);
-				String why = m == null ? null : choice(addr, m.IbtcmGetAutoConnectionPriorityOrder(),
+				String why = m == null ? cable : choice(addr, m.IbtcmGetAutoConnectionPriorityOrder(),
 						address(m.IbtcmGetConnectedDevice1()), address(m.IbtcmGetConnectedDevice2()), picked);
 				if (s != null) music(s, why != null);
-				if (m == null) return;
+				if (s == null || m == null && cable == null) return;
 				if (why == null) Yawl.step(SRC, "CarPlay waits to be opened: another phone comes first");
 				else if (Yawl.on("cp.open", true)) {
 					s.B(true);
@@ -261,7 +263,7 @@ public final class DipoHook {
 	/** The owner picked this phone in the car: its CarPlay opens by itself, also when its iAP2 is up already. */
 	private static void picked(String addr) {
 		picked = addr;
-		if (addr != null && addr.equalsIgnoreCase(phone) && session == null) toFront(phone);
+		if (addr != null && addr.equalsIgnoreCase(phone) && session == null) toFront(phone, null);
 	}
 
 	/**
@@ -306,6 +308,7 @@ public final class DipoHook {
 	public static String phoneId(String usb, String bt) {
 		try {
 			if (bt != null && bt.length() > 0) btAddr = bt;
+			Format.who(); // on the cable the car learns only here which iPhone it is
 			Yawl.ev("dipo.transport-id", "bt=" + word(bt) + " usb=" + word(usb));
 		} catch (Throwable t) {
 			// the id below is what matters
@@ -385,6 +388,13 @@ public final class DipoHook {
 		return go;
 	}
 
+	/** The screen is the iPhone's: it sends its picture. Takes the service's lock. */
+	static boolean onScreen() {
+		DipoService s = DipoService.bC();
+		i modes = s == null ? null : s.fM();
+		return modes != null && modes.getScreen() == SCREEN_PHONE;
+	}
+
 	/** Asks for the phone's route guidance messages, which not every build does. */
 	public static boolean routeGate(boolean stock) {
 		try {
@@ -398,6 +408,7 @@ public final class DipoHook {
 	public static boolean iap2Note(Message m) {
 		if (m == null || m.what != 1) return false;
 		try {
+			Format.lines();
 			int what = m.arg1;
 			if (what == 0) {
 				final b p = player;
@@ -406,6 +417,7 @@ public final class DipoHook {
 				Yawl.step(SRC, "the phone identified itself (iAP2)" + (again ? " during its session: services again, no new start" : ""));
 				if (!again) {
 					newSize();
+					Format.start();
 					return false;
 				}
 				work(new Runnable() {
@@ -459,6 +471,7 @@ public final class DipoHook {
 			insideReset();
 			Yawl.ev("dipo.session-started", "via=" + w + " addr=" + word(addr()));
 			Yawl.step(SRC, "CarPlay session started (" + w + ")");
+			Format.began();
 		} catch (Throwable t) {
 			Yawl.warn(SRC, "sessionStarted", t);
 		}
@@ -478,6 +491,7 @@ public final class DipoHook {
 			insideReset();
 			Yawl.ev("dipo.session-ended", "via=" + w + " addr=" + word(addr()) + " by=" + by + " iap2=" + (link != 0 ? "up" : "down"));
 			Yawl.step(SRC, "CarPlay session ended (" + w + ", by " + by + ")");
+			Format.ended(false, "phone".equals(by));
 			downNow();
 		} catch (Throwable t) {
 			Yawl.warn(SRC, "sessionEnded", t);
@@ -490,6 +504,7 @@ public final class DipoHook {
 			asked = null;
 			Yawl.ev("dipo.session-failed", "via=" + (wireless(link) ? "wireless" : "wired") + " addr=" + word(addr()));
 			Yawl.step(SRC, "CarPlay session failed");
+			Format.ended(true, true);
 		} catch (Throwable t) {
 			Yawl.warn(SRC, "sessionFailed", t);
 		}
@@ -790,6 +805,7 @@ public final class DipoHook {
 				else if ("show".equals(what)) showHeld();
 				else if ("go".equals(what)) go();
 				else if ("drop".equals(what)) drop();
+				else if ("replug".equals(what)) replug();
 			}
 		});
 	}
@@ -826,7 +842,7 @@ public final class DipoHook {
 	private static void end(String addr, boolean startOnly) {
 		final b p = player;
 		String a = addr();
-		if (addr != null && a != null && !addr.equalsIgnoreCase(a)) {
+		if (addr != null && addr.length() > 0 && a != null && !addr.equalsIgnoreCase(a)) {
 			Yawl.ev("dipo.end", "result=skipped addr=" + word(addr) + " session-addr=" + word(a));
 			return;
 		}
@@ -872,6 +888,18 @@ public final class DipoHook {
 		});
 	}
 
+	/**
+	 * replug: the USB port's power goes off and on again, to the iPhone as if the cable had been pulled and plugged
+	 * in. The factory starts CarPlay again in this way after an emergency call, or when the car is switched on.
+	 */
+	private static void replug() {
+		DipoService s = DipoService.bC();
+		boolean go = s != null && link == USB;
+		if (go) s.F(true); // off; its own message puts the power on 50 ms later
+		Yawl.ev("dipo.replug", "result=" + (go ? "asked" : "skipped link=" + link));
+		if (go) Yawl.step(SRC, "USB power off and on: CarPlay starts anew");
+	}
+
 	/** go: Android Auto has ended; run the factory's CarPlay start again (it checks everything anew). */
 	private static void go() {
 		final b p = player;
@@ -891,7 +919,7 @@ public final class DipoHook {
 	}
 
 	/** The phone's address for event lines: the link's, the factory's, else the session's device id. */
-	private static String addr() {
+	static String addr() {
 		String a = phone != null ? phone : btAddr;
 		return a != null ? a : sessionId;
 	}
@@ -968,6 +996,7 @@ public final class DipoHook {
 	/** The CarPlay receiver is made for a screen of w x h pixels: true asks for a picture of width x height. */
 	public static boolean picture(int w, int h) {
 		try {
+			Format.start();
 			touchX = touchY = 1;
 			made = sizeWanted(Yawl.conf("cp.size", "factory"));
 			if (made == FACTORY_SIZE) return false;

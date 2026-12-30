@@ -150,15 +150,15 @@ final class Lg {
 		}
 	}
 
-	static void overwrite(File f, String text) {
-		write(f, text, false);
+	static boolean overwrite(File f, String text) {
+		return write(f, text, false);
 	}
 
 	static void append(File f, String line) {
 		write(f, line + '\n', true);
 	}
 
-	private static void write(File f, String text, boolean append) {
+	private static boolean write(File f, String text, boolean append) {
 		try {
 			FileOutputStream out = new FileOutputStream(f, append);
 			try {
@@ -166,8 +166,10 @@ final class Lg {
 			} finally {
 				out.close();
 			}
+			return true;
 		} catch (IOException e) {
 			w("log", f + ": " + e);
+			return false;
 		}
 	}
 

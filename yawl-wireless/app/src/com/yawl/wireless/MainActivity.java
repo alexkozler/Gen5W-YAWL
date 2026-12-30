@@ -42,7 +42,7 @@ public final class MainActivity extends Activity {
 	protected void onCreate(Bundle saved) {
 		super.onCreate(saved);
 		setContentView(R.layout.page);
-		pages = new Page[] {new StatusPage(this), new FeaturesPage(this), new LogsPage(this), new AboutPage(this)};
+		pages = new Page[] {new StatusPage(this), new SettingsPage(this), new LogsPage(this), new AboutPage(this)};
 		bindBar();
 		bindRail();
 		bindNote();
@@ -175,6 +175,18 @@ public final class MainActivity extends Activity {
 		asked = yes;
 		((TextView) findViewById(R.id.note_restart)).setText(button);
 	}
+
+	/** Ends the phone's session, which then starts anew. */
+	final Runnable reconnect = new Runnable() {
+		public void run() {
+			Daemon.ask("reconnect", new Daemon.Reply() {
+				@Override
+				public void on(Daemon.Answer x) {
+					if (!x.ok) note("Could not reconnect: " + x.head, true, false);
+				}
+			});
+		}
+	};
 
 	private static Page section(Page p) {
 		return p.parent != null ? p.parent : p;

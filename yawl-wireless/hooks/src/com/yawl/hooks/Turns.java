@@ -1,5 +1,8 @@
 package com.yawl.hooks;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 /**
  * A phone's route in the cluster's terms: which arrow to draw and how to show a distance, for CarPlay
  * and Android Auto alike. No Android in here, so it runs in the host tests.
@@ -40,7 +43,23 @@ public final class Turns {
 	/** Unit choice: the phone's own, or always metric or imperial. */
 	public static final int UNITS_PHONE = 0, UNITS_KM = 1, UNITS_MI = 2;
 
+	/** An exit's number in the phone's words: "exit 25", "Exit 164A", "exits 12A-B". */
+	private static final Pattern EXIT = Pattern.compile("\\bexits?\\s+(\\d+(?:[a-z](?![a-z]))?(?:\\s?[-/]\\s?(?:\\d+[a-z]?|[a-z])(?![a-z0-9]))*)",
+			Pattern.CASE_INSENSITIVE);
+
 	private Turns() {}
+
+	/**
+	 * What to show beside a motorway exit's arrow. The road behind the exit does not say which exit it is, the phone's
+	 * words do: their number goes before the road ("Exit 25 Atlantic Ave"). Without a number, or in another language,
+	 * the words as they are; without words, the road.
+	 */
+	public static String exit(String words, String road) {
+		if (words == null || words.trim().length() == 0) return road;
+		Matcher m = EXIT.matcher(words);
+		if (!m.find() || road == null || road.trim().length() == 0) return words;
+		return EXIT.matcher(road).find() ? road : "Exit " + m.group(1) + " " + road;
+	}
 
 	/** A plain arrow for an exit angle: negative is left, 0 straight on. */
 	public static int turn(int angle) {
@@ -206,7 +225,7 @@ public final class Turns {
 	}
 
 	/** "0.3" or "0,3" or "1,234" or "500" -> the number; -1 when it is not one. */
-	static float number(String s) {
+	public static float number(String s) {
 		if (s == null) return -1;
 		s = s.trim();
 		// a comma before exactly three last digits groups thousands ("1,234"), any other is the decimal mark

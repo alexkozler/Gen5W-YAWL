@@ -52,7 +52,7 @@ public final class MainActivity extends Activity {
 	protected void onCreate(Bundle saved) {
 		super.onCreate(saved);
 		setContentView(R.layout.page);
-		pages = new Page[] {new StatusPage(this), new FeaturesPage(this), new ExpertPage(this), new LogsPage(this), new AboutPage(this)};
+		pages = new Page[] {new StatusPage(this), new SettingsPage(this), new ExpertPage(this), new LogsPage(this), new AboutPage(this)};
 		bindBar();
 		bindRail();
 		bindNote();

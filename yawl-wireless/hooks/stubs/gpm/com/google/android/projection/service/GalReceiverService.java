@@ -21,6 +21,21 @@ public class GalReceiverService extends Service {
 		throw new RuntimeException("stub");
 	}
 
+	/** The phone's Bluetooth address: 1 the USB session's, 2 the wireless one's, -1 of the one that starts or runs. */
+	public final String getGpmBtAddress(int mode) {
+		throw new RuntimeException("stub");
+	}
+
+	/** Its USB serial number, in the same way; may be there for a wireless one too. */
+	public final String getGpmSerial(int mode) {
+		throw new RuntimeException("stub");
+	}
+
+	/** Resets the USB hub: a phone on the cable goes and comes back. */
+	public final void callResetDBUS() {
+		throw new RuntimeException("stub");
+	}
+
 	public final void setGpmStartMode(int mode) {
 		throw new RuntimeException("stub");
 	}

@@ -10,20 +10,20 @@ import java.util.Map;
 
 /** The EV switches, as the NEMESIS Manager's settings: a switch is a checkbox row, a choice opens its own page.
  *  YAWL Wireless's daemon keeps them; a change applies when a phone connects next. */
-final class FeaturesPage extends Page {
+final class SettingsPage extends Page {
 	/** What the daemon said last, key -> {value, applies}; null when it did not answer. */
 	private Map<String, String[]> said;
 	/** Values sent and not answered yet, so a row shows its new state at once. */
 	private final Map<String, String> sent = new HashMap<String, String>();
 	private Now now = new Now(null);
 
-	FeaturesPage(MainActivity a) {
+	SettingsPage(MainActivity a) {
 		super(a);
 	}
 
 	@Override
 	String name() {
-		return "Features";
+		return "Settings";
 	}
 
 	@Override
@@ -67,16 +67,19 @@ final class FeaturesPage extends Page {
 	}
 
 	private void show() {
-		List<Row> out = new ArrayList<Row>();
-		String head = null;
+		Map<String, List<Row>> sections = new LinkedHashMap<String, List<Row>>();
 		if (said != null) for (Map.Entry<String, String[]> e : said.entrySet()) {
 			String key = e.getKey();
 			String[] words = words(key);
 			if (words == null) continue;
 			String section = Words.section(key);
-			if (!section.equals(head)) out.add(Row.head(head = section));
-			String value = sent.containsKey(key) ? sent.get(key) : e.getValue()[0];
-			out.add(row(key, words, value));
+			if (!sections.containsKey(section)) sections.put(section, new ArrayList<Row>());
+			sections.get(section).add(row(key, words, sent.containsKey(key) ? sent.get(key) : e.getValue()[0]));
+		}
+		List<Row> out = new ArrayList<Row>();
+		for (Map.Entry<String, List<Row>> s : sections.entrySet()) {
+			out.add(Row.head(s.getKey()));
+			out.addAll(s.getValue());
 		}
 		if (out.isEmpty()) {
 			rows.show(out);
@@ -101,7 +104,7 @@ final class FeaturesPage extends Page {
 		}
 		return r.value(Words.label(words, value), 0).more(new Runnable() {
 			public void run() {
-				a.open(new ChoicePage(a, FeaturesPage.this, words, value, new ChoicePage.Pick() {
+				a.open(new ChoicePage(a, SettingsPage.this, words, value, new ChoicePage.Pick() {
 					public void at(String v) {
 						set(key, v);
 					}

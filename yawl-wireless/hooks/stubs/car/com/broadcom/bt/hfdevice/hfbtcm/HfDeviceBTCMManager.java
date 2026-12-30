@@ -24,6 +24,20 @@ public final class HfDeviceBTCMManager {
 		throw new RuntimeException("stub");
 	}
 
+	/** The phone with hands-free, and the one that plays music over Bluetooth; null for none. */
+	public BluetoothDevice IbtcmGetHfpConnectedDevice() {
+		throw new RuntimeException("stub");
+	}
+
+	public BluetoothDevice IbtcmGetStreamDevice() {
+		throw new RuntimeException("stub");
+	}
+
+	/** Takes one phone off Bluetooth and connects a paired one once it is gone. False: busy, or not two such phones. */
+	public boolean IbtcmChangeBluetoothDevice(String off, String on) {
+		throw new RuntimeException("stub");
+	}
+
 	/** The factory's full connect of a paired phone (every profile). */
 	public boolean IbtcmConnect(String addr) {
 		throw new RuntimeException("stub");

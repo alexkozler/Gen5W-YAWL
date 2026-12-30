@@ -22,10 +22,22 @@ public final class ProjTests {
 		eq("links", "usb wifi", Text.via(0) + " " + Text.via(1));
 		if (!Text.same("aa:bb", "AA:BB") || !Text.same(null, "") || Text.same("a", "b")) fail("same");
 		// Bluetooth profile commands; the projection's own connect stays apart from the profiles' bt-connect
-		for (String w : new String[] {"bt-connect", "bt-disconnect", "hf", "hf-off", "media", "media-off", "bt-auto", "bt-aa"})
+		for (String w : new String[] {"bt-connect", "bt-pick", "bt-disconnect", "hf", "hf-off", "media", "media-off", "bt-auto", "bt-aa"})
 			if (!Text.profileCommand(w)) fail("profile command " + w);
-		for (String w : new String[] {"connect", "hold", "end", "spp", null})
+		for (String w : new String[] {"connect", "hold", "end", "spp", "not-reached", null})
 			if (Text.profileCommand(w)) fail("not a profile command: " + w);
+		// a third phone picked: which of the two on Bluetooth goes (hands-free, gave way, plays)
+		eq("the one beside Android Auto's phone", "B", Text.goes("A", "B", "A", "A", null));
+		eq("in either place", "B", Text.goes("B", "A", "a", "a", "B"));
+		eq("hands-free is with the other one: a call may be on it", "A", Text.goes("A", "B", "B", "A", "A"));
+		eq("nobody has hands-free: the one that gave way stays", "B", Text.goes("A", "B", null, "A", "B"));
+		eq("nothing ran: the one that plays stays", "A", Text.goes("A", "B", null, "", "B"));
+		eq("nothing to choose by", "B", Text.goes("A", "B", null, "", null));
+		eq("a phone that is not here", "B", Text.goes("A", "B", "C", "C", "A"));
+		eq("busy", "Bluetooth is busy. Tap Alex's iPhone again in a moment.", Text.notReached("busy", "Alex's iPhone"));
+		eq("away", "iPhone does not answer. Is its Bluetooth on?", Text.notReached("away", "iPhone"));
+		if (!Text.boot("android.intent.action.BOOT_COMPLETED") || !Text.boot("com.yawl.wireless.BOOT") || Text.boot("other") || Text.boot(null))
+			fail("what says that Android is up");
 		return failed;
 	}
 

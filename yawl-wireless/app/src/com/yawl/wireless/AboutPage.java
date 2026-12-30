@@ -22,10 +22,10 @@ final class AboutPage extends Page {
 		List<Row> out = new ArrayList<Row>();
 		out.add(Row.tall("YAWL Wireless", "Version " + Ui.versionName(a)));
 		out.add(Row.note("Wireless CarPlay and Android Auto on the factory apps: the projection hotspot and its firewall, "
-				+ "wireless CarPlay's Bluetooth link, CarPlay sound through Android's audio server, the session fixes "
+				+ "wireless CarPlay's Bluetooth link and its sound over Wi-Fi, the session fixes "
 				+ "and turn-by-turn. It changes no files on the unit: NEMESIS LivePatch lays its changes over the "
 				+ "factory ones, and uninstalling gives the factory ones back."));
-		out.add(Row.note("This is a test build, made for factory build 260903. Wireless CarPlay and Android Auto have both run "
+		out.add(Row.note("Made for factory build 260903. Wireless CarPlay and Android Auto have both run "
 				+ "on one car so far, a 2022 Ioniq 5."));
 		out.add(Row.note("The logs hold phone names and Bluetooth addresses. Copy to USB puts them on the stick only "
 				+ "when you ask."));

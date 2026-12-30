@@ -35,7 +35,7 @@ final class Capture {
 	/** Tags as logcat takes them; a bare tag is kept at every level. */
 	static final String[] TAGS = {"CarPlay_", "TccCarPlay", "DiPOManager", "Iap2Service", "iAP2", "PhoneProjection",
 			"AAProjection", "GalReceiver", "hostapd", "bt-rfcomm", "YAWL", "AndroidRuntime:E",
-			"libc:F", "DEBUG:I", "cpaudio", "NavigationCluster"};
+			"libc:F", "DEBUG:I", "NavigationCluster"};
 	/** Hook events that come and go while a session simply runs, or at every start. */
 	private static final Set<String> ROUTINE = new HashSet<String>(Arrays.asList("dipo.show", "proj.up", "proj.profile", "bt.power", "bt.cmd"));
 	private static final SimpleDateFormat STAMP = new SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US);

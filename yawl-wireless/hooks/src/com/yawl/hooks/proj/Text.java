@@ -28,9 +28,32 @@ public final class Text {
 		return s.replace(' ', '_');
 	}
 
+	/** The app's boot receiver: Android is up. The daemon says so (Proto.BOOT) before Android's own word gets here. */
+	public static boolean boot(String action) {
+		return "com.yawl.wireless.BOOT".equals(action) || "android.intent.action.BOOT_COMPLETED".equals(action);
+	}
+
+	/**
+	 * Which of the two phones on Bluetooth goes for one that was picked. The one with hands-free stays, as in the car's
+	 * own screens: a call may be on it. Then the one that just gave way for the picked phone, then the one that plays.
+	 */
+	public static String goes(String one, String two, String handsFree, String gaveWay, String plays) {
+		for (String stays : new String[] {handsFree, gaveWay, plays}) {
+			if (same(stays, one)) return two;
+			if (same(stays, two)) return one;
+		}
+		return two;
+	}
+
+	/** Why a picked phone does not come, for the screen. */
+	public static String notReached(String why, String name) {
+		return "busy".equals(why) ? "Bluetooth is busy. Tap " + name + " again in a moment."
+				: name + " does not answer. Is its Bluetooth on?";
+	}
+
 	/** The daemon's Bluetooth profile commands, run through the factory's connection manager. */
 	public static boolean profileCommand(String what) {
-		return "bt-connect".equals(what) || "bt-disconnect".equals(what) || "hf".equals(what) || "hf-off".equals(what)
+		return "bt-connect".equals(what) || "bt-pick".equals(what) || "bt-disconnect".equals(what) || "hf".equals(what) || "hf-off".equals(what)
 				|| "media".equals(what) || "media-off".equals(what) || "bt-auto".equals(what) || "bt-aa".equals(what);
 	}
 

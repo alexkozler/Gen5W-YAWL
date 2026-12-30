@@ -8,20 +8,20 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The extras, as the NEMESIS Manager's settings: a switch is a checkbox row, a choice opens its own page. */
-final class FeaturesPage extends Page {
+/** The settings, as the NEMESIS Manager's: a switch is a checkbox row, a choice opens its own page. */
+final class SettingsPage extends Page {
 	/** What the daemon said last, key -> {value, applies}; null when it did not answer. */
 	private Map<String, String[]> said;
 	/** Values sent and not answered yet, so a row shows its new state at once. */
 	private final Map<String, String> sent = new HashMap<String, String>();
 
-	FeaturesPage(MainActivity a) {
+	SettingsPage(MainActivity a) {
 		super(a);
 	}
 
 	@Override
 	String name() {
-		return "Features";
+		return "Settings";
 	}
 
 	@Override
@@ -55,19 +55,32 @@ final class FeaturesPage extends Page {
 		for (Map.Entry<String, String[]> e : said.entrySet()) {
 			String key = e.getKey();
 			String[] words = Words.setting(key);
-			if (words == null) continue;
+			String under = Words.under(key);
+			if (words == null || under != null && !now(under).equals("1")) continue;
+			if (key.equals("aa.h265") && Words.older(now("aa.version"), Words.H265_FROM))
+				words[1] = "Not in use: Android Auto version " + now("aa.version") + " has no H.265. It needs " + Words.H265_FROM + " or newer.";
 			String section = Words.section(key);
 			if (!section.equals(head)) out.add(Row.head(head = section));
-			String value = sent.containsKey(key) ? sent.get(key) : e.getValue()[0];
-			out.add(row(key, words, value));
+			out.add(row(key, words, now(key)));
 		}
-		out.add(Row.note("Nothing here needs a restart of the head unit: a change waits at most for the "
-				+ "phone's next connection, and with a phone connected the app offers to reconnect it."));
+		out.add(Row.note("Nothing here needs a restart. Some changes wait until the phone connects next."));
 		rows.show(out);
+	}
+
+	/** The value a row shows. */
+	private String now(String key) {
+		return sent.containsKey(key) ? sent.get(key) : said.containsKey(key) ? said.get(key)[0] : "";
 	}
 
 	private Row row(final String key, final String[] words, final String value) {
 		Row r = Row.tall(words[0], words[1]);
+		if (key.equals("aa.sync.ms")) {
+			return r.value(Words.shift(value), 0).more(new Runnable() {
+				public void run() {
+					a.open(new AdjustPage(a, SettingsPage.this));
+				}
+			});
+		}
 		if (Words.box(words)) {
 			final boolean on = value.equals("1");
 			return r.box(on).tap(new Runnable() {
@@ -78,7 +91,7 @@ final class FeaturesPage extends Page {
 		}
 		return r.value(Words.label(words, value), 0).more(new Runnable() {
 			public void run() {
-				a.open(new ChoicePage(a, FeaturesPage.this, words, value, new ChoicePage.Pick() {
+				a.open(new ChoicePage(a, SettingsPage.this, words, value, new ChoicePage.Pick() {
 					public void at(String v) {
 						set(key, v);
 					}
@@ -86,17 +99,6 @@ final class FeaturesPage extends Page {
 			}
 		});
 	}
-
-	private final Runnable reconnect = new Runnable() {
-		public void run() {
-			Daemon.ask("reconnect", new Daemon.Reply() {
-				@Override
-				public void on(Daemon.Answer x) {
-					if (!x.ok) a.note("Could not reconnect: " + x.head, true, false);
-				}
-			});
-		}
-	};
 
 	void set(final String key, String value) {
 		sent.put(key, value);
@@ -107,8 +109,7 @@ final class FeaturesPage extends Page {
 				sent.remove(key);
 				if (!x.ok) a.note("Not saved: " + x.head, true, false);
 				else if (x.head.equals("restart")) a.note("Saved. It takes effect after the head unit restarts.", false, true);
-				else if (x.head.equals("replug")) a.note("Saved. It takes effect when the phone is plugged in again.", false, false);
-				else if (x.head.equals("reconnect")) a.ask("Saved. It takes effect when the phone connects again.", "Reconnect now", reconnect);
+				else if (x.head.equals("reconnect")) a.ask("Saved. It takes effect when the phone connects again.", "Reconnect now", a.reconnect);
 				refresh();
 			}
 		});

@@ -27,7 +27,6 @@ final class AboutPage extends Page {
 				+ "works inside the factory CarPlay and Android Auto apps. Uninstalling gives the factory ones back."));
 		out.add(Row.note("Apple Maps is set up once, parked and with CarPlay connected: in Maps on the iPhone get directions, "
 				+ "then tap Connect above the routes."));
-		out.add(Row.note("This is a test build."));
 		out.add(Row.note("The car's data is only read, never changed, apart from the preconditioning request. The VIN is "
 				+ "never read or logged."));
 		out.add(Row.note("Free software under the AGPL-3.0 licence, without warranty. Both apps' pages are NEMESIS Manager's, "

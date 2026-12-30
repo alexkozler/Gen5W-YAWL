@@ -138,7 +138,7 @@ final class LogsPage extends Page {
 		});
 	}
 
-	/** The level as a row like the Features page's: no row until the daemon has said it. */
+	/** The level as a row like the Settings page's: no row until the daemon has said it. */
 	private void showLevel() {
 		List<Row> out = new ArrayList<Row>();
 		if (level != null) {

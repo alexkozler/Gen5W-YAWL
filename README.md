@@ -5,13 +5,152 @@ packages:
 
 | | Package | What it does |
 |---|---|---|
-| <img src="yawl-wireless/icon.svg" width="64" alt=""> | **YAWL Wireless** (`yawl.wireless`) | Wireless CarPlay and Android Auto through the car's own apps. Turn-by-turn on the cluster and head-up display, and display sizes, are switches. |
+| <img src="yawl-wireless/icon.svg" width="64" alt=""> | **YAWL Wireless** (`yawl.wireless`) | Wireless CarPlay and Android Auto through the car's own apps, with less delay in picture and sound. Turn-by-turn on the cluster and head-up display, H.265 and display sizes are switches. |
 | <img src="yawl-ev/icon.svg" width="64" alt=""> | **YAWL EV** (`yawl.ev`) | Adds an electric car to it: Google Maps and Apple Maps get the battery, range, plugs and energy use, to plan charging stops and show the battery on arrival. Needs YAWL Wireless. |
 
 A petrol or hybrid car needs only the first one.
 
-**Test builds.** Made for factory build 260903 and run on one car so far, a 2022 Ioniq 5 (USA). Other factory builds have not been
-tried.
+**How far it is tested.** Made for factory build 260903 and run on one car so far, a 2022 Ioniq 5 (USA), with one Android phone and one iPhone.
+Other factory builds have not been tried: YAWL Wireless checks the car's CarPlay library first and does not install over one it does not know.
+What has not been in the car yet is marked *new* below, and what nobody has seen working yet says so.
+
+- [What YAWL Wireless changes](#what-yawl-wireless-changes)
+- [What YAWL EV adds](#what-yawl-ev-adds)
+- [What it leaves alone](#what-it-leaves-alone)
+- [Install](#install)
+- [Build](#build)
+- [Licence](#licence)
+- [Credits](#credits)
+
+## What YAWL Wireless changes
+
+Everything here is compared with the factory software. It works in the car's own CarPlay and Android Auto apps, not in new ones, so the car's
+buttons, menus and Device Connections stay as they are.
+
+### Connecting
+
+| | Factory | With YAWL |
+|---|---|---|
+| Wireless CarPlay and Android Auto | switched off on many models | on, with the car's own hotspot |
+| After a start | the phones' apps wait their turn in Android's start-up round | started as soon as Android and Bluetooth are up: Android Auto was connected 18 to 23 seconds after our service began, instead of 27 to 29 |
+| Opening CarPlay | a tap each time | opens by itself for the first phone in Device Connections, the only one connected, or the one picked there (a switch) |
+| An iPhone's icon in Device Connections | gone when the iPhone is not connected | stays while the iPhone is paired, and a tap starts CarPlay: it calls the phone if need be |
+| Two phones | whichever comes last can end the other's session | the one on the screen stays; picking the other one switches, either way round |
+| An Android phone while wireless CarPlay runs | thrown off Bluetooth | stays connected for its calls |
+| Two phones on Bluetooth and an iPhone is tapped | nothing happens: the car keeps two at most | *new* one of the two goes for it. The phone with hands-free stays, else the one that was on the screen |
+| A tapped iPhone that does not come | no word, and Android Auto is gone | *new* a message says why, and Android Auto comes back |
+| An iPhone plugged in while Android Auto runs | CarPlay does not start | the car asks, with both names (not tried in a car yet) |
+| Changing the driver profile | ends every session | a phone that is connected stays |
+| A USB stick, hub or keyboard | can keep wireless Android Auto from starting | does not matter |
+
+### The hotspot
+
+- The car's hotspot is on from the start, and is looked at again when the car wakes up.
+- It comes back after Wi-Fi was used, and after the car's Wi-Fi settings were closed (a switch).
+- Its firewall lets in what CarPlay and Android Auto need, by rules of its own.
+- An iPhone that joined the hotspot without Bluetooth is called by the car.
+- Engineering Mode's network ADB uses the same addresses as the hotspot. The phones' data no longer goes there by mistake, and the app warns of it.
+
+### Picture
+
+- **Android Auto's picture goes straight to the video chip**, as CarPlay's does, and no longer through Android's own decoder: 10 to 12 ms a picture in the
+  car, instead of about 48 ms (H.264). If the chip does not play along, it goes back to Android's way by itself.
+- **The newest picture first.** In both, a picture that still waits for the screen gives way to a newer one, so less hangs behind the finger.
+- **H.265** for CarPlay and Android Auto (switches, off at first). The car can do it, but never offers it. A phone it goes wrong with gets H.264 from
+  then on, and the car remembers that for each phone.
+- **Android Auto's version** can be chosen: 1.6, 4.3, 5.1, 6.0 or 6.2. The factory asks for 1.4; YAWL asks for 6.0 unless told otherwise. YouTube and H.265 need 6.0 or
+  newer.
+- **More pictures under way:** up to 6 instead of 4 before the phone waits for the car. This counts for versions older than 6.0.
+- **Video in step with its sound:** while parked, a video's picture in Android Auto waits for its sound, which has a longer way. A touch ends the wait
+  at once, and maps, music and lists never wait. A slider over the video sets the rest (switches).
+- **Display size** for both, and a limit of 30 pictures a second for Android Auto (choices).
+- **Square corners** in CarPlay instead of rounded black ones.
+- CarPlay waits longer for a picture that comes in pieces over Wi-Fi, asks for a whole one when the decoder loses its way, uses the right width in split
+  screen, and no longer flickers or closes at the start.
+
+### Sound
+
+- **Android Auto and everything else that plays through Android:** 64 ms of sound wait in front of the amplifier instead of 171. With what Android adds to that,
+  Android Auto's sound comes about 0.13 s sooner.
+- **CarPlay** keeps the factory's way straight to the sound chip, with half as much waiting there. Music starts after half a second instead of a
+  whole one, and goes back to the longer wait if the Wi-Fi is too slow for that.
+- **CarPlay's sound formats for Wi-Fi** are all played.
+- **Android Auto's voices** (navigation, the Assistant) at 48 kHz instead of 16 kHz.
+- **CarPlay's music goes on by itself** when the iPhone connects, if CarPlay had the sound last (a switch).
+- **No Bluetooth music beside Android Auto:** the car drops it as Android Auto starts, instead of up to two minutes later.
+- The factory's Android Auto sound threads keep a processor core busy all the time. They rest now when there is nothing to do.
+
+### Directions on the cluster and the head-up display
+
+A switch, off at first. For CarPlay and Android Auto alike:
+
+- Near a turn the car's own turn picture with the distance bar, farther out a phone-style arrow. Roundabouts, exit numbers and road names too.
+- Distances as the car is set, or always in kilometers or miles, and rounded to 5 or 10 if you like.
+- The car's own speed-limit and camera warnings stay (a switch).
+- The car's navigation leaves the cluster to the phone while the phone guides. When the route ends, the last arrow goes, the compass is right again, and there is no
+  "Insert the SD card".
+- No "0 ft" at the start of a route.
+
+Nobody has seen this on a head-up display yet: the test car has none.
+
+### Repairs
+
+Faults of the factory's apps that got in the way: CarPlay crashing without a Bluetooth address, the phone link's service dying when an iPhone leaves, the
+projection app crashing without a driver profile, switching back to Android Auto getting stuck, the CarPlay notice coming up at every start, missing song
+titles and calls in CarPlay without a cable, and "connected" being missed after a quick reconnect.
+
+### The app
+
+- **Status:** the phone, the Android Auto version and picture format in use, and why they are not what you chose, if so. A button to reconnect the phone.
+- **Settings:** all switches, below.
+- **Logs:** a timeline of every connection in plain words, and **Copy to USB**.
+
+| Setting | At first | Choices |
+|---|---|---|
+| Open CarPlay by itself | on | on, off |
+| Resume music in CarPlay | on | on, off |
+| CarPlay display size | factory | factory, 115, 125, 136, 150 % |
+| CarPlay picture in H.265 | off | on, off |
+| Android Auto version | 6.0 | 1.6, 4.3, 5.1, 6.0, 6.2 |
+| Android Auto display size | factory (240 dpi) | 160, 180, 200, 220, 240, 260, 280 dpi |
+| Android Auto frame rate limit | up to 60 | up to 60, up to 30 |
+| Android Auto picture in H.265 | off | on, off |
+| Android Auto video with its sound | on | on, off, and a slider over the video |
+| Turn-by-turn on the cluster and HUD | off | on, off |
+| Turn-by-turn distances | as the car is set | as the car is set, kilometers, miles |
+| Round turn distances | as the phone says | as the phone says, nearest 5, nearest 10 |
+| Keep speed and camera warnings | keep | keep, hide |
+| Bring the hotspot back after Wi-Fi | on | on, off |
+
+## What YAWL EV adds
+
+The factory tells the phones nothing about the car's battery.
+
+- **Google Maps and Apple Maps know the car is electric:** charge, range, energy now and when full, what the car uses, how fast it charges, and its plugs. With that they
+  plan charging stops and show the charge left on arrival.
+- **Units and plugs** by the car's market, or as you choose.
+- **Expert page:** your own figures where the car's do not fit (battery size, weight, charging power, heat pump), next to what the car says now.
+- **Learning from your drives:** how easily the car rolls, what climate and electronics draw, and the fast charging curve. It is worked out in the car from about one line a
+  minute, never with places, and goes nowhere but into the figures above (a switch).
+- **Battery preconditioning** on the way to a fast charger that the phone routes to, only while the car is READY and its own setting for it is on. A
+  switch, off at first. Not proven on a car yet.
+- **Status** shows what the car tells about its battery now.
+
+| Setting | At first | Choices |
+|---|---|---|
+| Battery details for maps | on | on, off (then the phones get level and range at most) |
+| Charging plugs | auto | auto, J1772 and CCS1, Type 2 and CCS2 |
+| Drive record | on | on, off |
+| Battery preconditioning | off | on, off |
+| Units in this app | as the car is set | as the car is set, metric, American |
+
+## What it leaves alone
+
+- **`/system` is not written to.** NEMESIS LivePatch lays the changes over the factory's files, and uninstalling gives the factory's back.
+- **What the car tells the phone about driving** is passed on unchanged: YouTube and the like stay for the parked car only.
+- **Phones have their own limits.** A locked phone may send only about 30 pictures a second to Android Auto while its always-on display is on; that is set on
+  the phone.
+- **An old Android Auto on the phone** may turn down version 6.0. YAWL does not go back by itself yet: choose 1.6 under Android Auto version.
 
 ## Install
 
@@ -19,8 +158,7 @@ tried.
 2. Take both zips from one release, put them on a USB stick and install YAWL Wireless, then YAWL EV.
 3. Let the head unit restart.
 
-Nothing on `/system` is changed: NEMESIS LivePatch lays the changes over the factory files, and uninstalling gives the factory
-ones back. Uninstall YAWL EV before YAWL Wireless.
+An update goes over the version before it and keeps the settings. Uninstall YAWL EV before YAWL Wireless.
 
 The logs (YAWL Wireless, Logs, Copy to USB) hold phone names, Bluetooth addresses, song titles and places. Look at who you send
 them to.
@@ -39,8 +177,8 @@ should work too, not tried yet). It needs Docker, Google's `r8.jar` (`R8=`) and 
 | `shared` | names both packages agree on |
 | `tests` | tests that run on the PC |
 
-**Not everything is here.** The finished changes in `yawl-*/pkg` (`files/porter`, `files/ev-*`, `files/libyawlev.so` and `bin/cplib`) are made from sources
-that hold factory code, so those sources are not published. A change to the apps, the service or the scripts is in the next build; a
+**Not everything is here.** The finished changes in `yawl-*/pkg` (`files/porter`, `files/ev-*`, `files/libyawl*.so`, `bin/cplib` and `bin/soundqueue`) are made from
+sources that hold factory code or go by its details, so those sources are not published. A change to the apps, the service or the scripts is in the next build; a
 change to `yawl-*/hooks` is compiled and tested here, but reaches the packages only when the maintainer makes those files again.
 
 ## Licence
@@ -61,14 +199,15 @@ here, what taught us something, and what we only read.
 
 ### Learned from
 
-Ideas, message layouts and how the car behaves, written again for YAWL. Our sources were compared with theirs by script: no code matched
-beyond everyday one-liners and the names of the car's own interfaces.
+Ideas, message layouts and how the car behaves, written again for YAWL; no code was copied. For the projects without a + our sources were also compared
+with theirs by script: nothing matched beyond everyday one-liners and the names of the car's own interfaces. Those with a + came after 0.4.6, and that
+comparison is still to be run for them.
 
 | Project | Licence | What YAWL owes it |
 |---|---|---|
 | [wireless.projection](https://github.com/xwtk/wireless.projection) and [projection.wifi-recovery](https://github.com/xwtk/projection.wifi-recovery) (NEMESIS) | AGPL-3.0 | what wireless projection needs on these units: the features to switch on, the hotspot, its firewall, and getting it back after Wi-Fi was used |
 | [projection.carplay-aa](https://github.com/xwtk/projection.carplay-aa) (NEMESIS) | AGPL-3.0 | which faults of the factory's CarPlay and Android Auto need fixing, and dropping Bluetooth music while Android Auto runs |
-| [projection.turn-by-turn](https://github.com/xwtk/projection.turn-by-turn) (NEMESIS) | AGPL-3.0 | what the cluster draws for a phone's route, the car's own turn pictures near a turn, rounded distances, giving the cluster back when the route ends (it learned some of that from [HMG_Phone_Projection_TBT](https://github.com/ch0iiih/HMG_Phone_Projection_TBT)) |
+| [projection.turn-by-turn](https://github.com/xwtk/projection.turn-by-turn) (NEMESIS) | AGPL-3.0 | what the cluster draws for a phone's route, the car's own turn pictures near a turn, rounded distances, that the bar beside a turn travels in the speed sign's message, giving the cluster back when the route ends (it learned some of that from [HMG_Phone_Projection_TBT](https://github.com/ch0iiih/HMG_Phone_Projection_TBT)) |
 | [asurada.wired-carplay-aa-tbt](https://github.com/asvrada/asurada.wired-carplay-aa-tbt) by asvrada, built on the one above | AGPL-3.0 | the message that takes the last arrow off the cluster when the phone's route ends, found and first tried on their own car |
 | [enhanced.projection](https://github.com/xwtk/enhanced.projection) (NEMESIS) | AGPL-3.0 | which switches and status an owner needs |
 | [projection.ev-routing](https://github.com/xwtk/projection.ev-routing) (NEMESIS, from E-GMP CarPlay EV Routing) | GPL-3.0 | the battery, plug and charging messages Apple Maps takes (it credits [evmaps](https://github.com/augard/evmaps) for part of their layout) |
@@ -80,18 +219,58 @@ beyond everyday one-liners and the names of the car's own interfaces.
 | [ccnc-gen5w](https://github.com/JacobPantuso/ccnc-gen5w) | MIT | opening CarPlay by itself |
 | [seltos-convenience-suite](https://github.com/nococn/seltos-convenience-suite) | see its notice | the same, and waiting for the reversing camera |
 | [aa-proxy-rs](https://github.com/aa-proxy/aa-proxy-rs) | GPL-2.0 | the layout of an electric car's energy model for Android Auto |
+| + [hmg-aa-dpi](https://github.com/eliotwass/hmg-aa-dpi) by eliotwass, with a change by AwsomeFox | GPL-3.0 | that more pictures on their way make an older Android Auto smoother, measured in an Ioniq 5 |
 | [open-android-auto](https://github.com/mrmees/open-android-auto) | GPL-3.0 | names and versions of Android Auto's messages |
 | [steelbrain/carplay](https://github.com/steelbrain/carplay) | MIT | how a car asks an iPhone on its Wi-Fi to start CarPlay |
+| + [Open Headunit](https://github.com/andreknieriem/open-headunit) | AGPL-3.0 | which version a newer Android Auto wants to hear, and how it lists the formats of its picture |
+| + [openautolink](https://github.com/mossyhub/openautolink) | GPL-3.0 | what a phone's error numbers mean, and that an iPhone sends H.265 without listing it |
+| + [openauto-prodigy](https://github.com/mrmees/openauto-prodigy) | GPL-3.0 | that a newer Android Auto takes one picture format for each screen |
+| + [playport](https://github.com/youcci/playport), [catplay](https://github.com/catplay-labs/catplay) and [cars](https://github.com/AdamEXu/cars) by AdamEXu | GPL-3.0; none given; GPL-3.0 | how a car tells an iPhone that it can show H.265 |
+| + [addioCable](https://github.com/LocalPaperAI/addioCable-HyundaiCarplay) and [DiPlay](https://github.com/shihabal3amri/DiPlay) | GPL-3.0 | how a car asks an iPhone for a picture with square corners, and which answer makes the iPhone hang up |
 | [wheelplay-go](https://github.com/yuhuan417/wheelplay-go) | GPL-3.0 | what a CarPlay hotspot tells the iPhone about itself |
+| + [mib2q-carplay-rgi](https://github.com/luka-dev/mib2q-carplay-rgi), [nbt-android-auto](https://github.com/JayJay3071/nbt-android-auto) and [LIVI](https://github.com/f-io/LIVI) | GPL-3.0 (nbt-android-auto: in part) | how long an iPhone asks a car to hold its music back |
+| + [ocbm](https://github.com/lvalen91/ocbm) by lvalen91 | Unlicense | from which version on a phone sends its pictures without waiting for the car's answers |
+| + [slipstream](https://github.com/cfraz89/slipstream) by cfraz89 | Apache-2.0 | that a locked phone's always-on display holds Android Auto to 30 pictures a second, which our own measurements then showed too |
 
 ### Also read
 
-Looked at to compare, nothing taken: [projection.carplay-ultra](https://github.com/xwtk/projection.carplay-ultra) and
-[projection-tools](https://github.com/xwtk/projection-tools), [hmg-seogaemo](https://github.com/seogaemo/hmg-seogaemo),
-[hmgapi-car-sound](https://github.com/AwsomeFox/hmgapi-car-sound), [light-vibes](https://github.com/ferretfritter/light-vibes),
-[Gen5WBootThemes](https://github.com/DVWburner/Gen5WBootThemes), [gen5w-audio-shortcuts](https://github.com/nmz787/gen5w-audio-shortcuts),
-[gen5w-emu](https://github.com/gen5w-tools/gen5w-emu), [mib2q-carplay-rgi](https://github.com/luka-dev/mib2q-carplay-rgi),
-[nbt-android-auto](https://github.com/JayJay3071/nbt-android-auto), [hypercar](https://github.com/fw867/hypercar) and
-[TheCarLauncher](https://github.com/LazarC11/TheCarLauncher).
+Looked at to compare or to find a cause, nothing taken.
+
+**For these head units:** [projection.carplay-ultra](https://github.com/xwtk/projection.carplay-ultra),
+[projection-tools](https://github.com/xwtk/projection-tools), [projection-tbt](https://github.com/Open-HMG/projection-tbt),
+[ultimate-wireless-projection](https://github.com/KSubedi/ultimate-wireless-projection),
+[carplay-ultra-lite-gen5w](https://github.com/SafariForest/carplay-ultra-lite-gen5w),
+[gen5-codec-patch](https://github.com/KramerTech/gen5-codec-patch), [gen5w-youtube-app](https://github.com/DeFlight/gen5w-youtube-app),
+[hmgapi-youparked](https://github.com/amc2002/hmgapi-youparked), [Danpung](https://github.com/WSLE816/Danpung),
+[gen5w-kr](https://github.com/Chunwol/gen5w-kr), [hmgapi-nx4-kor](https://github.com/jay-park-lab/hmgapi-nx4-kor),
+[jmk-gen5w](https://github.com/JMK-labs/jmk-gen5w), [HKG_Gen5W_ReverseEngineer](https://github.com/cantcs/HKG_Gen5W_ReverseEngineer),
+[hmg-seogaemo](https://github.com/seogaemo/hmg-seogaemo), [hmgapi-car-sound](https://github.com/AwsomeFox/hmgapi-car-sound),
+[light-vibes](https://github.com/ferretfritter/light-vibes), [Gen5WBootThemes](https://github.com/DVWburner/Gen5WBootThemes),
+[gen5w-audio-shortcuts](https://github.com/nmz787/gen5w-audio-shortcuts) and [gen5w-emu](https://github.com/gen5w-tools/gen5w-emu).
+
+**Android Auto:** [aasdk](https://github.com/opencardev/aasdk) by opencardev, [openauto](https://github.com/opencardev/openauto) by opencardev,
+[aasdk](https://github.com/f1xpl/aasdk) by f1xpl, [openauto](https://github.com/f1xpl/openauto) by f1xpl,
+[android-auto-jetson](https://github.com/zucch1/android-auto-jetson), [NemoHeadUnit](https://github.com/nemocrk/NemoHeadUnit),
+[openhu](https://github.com/average-web-dev/openhu), [OpenDroidAuto](https://github.com/hirneagabriel/OpenDroidAuto) by hirneagabriel,
+[OpenDroidAuto](https://github.com/stefano-ciotola/OpenDroidAuto) by stefano-ciotola, [headswap](https://github.com/YegorkaPomidorka/headswap),
+[AARE](https://github.com/prototux/AARE) by prototux, [AARE](https://github.com/NazariiStrohush/AARE) by NazariiStrohush,
+[aa-linux](https://github.com/mfont-bz17/aa-linux), [Gearslip](https://github.com/twinksoftware/Gearslip),
+[web-auto](https://github.com/Demon000/web-auto), [WirelessAndroidAutoDongle](https://github.com/nisargjhaveri/WirelessAndroidAutoDongle) by
+nisargjhaveri, [WirelessAndroidAutoDongle](https://github.com/joka90/WirelessAndroidAutoDongle) by joka90,
+[carlinkit-u2ac-mainline](https://github.com/milouk/carlinkit-u2ac-mainline), [buildroot](https://github.com/aa-proxy/buildroot),
+[docs](https://github.com/aa-proxy/docs), [idrive-apps](https://github.com/robertnisipeanu/idrive-apps),
+[EntryNav2-Android-Auto](https://github.com/Jiraiya43/EntryNav2-Android-Auto), [mgu-wifi-tune](https://github.com/beele/mgu-wifi-tune),
+[mhi2q-evo](https://github.com/mlb-evo/mhi2q-evo), [mazda-aa-dr](https://github.com/junoh-moon/mazda-aa-dr),
+[CarAALink](https://github.com/JObersi10/CarAALink), [AA-Experiments](https://github.com/HighwindBR/AA-Experiments),
+[AA_keyboard_unlock](https://github.com/Jon2G/AA_keyboard_unlock), [AA-Tweaker](https://github.com/shmykelsa/AA-Tweaker),
+[aa-next](https://github.com/rushiranpise/aa-next), [aa-mods](https://github.com/imnoammm/aa-mods),
+[AACast-Doudou](https://github.com/xuanthanhtn96/AACast-Doudou), [cargadgetd](https://github.com/MrCyjaneK/cargadgetd),
+[pantheon](https://github.com/impanick/pantheon), [PixelModesEvolved](https://github.com/MrxSiN/PixelModesEvolved),
+[gms_decompiled](https://github.com/Romern/gms_decompiled), [scrcpy](https://github.com/Genymobile/scrcpy),
+[hypercar](https://github.com/fw867/hypercar) and [TheCarLauncher](https://github.com/LazarC11/TheCarLauncher).
+
+**CarPlay:** [CarLink](https://github.com/F-e-n-y-x/CarLink), [allplay-tesla](https://github.com/XiaoMiku01/allplay-tesla),
+[HomePlay](https://github.com/surfine/HomePlay), [UxPlay](https://github.com/FDH2/UxPlay) and
+[CPC200-CCPA_resources](https://github.com/lvalen91/CPC200-CCPA_resources).
 
 Something missing or wrong? Open an issue and it gets fixed.

@@ -58,7 +58,7 @@ final class ExpertPage extends Page {
 		Daemon.ask("settings ev", new Daemon.Reply() {
 			@Override
 			public void on(Daemon.Answer x) {
-				off = has(x.lines, "ev.maps=0|") ? "Not used now: battery details for maps are switched off, on the Features page.\n" : "";
+				off = has(x.lines, "ev.maps=0|") ? "Not used now: battery details for maps are switched off, on the Settings page.\n" : "";
 				for (String l : x.lines) if (l.startsWith("ev.units=")) units = a.car().units(l.substring(9).split("\\|")[0]);
 				show();
 			}
@@ -217,7 +217,7 @@ final class ExpertPage extends Page {
 
 	private Row record() {
 		String note = "Speed, height, energy and temperatures about once a minute while the car is READY, and while it charges with the screen on. Never places. "
-				+ "Keeps roughly the last 100 hours. A switch is on the Features page. Tap to start over.";
+				+ "Keeps roughly the last 100 hours. A switch is on the Settings page. Tap to start over.";
 		double drives = now.number("drives"), charges = now.number("charges"), km = now.number("km");
 		String value = !(drives > 0 || charges > 0) ? "None yet" : Own.text(drives) + (drives == 1 ? " drive, " : " drives, ") + units.distance(km)
 				+ (charges > 0 ? ", " + Own.text(charges) + (charges == 1 ? " charge" : " charges") : "");

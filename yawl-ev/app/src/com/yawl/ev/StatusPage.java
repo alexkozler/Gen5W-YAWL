@@ -89,9 +89,8 @@ final class StatusPage extends Page {
 			String has = "";
 			for (String l : x.lines) if (l.startsWith("hook-points=")) has = l.substring(12);
 			boolean match = has.equals(String.valueOf(Proto.ADDON_API));
-			r.add(new String[] {"YAWL Wireless's hook points", "YAWL EV is built for version " + Proto.ADDON_API
-					+ ". Different versions leave YAWL EV off.", match ? "Match" : has.length() == 0 ? "Too old"
-					: "Version " + has, match ? "good" : "risk"});
+			if (!match) r.add(new String[] {"YAWL Wireless's hook points", "YAWL EV is built for version " + Proto.ADDON_API
+					+ ". Different versions leave YAWL EV off.", has.length() == 0 ? "Too old" : "Version " + has, "risk"});
 		}
 		if (!car.present()) {
 			r.add(new String[] {"Car data", "This unit has no factory HEV service.", "None", "risk"});

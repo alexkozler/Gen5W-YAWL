@@ -11,6 +11,7 @@ import java.util.Map;
 final class Words {
 	private Words() {}
 
+	/** The Status page: the phone and what its session runs with, the way to it, then what needs a look; what is simply fine has no row. */
 	static List<String[]> status(Map<String, String> s, boolean reachable) {
 		List<String[]> rows = new ArrayList<String[]>();
 		if (!reachable) {
@@ -19,26 +20,22 @@ final class Words {
 					"Stopped", "risk"));
 			return rows;
 		}
-		rows.add(row("YAWL Wireless service", "Version " + get(s, "version") + " on NEMESIS " + get(s, "nemesis"),
-				"Running", "good"));
-		if ("starting".equals(s.get("android"))) {
-			rows.add(row("Android", "The service waits for Android to finish starting.", "Starting", "warn"));
-		}
-		String link = get(s, "link");
-		rows.add(link.equals("idle") || link.length() == 0 ? row("Phone", "No projection session.", "None", "plain")
-				: row("Phone", link, "Connected", "good"));
+		boolean starting = "starting".equals(s.get("android"));
+		if (starting) rows.add(row("Android", "The service waits for Android to finish starting.", "Starting", "warn"));
+		session(s, rows);
 		boolean client = "on".equals(s.get("client"));
 		String hs = get(s, "hotspot"), net = get(s, "network");
 		if (hs.equals("projection")) {
-			rows.add(row("Projection hotspot", net.length() > 0 ? "Phones join " + net + "." : "Up.", "Up", "good"));
+			// a phone that projects over it says as much
+			if (!projects(s) || !get(s, "link").endsWith("Wi-Fi")) rows.add(row("Projection hotspot", net.length() > 0 ? "Phones join " + net + "." : "Up.", "Up", "good"));
 		} else if (hs.equals("owner")) {
 			rows.add(row("Projection hotspot", "Your own hotspot is on instead. Turn it off for wireless CarPlay and Android Auto.",
 					"Your hotspot", "warn"));
 		} else if (hs.equals("starting")) {
 			rows.add(row("Projection hotspot", "Coming up.", "Starting", "plain"));
 		} else if (hs.equals("off")) {
-			rows.add(row("Projection hotspot", client ? "Off while the unit uses Wi-Fi to join a network."
-					: "Off. The service starts it while Wi-Fi is off.", "Off", "warn"));
+			rows.add(row("Projection hotspot", client ? "Off while the car's Wi-Fi joins a network: only one of the two can run."
+					: "Off. It comes back once the car's Wi-Fi settings have closed, and when the car starts.", "Off", "warn"));
 		} else if (hs.equals("failed")) {
 			rows.add(row("Projection hotspot", "The Wi-Fi chip did not start the hotspot. A restart of the head unit usually clears this.",
 					"Failed", "risk"));
@@ -47,39 +44,107 @@ final class Words {
 		} else {
 			rows.add(row("Projection hotspot", "Not known yet.", "Unknown", "plain"));
 		}
-		rows.add(client ? row("Wi-Fi", "Joined or joining a network. The projection hotspot cannot run at the same time.", "On", "warn")
-				: row("Wi-Fi", "Off, so the hotspot can run.", "Off", "good"));
 		String fw = get(s, "firewall");
-		if (fw.equals("ok")) {
-			rows.add(row("Hotspot firewall", "CarPlay and Android Auto can reach the unit over the hotspot.", "Open", "good"));
-		} else if (fw.startsWith("waiting")) {
-			rows.add(row("Hotspot firewall", "Set up once Android has started.", "Waiting", "plain"));
-		} else {
-			rows.add(row("Hotspot firewall", fw, "Problem", "risk"));
+		if (!fw.equals("ok") && !fw.startsWith("waiting")) {
+			rows.add(row("Hotspot firewall", "Phones may not get through: " + fw + ".", "Problem", "risk"));
 		}
 		if ("on".equals(s.get("adb"))) {
 			rows.add(row("Wireless ADB", "On: anyone on the hotspot can reach port 5555. Turn it off when you are done.", "On", "warn"));
 		}
 		String clash = get(s, "clash");
-		if (clash.length() > 0 && !clash.equals("none")) {
+		if (clash.startsWith("solved ")) {
+			rows.add(row("Address clash", clash.substring(7) + " is in the hotspot's range. Phones stay on the hotspot, and "
+					+ "network ADB works beside it.", "Solved", "good"));
+		} else if (clash.length() > 0 && !clash.equals("none")) {
 			rows.add(row("Address clash", clash + " is in the hotspot's range, so phones may not connect. "
 					+ "Network ADB in Engineering Mode does this: turn it off there.", "Check", "risk"));
 		}
-		rows.add("installed".equals(s.get("ev")) ? row("YAWL EV", "Installed.", "Installed", "good")
-				: row("YAWL EV", "Not installed. Optional, for electric cars.", "Not installed", "plain"));
+		rows.add(row("YAWL Wireless service", "Version " + get(s, "version") + (starting ? "" : " on NEMESIS " + get(s, "nemesis"))
+				+ ("installed".equals(s.get("ev")) ? ", with YAWL EV." : "."), "Running", "good"));
 		return rows;
+	}
+
+	/** Whether a phone projects now. */
+	static boolean projects(Map<String, String> s) {
+		return aa(s) || get(s, "link").startsWith("CarPlay");
+	}
+
+	private static boolean aa(Map<String, String> s) {
+		return get(s, "link").startsWith("Android Auto");
+	}
+
+	private static void session(Map<String, String> s, List<String[]> rows) {
+		String link = get(s, "link"), phone = get(s, "phone");
+		if (!projects(s)) {
+			rows.add(link.startsWith("Waiting") ? row("Phone", "An iPhone is here over Bluetooth. CarPlay has not started.", "Waiting", "plain")
+					: row("Phone", "No phone is connected.", "None", "plain"));
+			return;
+		}
+		rows.add(row("Phone", (phone.length() > 0 ? phone + ": " : "") + link + ".", "Connected", "good"));
+		if (aa(s) && get(s, "version-answered").length() > 0) rows.add(version(s));
+		rows.add(picture(s));
+	}
+
+	private static final String NEXT = " is chosen in Settings and starts when the phone connects next.";
+
+	/** The version of Android Auto in use, and why it is not the chosen one. */
+	private static String[] version(Map<String, String> s) {
+		String asked = get(s, "version-asked"), answered = get(s, "version-answered"), chosen = get(s, "version-chosen");
+		if (asked.length() == 0) {
+			return row("Android Auto version", "Settings has " + chosen + ", but YAWL could not change the car's Android Auto, so it asks for its own. "
+					+ "Logs has the reason.", "Factory", "warn");
+		}
+		boolean less = older(answered, asked);
+		String runs = less ? answered : asked;
+		if (!asked.equals(chosen)) return row("Android Auto version", chosen + NEXT, runs, "warn");
+		if (less) return row("Android Auto version", "The car asked for " + asked + ", but this phone only has " + answered + ".", runs, "warn");
+		// asked for a 1.x, a phone names no newer one that it has
+		return row("Android Auto version", "As chosen in Settings." + (older(asked, "2.0") || asked.equals(answered) ? ""
+				: " The phone could do " + answered + "."), runs, "good");
+	}
+
+	/** The format of the picture on the screen, and why it is not the chosen one. */
+	private static String[] picture(Map<String, String> s) {
+		String is = get(s, "picture"), not = get(s, "picture-not");
+		boolean wanted = get(s, "h265-chosen").equals("1");
+		if (is.length() == 0) return row("Picture format", "The phone has not sent one yet.", "None yet", "plain");
+		boolean h265 = is.equals("265");
+		String name = h265 ? "H.265" : "H.264";
+		if (h265 == wanted) return row("Picture format", "As chosen in Settings.", name, "good");
+		String why;
+		if (h265) why = "H.264" + NEXT;
+		else if (aa(s) && older(get(s, "version-chosen"), H265_FROM)) why = "H.265 is on in Settings, but needs Android Auto version " + H265_FROM + " or newer.";
+		else if (not.equals("phone")) why = "H.265 went wrong with this phone before, so it gets H.264. To try again, turn H.265 off and on in Settings.";
+		else if (not.equals("car")) why = "H.265 is on in Settings, but could not be set up in the car. Logs has the reason.";
+		else if (not.equals("picked")) why = "The car offered H.265, and the phone picked H.264.";
+		else why = "H.265" + NEXT;
+		return row("Picture format", why, name, "warn");
+	}
+
+	/** The first version of Android Auto with H.265. */
+	static final String H265_FROM = "6.0";
+
+	/** Whether version a ("5.1") comes before b. */
+	static boolean older(String a, String b) {
+		String[] x = a.split("\\."), y = b.split("\\.");
+		try {
+			int d = Integer.parseInt(x[0]) - Integer.parseInt(y[0]);
+			return d != 0 ? d < 0 : Integer.parseInt(x[1]) < Integer.parseInt(y[1]);
+		} catch (RuntimeException e) {
+			return false; // not a version
+		}
 	}
 
 	/** A switch the owner sees: {title, summary, then value and label pairs}; null for one shown elsewhere. */
 	static String[] setting(String key) {
 		if (key.equals("hotspot.recover")) {
 			return new String[] {"Bring the hotspot back after Wi-Fi",
-					"When joining a Wi-Fi network took the projection hotspot down, it comes back once Wi-Fi is off again.",
+					"The projection hotspot comes back once Wi-Fi is off again, or once the car's Wi-Fi settings have closed.",
 					"1", "On", "0", "Off"};
 		}
 		if (key.equals("tbt")) {
 			return new String[] {"Turn-by-turn on the cluster and HUD",
-					"The phone's directions from CarPlay or Android Auto on the instrument cluster and head-up display.",
+					"The phone's directions, from CarPlay or Android Auto.",
 					"0", "Off", "1", "On"};
 		}
 		if (key.equals("tbt.units")) {
@@ -87,8 +152,7 @@ final class Words {
 					"car", "As the car is set", "km", "Kilometers", "mi", "Miles"};
 		}
 		if (key.equals("tbt.round")) {
-			return new String[] {"Round turn distances", "Meters and feet to the next turn in steps of 5 or 10, so the number "
-					+ "changes less often. Kilometers and miles stay as they are.",
+			return new String[] {"Round turn distances", "Meters and feet in steps of 5 or 10, so the number changes less often.",
 					"0", "As the phone says", "5", "Nearest 5", "10", "Nearest 10"};
 		}
 		if (key.equals("tbt.warnings")) {
@@ -97,35 +161,55 @@ final class Words {
 		}
 		if (key.equals("aa.density")) {
 			// Smallest first; the share is of the factory size, which holds for every picture size the phone picks
-			return new String[] {"Android Auto display size", "How big Android Auto draws everything, set by the screen "
-					+ "density (dpi) the car tells the phone: 240 at the factory. Lower fits more on the screen.",
+			return new String[] {"Android Auto display size", "How big Android Auto draws everything. Lower fits more on the screen.",
 					"160", "67% (160 dpi)", "180", "75% (180 dpi)", "200", "83% (200 dpi)", "220", "92% (220 dpi)",
 					"factory", "Factory (240 dpi)", "260", "108% (260 dpi)", "280", "117% (280 dpi)"};
 		}
+		if (key.equals("aa.version")) {
+			return new String[] {"Android Auto version", "The version the car asks the phone for. YouTube and H.265 need 6.0 or newer.",
+					"1.6", "1.6", "4.3", "4.3", "5.1", "5.1", "6.0", "6.0", "6.2", "6.2"};
+		}
 		if (key.equals("aa.fps")) {
-			return new String[] {"Android Auto frame rate", "Pictures a second the car asks the phone for: 60 at the factory. "
-					+ "30 halves the work for the phone, the Wi-Fi and the car's decoder: less fluid, but it may be steadier.",
-					"factory", "60 (factory)", "30", "30"};
+			return new String[] {"Android Auto frame rate limit", "The most pictures a second the phone may send, not a promise. "
+					+ "A locked phone may send only about 30 while its always-on display is on.",
+					"factory", "Up to 60 (factory)", "30", "Up to 30"};
+		}
+		if (key.equals("aa.h265")) {
+			return new String[] {"Android Auto picture in H.265", "In place of H.264. A phone it goes wrong with gets H.264 from then on; "
+					+ "turning this off and on tries again. Status shows what is in use.",
+					"1", "On", "0", "Off"};
+		}
+		if (key.equals("aa.sync")) {
+			return new String[] {"Android Auto video with its sound", "While parked, the picture of a video such as YouTube's waits "
+					+ "for its sound. After a touch it takes about 5 seconds to be in step again.",
+					"1", "On", "0", "Off"};
+		}
+		if (key.equals("aa.sync.ms")) {
+			// Its values are numbers: shift()
+			return new String[] {"Adjust picture and sound", "A slider over the video, if its sound still comes too late or too early."};
 		}
 		if (key.equals("cp.size")) {
-			// Bigger only: smaller would need a picture larger than the screen
-			return new String[] {"CarPlay display size", "How big CarPlay draws everything. The car asks the iPhone for a "
-					+ "smaller picture and fills the screen with it, so bigger is also a little softer.",
+			// One way only: the other would need a picture larger than the screen
+			return new String[] {"CarPlay display size", "How big CarPlay draws everything. Away from Factory the picture is a little softer.",
 					"factory", "Factory", "115", "115%", "125", "125%", "136", "136%", "150", "150%"};
+		}
+		if (key.equals("cp.h265")) {
+			return new String[] {"CarPlay picture in H.265", "Offered beside H.264, and the iPhone picks. An iPhone it goes wrong with gets "
+					+ "H.264 from then on; turning this off and on tries again. Status shows what is in use.",
+					"1", "On", "0", "Off"};
 		}
 		if (key.equals("cp.open")) {
 			return new String[] {"Open CarPlay by itself",
-					"CarPlay comes up on the screen when the iPhone connects, as Android Auto does: for the first phone in "
-					+ "Device Connections, the only one connected, or the one picked there.",
+					"When the iPhone connects, as Android Auto does: for the first phone in Device Connections, the only one "
+					+ "connected, or the one picked there.",
 					"1", "On", "0", "Off"};
 		}
 		if (key.equals("cp.play")) {
 			return new String[] {"Resume music in CarPlay",
-					"When the iPhone connects, its music goes on by itself if CarPlay had the sound last time. If you changed to "
-					+ "the radio or another source during CarPlay, that stays. For the same phones as above.",
+					"When the iPhone connects, if CarPlay had the sound last time. A change to the radio or another source stays.",
 					"1", "On", "0", "Off"};
 		}
-		if (key.equals("log.level")) return null;
+		if (key.equals("log.level") || key.equals("aa.sync.adjust")) return null;
 		return new String[] {key, "", "1", "On", "0", "Off"};
 	}
 
@@ -142,11 +226,28 @@ final class Words {
 		return value;
 	}
 
+	/** The picture's correction in ms, as the slider over the video says it (Adjust in the hooks). */
+	static String shift(String ms) {
+		int v;
+		try {
+			v = Integer.parseInt(ms);
+		} catch (NumberFormatException e) {
+			return ms;
+		}
+		int hundredths = Math.abs(v) / 10;
+		return v == 0 ? "Picture as measured"
+				: "Picture " + hundredths / 100 + "." + hundredths / 10 % 10 + hundredths % 10 + " s " + (v > 0 ? "later" : "sooner");
+	}
+
+	/** The switch without which this one does nothing: its row shows only while that is on. Null for none. */
+	static String under(String key) {
+		return key.startsWith("tbt.") ? "tbt" : key.startsWith("aa.sync.") ? "aa.sync" : null;
+	}
+
 	/** The heading a setting goes under. */
 	static String section(String key) {
 		if (key.startsWith("hotspot.")) return "Hotspot";
 		if (key.equals("tbt") || key.startsWith("tbt.")) return "Turn-by-turn";
-		if (key.equals("aa.density") || key.equals("cp.size")) return "Display size";
 		if (key.startsWith("aa.")) return "Android Auto";
 		if (key.startsWith("cp.")) return "CarPlay";
 		return "Other";

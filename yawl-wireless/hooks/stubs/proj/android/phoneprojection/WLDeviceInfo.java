@@ -11,6 +11,11 @@ public class WLDeviceInfo {
 		throw new RuntimeException("stub");
 	}
 
+	/** As Bluetooth knows it. */
+	public String getWLDevName() {
+		throw new RuntimeException("stub");
+	}
+
 	public String getWLDevSerialNum() {
 		throw new RuntimeException("stub");
 	}

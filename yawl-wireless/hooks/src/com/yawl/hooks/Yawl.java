@@ -62,6 +62,11 @@ public final class Yawl {
 		send("step " + src + " " + text);
 	}
 
+	/** Saves a switch, as our app does. The daemon refuses a value the switch does not take. */
+	public static void set(String key, String value) {
+		send("set " + key + " " + value);
+	}
+
 	public static void log(String src, String text) {
 		Log.i(TAG, src + ": " + text);
 	}
@@ -84,7 +89,8 @@ public final class Yawl {
 	private static synchronized Map<String, String> conf() {
 		long t = new File(CONF).lastModified(); // 0 when there is none
 		if (conf != null && t == confStamp) return conf;
-		confStamp = t;
+		// Android 4.4 tells it to the second only: saved again within that one, the file looks the same
+		confStamp = Math.abs(System.currentTimeMillis() - t) < 2000 ? -1 : t;
 		conf = new HashMap<String, String>();
 		BufferedReader r = null;
 		try {
@@ -177,7 +183,7 @@ public final class Yawl {
 		return bus;
 	}
 
-	private static void send(final String line) {
+	static void send(final String line) {
 		bus().post(new Runnable() {
 			@Override
 			public void run() {

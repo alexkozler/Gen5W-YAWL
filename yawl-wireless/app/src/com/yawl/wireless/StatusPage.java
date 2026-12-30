@@ -10,6 +10,9 @@ import java.util.Map;
 
 /** Where everything stands, as the daemon tells it: one row each, the state on the right. */
 final class StatusPage extends Page {
+	/** Only while a phone projects. */
+	private Btn again;
+
 	StatusPage(MainActivity a) {
 		super(a);
 	}
@@ -26,6 +29,13 @@ final class StatusPage extends Page {
 
 	@Override
 	void tools(LinearLayout bar) {
+		again = Ui.tool(bar, "Reconnect", new View.OnClickListener() {
+			@Override
+			public void onClick(View v) {
+				a.reconnect.run();
+			}
+		});
+		again.setVisibility(View.GONE);
 		Ui.tool(bar, Glyph.text(a, Glyph.REFRESH, 22, "Check now"), new View.OnClickListener() {
 			@Override
 			public void onClick(View v) {
@@ -50,6 +60,7 @@ final class StatusPage extends Page {
 				for (String[] r : Words.status(s, x.ok)) out.add(Row.tall(r[0], r[1]).value(r[2], Ui.tone(r[3])));
 				// nothing changed: no redraw, no jump
 				rows.show(out);
+				again.setVisibility(x.ok && Words.projects(s) ? View.VISIBLE : View.GONE);
 			}
 		});
 	}

@@ -24,6 +24,8 @@ final class News extends BroadcastReceiver {
 	private static final String SERVICES = "android.bluetooth.device.action.UUID";
 	private static final String HF = "com.broadcom.bt.hfdevice.profile.action.CONNECTION_STATE_CHANGED";
 	private static final String MEDIA = "android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED";
+	/** Bluetooth's connection manager can call a phone. */
+	private static final String READY = "com.broadcom.bt.hfdevice.hfbtcm.action.BTCM_INIT_COMPLETED";
 	private static final String ACC = "com.hkmc.intent.action.ACTION_ACC_STATUS_CHANGED";
 	private static final String WIFI = "android.net.wifi.WIFI_STATE_CHANGED";
 	private static final String AP = "android.net.wifi.WIFI_AP_STATE_CHANGED";
@@ -32,7 +34,7 @@ final class News extends BroadcastReceiver {
 	private static final String SCREEN_ON = "com.mobis.intent.action.SCREEN_ON";
 	/** The factory projection app is about to ask Bluetooth for a phone's projection channel. */
 	private static final String SPP_ASKED = "com.daudio.app.PhoneProjection.wireless.REQUEST_CONNECT_SPP";
-	static final String[] ALL = {ACL_UP, ACL_DOWN, SERVICES, HF, MEDIA, ACC, WIFI, AP, STATION, POWER_ON, SCREEN_ON, SPP_ASKED};
+	static final String[] ALL = {ACL_UP, ACL_DOWN, SERVICES, HF, MEDIA, READY, ACC, WIFI, AP, STATION, POWER_ON, SCREEN_ON, SPP_ASKED};
 
 	/** The phone whose service list was asked for on this connection. */
 	private String asked;
@@ -68,6 +70,7 @@ final class News extends BroadcastReceiver {
 		if (AP.equals(a)) return "ap";
 		if (STATION.equals(a)) return "station " + i.getIntExtra("station_num", -1);
 		if (POWER_ON.equals(a) || SCREEN_ON.equals(a)) return "wake";
+		if (READY.equals(a)) return "bt.ready";
 		if (ACC.equals(a)) return "bt.power " + power(i.getIntExtra("android.ibox.mode.EXTRA_ACC_STATUS", -1));
 		if (SPP_ASKED.equals(a)) return spp(i.getStringExtra("deviceAddress"), i.getIntExtra("ppType", 0));
 		Parcelable p = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);

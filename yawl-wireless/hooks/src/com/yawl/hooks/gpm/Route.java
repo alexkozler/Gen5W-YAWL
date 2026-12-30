@@ -10,7 +10,7 @@ import com.yawl.hooks.Turns;
 final class Route {
 	static final int STEP = 0x8006, PLACE = 0x8007;
 
-	/** The next step: the phone's maneuver type (-1 none yet), roundabout exit number and angle, its road. */
+	/** The next step: the phone's maneuver type (-1 none yet), roundabout exit number and angle, its road (or cue). */
 	int type = -1, exit = -1, angle = -1;
 	String road, destination;
 	/** To the step, then to the last destination: meters, the phone's own text and the cluster's scale. */
@@ -19,6 +19,11 @@ final class Route {
 	long seconds = -1;
 	String shown, leftShown;
 	int scale = Turns.NO_SCALE, leftScale = Turns.NO_SCALE;
+	/**
+	 * The phone gave this step a distance one can read. Until then its 0 means none yet: a route set while parked, or
+	 * a step just begun. What it says then is not always 0 meters, but its text is "0" (car, 2026-12-22).
+	 */
+	private boolean far;
 
 	/** Takes one message; false when it is neither of the two, or broken (then nothing more is read from it). */
 	boolean read(int message, byte[] b) {
@@ -34,12 +39,15 @@ final class Route {
 
 	private void step(Pb m) {
 		boolean first = true;
+		int wasType = type, wasExit = exit;
+		String wasRoad = road;
 		while (m.next()) {
 			if (m.field == 1 && first) { // the steps: the first is the next one
 				first = false;
 				type = 0;
 				exit = angle = -1;
 				road = null;
+				String cue = null;
 				for (Pb s = m.sub(); s.next();) {
 					if (s.field == 1) {
 						for (Pb t = s.sub(); t.next();) {
@@ -47,14 +55,19 @@ final class Route {
 							else if (t.field == 2) exit = (int) t.value;
 							else if (t.field == 3) angle = (int) t.value;
 						}
-					} else if (s.field == 2 || s.field == 4 && road == null) { // its road, else its cue
-						for (Pb t = s.sub(); t.next();) if (t.field == 1 && (road == null || s.field == 2)) road = t.text();
+					} else if (s.field == 2) {
+						for (Pb t = s.sub(); t.next();) if (t.field == 1) road = t.text();
+					} else if (s.field == 4) { // its cue: what to do there, in words; the first is the longest
+						for (Pb t = s.sub(); t.next();) if (t.field == 1 && cue == null) cue = t.text();
 					}
 				}
+				if (type >= 21 && type <= 24) road = Turns.exit(cue, road); // off-ramps
+				else if (road == null) road = cue;
 			} else if (m.field == 2) { // the destinations: the last is where the route ends
 				for (Pb d = m.sub(); d.next();) if (d.field == 1) destination = name(d.text());
 			}
 		}
+		if (type != wasType || exit != wasExit || (road == null ? wasRoad != null : !road.equals(wasRoad))) far = false;
 	}
 
 	private void place(Pb m) {
@@ -69,6 +82,13 @@ final class Route {
 						if (d.field == 1) meters = d.value;
 						else if (d.field == 2) shown = d.text();
 						else if (d.field == 3) scale = scale((int) d.value);
+					}
+					float read = Turns.number(shown);
+					if (read > 0 || read < 0 && meters > 1) far = true; // under 2 meters is 0 feet
+					else if ((read == 0 || meters >= 0) && !far) {
+						meters = -1;
+						shown = null;
+						scale = Turns.NO_SCALE;
 					}
 				}
 			} else if (m.field == 2) {

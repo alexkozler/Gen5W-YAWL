@@ -71,6 +71,27 @@ public final class GpmTests {
 		eq("bigger", 213, Tbt.density(160, 320));
 		eq("factory", 160, Tbt.density(160, -1));
 		route();
+		zero();
+
+		// picture and sound: off, or on with a correction
+		eq("sync off", Sync.OFF, Sync.wanted("0", "30"));
+		eq("sync on", 0, Sync.wanted("1", "0"));
+		eq("sync on, as 0.4.6.63 saved it", 0, Sync.wanted("-100", "0"));
+		eq("sync later", 100, Sync.wanted("1", "100"));
+		eq("sync sooner", -50, Sync.wanted("1", " -50 "));
+		eq("sync junk", 0, Sync.wanted("1", "yes"));
+		eq("sync out of range", 0, Sync.wanted("1", "5000"));
+		eq("slider, nearest step", 30, Adjust.steps(26));
+		eq("slider, nearest step, sooner", -30, Adjust.steps(-26));
+		eq("slider, its end", 200, Adjust.steps(900));
+		eq("slider, its other end", -200, Adjust.steps(-900));
+		eq("slider says later", 1, Adjust.words(30).equals("Picture 0.03 s later") ? 1 : 0);
+		eq("slider says sooner", 1, Adjust.words(-120).equals("Picture 0.12 s sooner") ? 1 : 0);
+		eq("slider says nothing changed", 1, Adjust.words(0).equals("Picture as measured") ? 1 : 0);
+		eq("a video app", 1, Sync.video("YouTube") ? 1 : 0);
+		eq("a video app, other case", 1, Sync.video(" youtube ") ? 1 : 0);
+		for (String app : new String[] {"Spotify", "YouTube Music", "Maps", "Google Maps", "Waze", "Pocket Casts", ""})
+			eq("not a video app: " + app, 0, Sync.video(app) ? 1 : 0);
 		return failed;
 	}
 
@@ -100,6 +121,15 @@ public final class GpmTests {
 		check("a step with a cue only", r.read(0x8006, block(1, join(block(1, num(1, 3)), block(4, text(1, "Keep left"))))));
 		eq("keep left", Turns.SLIGHT_LEFT, r.icon());
 		same("the cue", "Keep left", r.road);
+		// a motorway exit: its number is in the cue
+		Route e = new Route();
+		check("an exit", e.read(0x8006, block(1, join(block(1, num(1, 24)), block(4, join(text(1, "Exit 164A toward Bellevue"), text(1, "Exit 164A"))),
+				block(2, text(1, "I-90 E"))))));
+		same("its number and road", "Exit 164A I-90 E", e.road);
+		check("an exit with a road only", e.read(0x8006, block(1, join(block(1, num(1, 23)), block(2, text(1, "I-90 E"))))));
+		same("its road", "I-90 E", e.road);
+		check("an exit with a cue only", e.read(0x8006, block(1, join(block(1, num(1, 21)), block(4, text(1, "Exit 3"))))));
+		same("its cue", "Exit 3", e.road);
 		check("an empty one", r.read(0x8006, new byte[0]));
 		eq("changes nothing", Turns.SLIGHT_LEFT, r.icon());
 		// others, and broken ones: refused, never thrown
@@ -131,6 +161,45 @@ public final class GpmTests {
 		around("first exit", 34, 1, -1, 0x63);
 		around("second exit", 34, 2, -1, 0x60);
 		around("third exit, clockwise", 32, 3, -1, 0xC3);
+	}
+
+	/** A 0 before any distance is none; one after is the turn itself. */
+	private static void zero() {
+		Route r = new Route();
+		byte[] right = block(1, join(block(1, num(1, 8)), block(2, text(1, "Main St"))));
+		byte[] left = block(1, join(block(1, num(1, 7)), block(2, text(1, "Elm"))));
+		r.read(0x8006, right);
+		r.read(0x8007, at(0, "0", 6));
+		eq("parked, 0 ft: no distance", -1, (int) r.meters);
+		check("parked, 0 ft: no text", r.shown == null && r.scale == Turns.NO_SCALE);
+		r.read(0x8007, at(3, "0", 6)); // what the car's phone says at the start of a route
+		eq("parked, 3 meters that read 0 ft: no distance", -1, (int) r.meters);
+		check("parked, 3 meters that read 0 ft: no text", r.shown == null && r.scale == Turns.NO_SCALE);
+		r.read(0x8007, block(1, block(1, num(1, 1))));
+		eq("a meter without a text: no distance", -1, (int) r.meters);
+		r.read(0x8007, at(120, "400", 6));
+		eq("under way", 120, (int) r.meters);
+		same("under way", "400", r.shown);
+		r.read(0x8007, at(0, "0", 6));
+		eq("at the turn: 0", 0, (int) r.meters);
+		same("at the turn: 0", "0", r.shown);
+		r.read(0x8007, at(3, "0", 6));
+		same("still at the turn: 0", "0", r.shown);
+		r.read(0x8006, right); // the same step again
+		r.read(0x8007, at(0, "0", 6));
+		eq("the same step said again: still 0", 0, (int) r.meters);
+		r.read(0x8006, left);
+		r.read(0x8007, at(0, "0", 6));
+		eq("the next step, 0 of the old one", -1, (int) r.meters);
+		r.read(0x8007, at(15, "50", 6));
+		eq("its own", 15, (int) r.meters);
+		r.read(0x8007, block(1, block(1, text(2, "50"))));
+		eq("a text without meters stays", -1, (int) r.meters);
+		same("a text without meters stays", "50", r.shown);
+	}
+
+	private static byte[] at(int meters, String shown, int unit) {
+		return block(1, block(1, join(num(1, meters), text(2, shown), num(3, unit))));
 	}
 
 	private static void around(String what, int type, int exit, int angle, int want) {

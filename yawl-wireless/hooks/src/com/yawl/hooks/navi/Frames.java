@@ -8,12 +8,37 @@ package com.yawl.hooks.navi;
  * passes.
  */
 final class Frames {
+	/** The turn picture, by its kind and by its frame: arrow and distance, or the compass without a route. */
+	static final int TURN = 0, TURN_FRAME = 0x4E;
+	private static final int COMPASS = 8;
+
 	private Frames() {}
+
+	/**
+	 * The numbers of a turn picture, for keeping: type, side streets, direction (in 7.5 degrees), distance, its scale,
+	 * more side streets, bar, tenths of the distance. Null when it is none.
+	 */
+	static int[] turn(int[] numbers) {
+		return numbers == null || numbers.length < 8 ? null : numbers.clone();
+	}
+
+	/** The same numbers out of a frame's bytes. */
+	static int[] turn(byte[] f) {
+		if (f == null || f.length < 8) return null;
+		return new int[] {f[0] & 255, (f[2] & 255) << 8 | f[1] & 255, f[3] & 255, (f[5] & 255) << 8 | f[4] & 255,
+				f[6] >> 4 & 15, f[6] & 15, f[7] >> 4 & 15, f[7] & 15};
+	}
+
+	/** A turn picture for the timeline. */
+	static String words(int[] turn) {
+		return turn == null ? "it has sent no picture yet"
+				: turn[0] == COMPASS ? "its compass, turned by " + turn[2] * 15 / 2 + " degrees" : "its own turn, type " + turn[0];
+	}
 
 	/** Messages by their kind. */
 	static boolean dropData(int kind, boolean warnings) {
 		switch (kind) {
-			case 0: // turn arrow and distance
+			case TURN:
 			case 2: // distance and time to the destination
 			case 3: // distances to the next points
 			case 100: // road name at the turn
@@ -36,7 +61,7 @@ final class Frames {
 		switch (id) {
 			case 0x4C: // distances to the next points
 			case 0x4D: // distance and time to the destination
-			case 0x4E: // turn arrow and distance
+			case TURN_FRAME:
 			case 0xF0: // road name at the turn
 			case 0xF1: // lanes
 			case 0xF2: // turn list

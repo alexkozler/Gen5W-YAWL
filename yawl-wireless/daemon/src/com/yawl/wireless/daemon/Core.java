@@ -1,5 +1,6 @@
 package com.yawl.wireless.daemon;
 
+import android.content.ComponentName;
 import android.content.Intent;
 import android.os.FileObserver;
 import android.os.Handler;
@@ -38,6 +39,8 @@ final class Core {
 	private static final String TAG = "core";
 	/** Bluetooth addresses of the phones that offer CarPlay, one a line, the last one used last. */
 	private static final String CARPLAY_PHONES = Proto.HOME + "/carplay-phones";
+	/** Android's property for "I am up". */
+	private static final String UP = "sys.boot_completed";
 	/** Where the hotspot's address server writes down each address it gives out. */
 	private static final String LEASES = "/data/misc/dnsmasq";
 
@@ -49,11 +52,18 @@ final class Core {
 			new Conf.Key("tbt.units", "live", "car", "km", "mi"),
 			new Conf.Key("tbt.round", "live", "0", "5", "10"),
 			new Conf.Key("tbt.warnings", "live", "1", "0"),
+			new Conf.Key("aa.version", "session", "6.0", "1.6", "4.3", "5.1", "6.2"), // that the phone is asked for (Gpm.version)
 			new Conf.Key("aa.fps", "session", "factory", "30"),
+			new Conf.Key("aa.h265", "session", "0", "1"), // offered to the phone in place of H.264
+			new Conf.Key("aa.sync", "live", "1", "0"),
+			Conf.Key.number("aa.sync.ms", "live", 200, 10), // the slider's ends and steps: Adjust in the hooks
+			new Conf.Key("aa.sync.adjust", "live", "0", "1"), // the slider comes up over videos
 			new Conf.Key("aa.density", "session", "factory", "160", "180", "200", "220", "260", "280"),
 			new Conf.Key("cp.size", "session", "factory", "115", "125", "136", "150"),
+			new Conf.Key("cp.h265", "session", "0", "1"), // offered to the iPhone next to H.264
 			new Conf.Key("cp.open", "live", "1", "0"),
 			new Conf.Key("cp.play", "live", "1", "0"));
+	private final Phones h265 = new Phones(Proto.H265_PHONES, Main.VERSION);
 	final Hotspot hotspot = new Hotspot(this);
 	final Capture capture = new Capture(this);
 	final Link link = new Link(new Link.Out() {
@@ -75,12 +85,14 @@ final class Core {
 			Lg.overwrite(f, all.append(addr).append('\n').toString());
 		}
 	});
-	final Firewall firewall = new Firewall(this, new Firewall.Shell() {
+	private final Firewall.Shell shell = new Firewall.Shell() {
 		@Override
 		public Object[] run(String... cmd) {
 			return Sys.run(cmd);
 		}
-	});
+	};
+	final Firewall firewall = new Firewall(this, shell);
+	private final Routes routes = new Routes(shell);
 	/** A phone that joined the hotspot got its address. One join writes several times: the first one counts (Link B14). */
 	private final FileObserver leases = new FileObserver(LEASES, FileObserver.MODIFY) {
 		@Override
@@ -94,8 +106,22 @@ final class Core {
 			});
 		}
 	};
+	private final Early early = new Early(new Early.Car() {
+		@Override
+		public boolean start(String service) {
+			return Sys.start(ComponentName.unflattenFromString(service));
+		}
+
+		@Override
+		public void tell(String receiver) {
+			Sys.broadcast(new Intent(Proto.BOOT).setComponent(ComponentName.unflattenFromString(receiver))
+					.addFlags(Intent.FLAG_RECEIVER_FOREGROUND), false);
+		}
+	});
 	private Conf ev;
 	private long evStamp = -1;
+	/** This service saw the head unit start: Android was not up yet. */
+	private boolean starting;
 	private boolean booted;
 	private String nemesis = "";
 	private String lastState = "";
@@ -112,7 +138,9 @@ final class Core {
 				h.post(publish);
 			}
 		};
-		Lg.step("daemon", (SystemClock.elapsedRealtime() < 180000 ? "the head unit started, version " : "started again, version ") + Main.VERSION);
+		boolean fresh = SystemClock.elapsedRealtime() < 180000;
+		h265.load(fresh);
+		Lg.step("daemon", (fresh ? "the head unit started, version " : "started again, version ") + Main.VERSION);
 		for (String a : Lg.read(new File(CARPLAY_PHONES)).split("\n")) if (a.length() > 0) link.known(a);
 		Capture.leftover();
 		Runtime.getRuntime().addShutdownHook(new Thread() {
@@ -122,21 +150,29 @@ final class Core {
 			}
 		});
 		new Bus(this).start();
-		waitForAndroid();
+		look.run();
+		if (booted) return; // only this service was started again
+		starting = fresh; // NEMESIS takes the property away for a moment while it installs a package
+		new Thread("boot") {
+			@Override
+			public void run() {
+				Sys.await(UP, "1");
+				h.post(look);
+			}
+		}.start();
 	}
 
-	/** The one wait that repeats: a property read a second until Android is up, then never again. */
-	private void waitForAndroid() {
-		if (!"1".equals(Sys.prop("sys.boot_completed"))) {
-			later(1000, new Runnable() {
-				@Override
-				public void run() {
-					waitForAndroid();
-				}
-			});
-			return;
+	/** Whether Android is up now: asked when the property changes, and at any of the car's announcements until then. */
+	private final Runnable look = new Runnable() {
+		@Override
+		public void run() {
+			if (!booted && "1".equals(Sys.prop(UP))) androidUp();
 		}
+	};
+
+	private void androidUp() {
 		booted = true;
+		if (starting) early.androidUp(new File(Early.UPDATE).exists());
 		nemesis = Sys.text(Sys.run("nemesis", "version")).trim();
 		Lg.step("daemon", "Android is up");
 		link.booted();
@@ -144,7 +180,7 @@ final class Core {
 		leases.startWatching();
 		hotspot.boot();
 		// netd's own INPUT setup is done long before boot completes
-		firewall.check("boot");
+		letPhonesIn("boot");
 		publish();
 	}
 
@@ -156,7 +192,12 @@ final class Core {
 		h.post(new Runnable() {
 			@Override
 			public void run() {
+				look.run();
 				String[] a = line.split(" ");
+				if (a[0].equals("bt.ready")) {
+					early.bluetoothReady();
+					return;
+				}
 				if (a[0].indexOf('.') > 0) {
 					// kept from the start (the factory apps run before Android says it is up), commands wait for it
 					link.on(a[0], line.substring(a[0].length()).trim());
@@ -172,7 +213,7 @@ final class Core {
 					hotspot.read();
 					// the moment it matters: a phone is about to come through (unknown count: check too)
 					if (phones != 0) {
-						firewall.check("phone joined");
+						letPhonesIn("phone joined");
 						capture.touch("a phone on the hotspot", link.running());
 					}
 				} else if (a[0].equals("wake")) {
@@ -193,7 +234,7 @@ final class Core {
 		public void run() {
 			Lg.step(TAG, "woke up");
 			hotspot.check("wake");
-			firewall.check("wake");
+			letPhonesIn("wake");
 		}
 	};
 
@@ -236,10 +277,17 @@ final class Core {
 		}
 	};
 
+	/** What a phone on the hotspot needs to get through: the firewall open, and the car's answers going its way. */
+	void letPhonesIn(String why) {
+		clash(why);
+		firewall.check(why);
+	}
+
 	/** The sticky STATE broadcast; sent only when something in it changed. Our app redraws on it. */
 	void publish() {
 		if (!booted) return;
-		String s = link.state() + '|' + link.guidance() + '|' + hotspot.state() + '|' + hotspot.clientOn() + '|' + firewall.state() + '|' + Lg.steps;
+		String s = link.state() + '|' + link.phoneName() + '|' + link.runs() + '|' + link.guidance() + '|' + link.routesOver() + '|' + hotspot.state() + '|' + hotspot.clientOn() + '|'
+				+ firewall.state() + '|' + Lg.steps;
 		if (s.equals(lastState)) return;
 		lastState = s;
 		Intent i = new Intent(Proto.STATE);
@@ -249,6 +297,7 @@ final class Core {
 		i.putExtra("steps", Lg.steps);
 		i.putExtra("link", link.state());
 		i.putExtra("guidance", link.guidance());
+		i.putExtra("routes-over", link.routesOver());
 		Sys.broadcast(i, true);
 	}
 
@@ -286,6 +335,10 @@ final class Core {
 			return c == null ? "err unknown setting" : "ok " + c.get(a[1]);
 		}
 		if (cmd.equals("set") && a.length == 3) return set(a[1], a[2]);
+		if (cmd.equals("h265") && a.length == 3) {
+			String why = h265.say(a[1] + ' ' + a[2]);
+			return why == null ? "ok" : "err " + why;
+		}
 		if (cmd.equals("timeline")) {
 			// "timeline <n> [<source>]": the newest n, only that source's ("ev": ev.gpm and ev.iap2)
 			StringBuilder sb = new StringBuilder();
@@ -298,7 +351,7 @@ final class Core {
 		}
 		if (cmd.equals("check")) {
 			hotspot.check("asked");
-			firewall.check("asked");
+			letPhonesIn("asked");
 			return "ok";
 		}
 		if (cmd.equals("export")) return Export.run(this);
@@ -315,7 +368,7 @@ final class Core {
 			Lg.step("daemon", "logs cleared from the app");
 			return ok ? "ok" : "err not every log could be cleared";
 		}
-		if (cmd.equals("reconnect")) return link.reconnect() ? "ok" : "err no phone is connected over Wi-Fi";
+		if (cmd.equals("reconnect")) return link.reconnect() ? "ok" : "err no phone is connected";
 		if (cmd.equals("reboot")) {
 			Lg.step("daemon", "head unit restart asked from the app");
 			Sys.run("sh", "-c", "nemesis reboot >/dev/null 2>&1 &");
@@ -368,10 +421,11 @@ final class Core {
 		if (why != null) return "err " + why;
 		if (!old.equals(value)) Lg.step("settings", key + " " + old + " -> " + value);
 		if (key.equals("log.level")) applyLevel();
+		if (key.endsWith(".h265") && !old.equals(value)) h265.turned(key.substring(0, 2));
 		String applies = c.key(key).applies;
 		if (old.equals(value) || applies.equals("live")) return "ok";
 		if (applies.equals("restart")) return "ok restart";
-		return !link.uses(key) ? "ok" : link.wired() ? "ok replug" : "ok reconnect"; // for the session now running
+		return link.uses(key) ? "ok reconnect" : "ok"; // for the session now running
 	}
 
 	private void applyLevel() {
@@ -386,12 +440,26 @@ final class Core {
 		line(sb, "nemesis", nemesis);
 		line(sb, "android", booted ? "up" : "starting");
 		line(sb, "link", link.state());
+		Link.Runs r = link.runs();
+		if (r != null) {
+			// what runs, and beside it what is chosen now: the next session's
+			boolean aa = !link.uses("cp.h265");
+			line(sb, "phone", link.phoneName());
+			if (aa) {
+				line(sb, "version-asked", r.asked);
+				line(sb, "version-answered", r.answered);
+				line(sb, "version-chosen", pp.get("aa.version"));
+			}
+			line(sb, "picture", r.picture);
+			line(sb, "picture-not", r.not);
+			line(sb, "h265-chosen", pp.get(aa ? "aa.h265" : "cp.h265"));
+		}
 		line(sb, "hotspot", hotspot.state());
 		line(sb, "network", hotspot.network());
 		line(sb, "client", hotspot.clientOn() ? "on" : "off");
 		line(sb, "firewall", firewall.state());
 		line(sb, "adb", Firewall.adbOn() ? "on" : "off");
-		line(sb, "clash", clash());
+		line(sb, "clash", clash("asked"));
 		line(sb, "ev", new File("/data/nemesis/apps/" + Proto.EV_ID).isDirectory() ? "installed" : "absent");
 		line(sb, "hook-points", String.valueOf(Proto.ADDON_API));
 		return sb.toString();
@@ -407,10 +475,18 @@ final class Core {
 	}
 
 	/**
-	 * Another interface with an address in the hotspot's range (Engineering Mode's network ADB
-	 * puts eth0 on 192.168.0.123): the phone's traffic can go the wrong way.
+	 * Another interface with an address in the hotspot's range (Engineering Mode's network ADB puts eth0 on
+	 * 192.168.0.123): "none", "<interface> <address>", or "solved" before that when the phones' traffic keeps to
+	 * the hotspot (Routes).
 	 */
-	static String clash() {
+	private String clash(String why) {
+		String other = inRange();
+		if (other.equals("none") && !routes.mine()) return other;
+		boolean solved = routes.check(why);
+		return solved && !other.equals("none") ? "solved " + other : other;
+	}
+
+	private static String inRange() {
 		try {
 			for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces())) {
 				if (n.getName().equals("wlan0") || !n.isUp()) continue;

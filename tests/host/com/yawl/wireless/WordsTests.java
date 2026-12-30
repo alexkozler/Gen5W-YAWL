@@ -7,7 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** What the app's Status and Features pages say for the daemon's replies. */
+/** What the app's Status and Settings pages say for the daemon's replies. */
 public final class WordsTests {
 	private static int failed;
 
@@ -23,6 +23,53 @@ public final class WordsTests {
 		return null;
 	}
 
+	/** The rows of a session with these facts: the version's and the picture's as "value|tone|summary". */
+	private static String[] of(String... kv) {
+		Map<String, String> s = new HashMap<String, String>();
+		for (int i = 0; i < kv.length; i += 2) s.put(kv[i], kv[i + 1]);
+		String[] out = {"", "", ""};
+		for (String[] r : Words.status(s, true)) {
+			int at = r[0].equals("Phone") ? 0 : r[0].equals("Android Auto version") ? 1 : r[0].equals("Picture format") ? 2 : -1;
+			if (at >= 0) out[at] = r[2] + "|" + r[3] + "|" + r[1];
+		}
+		return out;
+	}
+
+	private static String version(String asked, String answered, String chosen) {
+		return of("link", "Android Auto over Wi-Fi", "version-asked", asked, "version-answered", answered, "version-chosen", chosen)[1];
+	}
+
+	private static String picture(String link, String is, String not, String on, String version) {
+		return of("link", link, "picture", is, "picture-not", not, "h265-chosen", on, "version-chosen", version)[2];
+	}
+
+	/** What a session runs with, and why that is not what Settings has. */
+	private static void session() {
+		String AA = "Android Auto over Wi-Fi", CP = "CarPlay over USB", next = " is chosen in Settings and starts when the phone connects next.";
+		String[] r = of("link", AA, "phone", "Pixel 9 Pro");
+		check(r[0].equals("Connected|good|Pixel 9 Pro: Android Auto over Wi-Fi."), "the phone by its name: " + r[0]);
+		check(r[1].isEmpty() && r[2].startsWith("None yet|plain|"), "nothing known of the version, no picture yet: " + r[2]);
+		r = of("link", CP, "picture", "265", "h265-chosen", "1");
+		check(r[0].equals("Connected|good|CarPlay over USB.") && r[1].isEmpty() && r[2].equals("H.265|good|As chosen in Settings."), "CarPlay has no version row");
+		r = of("link", "Waiting for CarPlay");
+		check(r[0].startsWith("Waiting|plain|") && r[2].isEmpty(), "waiting is not connected");
+		check(version("6.2", "6.2", "6.2").equals("6.2|good|As chosen in Settings."), "the version as chosen");
+		check(version("4.3", "6.2", "4.3").equals("4.3|good|As chosen in Settings. The phone could do 6.2."), "an older one by choice");
+		check(version("1.6", "1.7", "1.6").equals("1.6|good|As chosen in Settings."), "1.6: the phone's answer 1.7 says nothing");
+		check(version("6.2", "5.1", "6.2").equals("5.1|warn|The car asked for 6.2, but this phone only has 5.1."), "an older phone");
+		check(version("6.0", "6.2", "6.2").equals("6.0|warn|6.2" + next), "changed during the session");
+		check(version("", "1.7", "6.0").startsWith("Factory|warn|Settings has 6.0, but "), "the factory's own version");
+		check(picture(AA, "264", "", "0", "6.0").equals("H.264|good|As chosen in Settings."), "H.264 as chosen");
+		check(picture(AA, "264", "", "1", "6.0").equals("H.264|warn|H.265" + next), "H.265 switched on during the session");
+		check(picture(AA, "265", "", "0", "6.0").equals("H.265|warn|H.264" + next), "and off");
+		check(picture(AA, "264", "version", "1", "5.1").contains("needs Android Auto version 6.0 or newer"), "too old a version for H.265");
+		check(picture(AA, "264", "version", "1", "6.2").equals("H.264|warn|H.265" + next), "a newer one is chosen since");
+		check(picture(AA, "264", "phone", "1", "6.0").contains("went wrong with this phone before"), "a phone that H.265 went wrong with");
+		check(picture(AA, "264", "car", "1", "6.0").contains("could not be set up in the car"), "no decoder for it");
+		check(picture(CP, "264", "picked", "1", "").equals("H.264|warn|The car offered H.265, and the phone picked H.264."), "the phone's pick");
+		check(Words.older("5.1", "6.0") && Words.older("6.0", "6.2") && !Words.older("6.2", "6.2") && !Words.older("6.0", "1.7") && !Words.older("", "6.0"), "which version is older");
+	}
+
 	public static int run() {
 		Map<String, String> s = new HashMap<String, String>();
 		List<String> lines = Arrays.asList("version=0.1.0", "nemesis=1.17.4", "android=up", "hotspot=projection",
@@ -30,16 +77,28 @@ public final class WordsTests {
 		Words.pairs(lines, s);
 		List<String[]> rows = Words.status(s, true);
 		check("Up|good".equals(find(rows, "Projection hotspot")), "projection hotspot up shows good");
-		check("Open|good".equals(find(rows, "Hotspot firewall")), "firewall ok shows open");
-		check(find(rows, "Wireless ADB") == null && find(rows, "Address clash") == null, "nothing to warn about: no warning rows");
+		check(find(rows, "Hotspot firewall") == null && find(rows, "Wireless ADB") == null && find(rows, "Address clash") == null && rows.size() == 3,
+				"nothing to warn about: the phone, the hotspot and the service, no more");
+		check("None|plain".equals(find(rows, "Phone")) && "Running|good".equals(find(rows, "YAWL Wireless service")), "no phone");
+		s.put("firewall", "IPv4 refused, IPv6 ok");
+		check("Problem|risk".equals(find(Words.status(s, true), "Hotspot firewall")), "a firewall that is not open does");
+		s.put("firewall", "ok");
+		session();
 		s.put("adb", "on");
 		s.put("clash", "eth0 192.168.0.123");
+		s.put("link", "Android Auto over Wi-Fi");
+		check(find(Words.status(s, true), "Projection hotspot") == null, "a phone that projects over the hotspot: no row for it");
+		s.put("link", "CarPlay over USB");
+		check("Up|good".equals(find(Words.status(s, true), "Projection hotspot")), "one on the cable: the hotspot has its row");
+		s.put("link", "idle");
 		s.put("hotspot", "off");
 		s.put("client", "on");
 		rows = Words.status(s, true);
 		check("On|warn".equals(find(rows, "Wireless ADB")), "Wireless ADB on warns");
 		check("Check|risk".equals(find(rows, "Address clash")), "address clash is shown");
 		check("Off|warn".equals(find(rows, "Projection hotspot")), "hotspot off warns");
+		s.put("clash", "solved eth0 192.168.0.123");
+		check("Solved|good".equals(find(Words.status(s, true), "Address clash")), "a clash put right says so");
 		rows = Words.status(new HashMap<String, String>(), false);
 		check(rows.size() == 1 && "Stopped|risk".equals(find(rows, "YAWL Wireless service")), "no daemon: one row");
 		Map<String, String[]> set = new LinkedHashMap<String, String[]>();
@@ -56,9 +115,25 @@ public final class WordsTests {
 		order = "";
 		for (int i = 2; i < cp.length; i += 2) order += cp[i] + " ";
 		check(order.equals("factory 115 125 136 150 "), "CarPlay sizes: factory, then bigger: " + order);
-		check(Words.section("cp.size").equals(Words.section("aa.density")), "both display sizes under one heading");
+		check(Words.section("cp.size").equals("CarPlay") && Words.section("aa.density").equals("Android Auto"), "each display size under its app");
+		check("tbt".equals(Words.under("tbt.units")) && "aa.sync".equals(Words.under("aa.sync.ms")) && Words.under("tbt") == null
+				&& Words.under("aa.version") == null, "what does nothing without a switch goes under it");
+		for (String k : new String[] {"aa.version", "aa.fps", "aa.h265", "aa.density", "cp.h265", "cp.size"})
+			check(Words.setting(k)[1].length() <= 180, "a few words only for " + k + ": " + Words.setting(k)[1].length());
+		check(Words.label(Words.setting("aa.version"), "6.0").equals("6.0"), "6.0 has no note");
 		check(Words.box(Words.setting("cp.open")) && Words.section("cp.open").equals("CarPlay"), "opening CarPlay by itself is a checkbox under CarPlay");
 		check(Words.box(Words.setting("cp.play")) && Words.section("cp.play").equals("CarPlay"), "its music is one too");
+		check(!Words.box(Words.setting("aa.version")) && Words.label(Words.setting("aa.version"), "1.6").equals("1.6")
+				&& Words.section("aa.version").equals("Android Auto"), "Android Auto's version: a list of its own words");
+		check(Words.box(Words.setting("aa.h265")) && Words.section("aa.h265").equals(Words.section("aa.fps")),
+				"the picture in H.265 is a checkbox under the same heading as the frame rate");
+		check(Words.box(Words.setting("cp.h265")) && Words.section("cp.h265").equals("CarPlay"), "CarPlay's is one under CarPlay");
+		check(Words.box(Words.setting("aa.sync")), "video with its sound is a checkbox");
+		check(Words.setting("aa.sync.ms") != null && !Words.box(Words.setting("aa.sync.ms"))
+				&& Words.section("aa.sync.ms").equals(Words.section("aa.sync")), "its correction is a row under the same heading");
+		check(Words.setting("aa.sync.adjust") == null, "asking for the slider is on the correction's page");
+		check(Words.shift("30").equals("Picture 0.03 s later") && Words.shift("-120").equals("Picture 0.12 s sooner")
+				&& Words.shift("0").equals("Picture as measured") && Words.shift("200").equals("Picture 0.20 s later"), "the correction in words");
 		return failed;
 	}
 }

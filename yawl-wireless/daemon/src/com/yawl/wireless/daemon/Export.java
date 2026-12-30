@@ -42,7 +42,7 @@ final class Export {
 		write(new File(dir, "status.txt"), core.status() + "\n\n" + props());
 		// logcat writes straight to the stick; its output can be several MB
 		Sys.run("sh", "-c", "logcat -d -v threadtime -b main -b system -b events > '" + dir + "/logcat.txt' 2>&1");
-		// the audio server's tracks, outputs and delays: CarPlay plays through it
+		// the audio server's tracks, outputs and delays: Android Auto plays through it
 		Sys.run("sh", "-c", "dumpsys media.audio_flinger > '" + dir + "/audio.txt' 2>&1");
 		Sys.run("sync");
 		Lg.step(TAG, "logs copied to " + dir.getName() + " (" + (n + 3) + " files)");

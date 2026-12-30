@@ -18,6 +18,10 @@ public class DipoService extends android.app.Service {
 	public final void C(boolean carPlay) {
 	}
 
+	/** The USB port's power: true turns it off, and a message of its own on again a moment later. */
+	public final void F(boolean off) {
+	}
+
 	/** What C remembered. */
 	public final boolean fp() {
 		return false;

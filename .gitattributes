@@ -5,3 +5,4 @@
 yawl-*/pkg/files/porter/** -text
 yawl-*/pkg/files/*.bin -text
 yawl-wireless/pkg/bin/cplib -text
+yawl-wireless/pkg/bin/soundqueue -text

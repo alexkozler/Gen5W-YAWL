@@ -2,7 +2,7 @@ package com.yawl.hooks.bt;
 
 import com.broadcom.bt.service.btcmservice.HfDeviceBTCMService;
 
-/** Host tests for the Bluetooth app hook: which phones CarPlay keeps off hands-free. */
+/** Host tests for the Bluetooth app hook: which phones CarPlay keeps off hands-free, and when the first call goes out. */
 public final class BtTests {
 	private static int failed;
 

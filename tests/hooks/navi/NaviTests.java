@@ -1,5 +1,7 @@
 package com.yawl.hooks.navi;
 
+import java.util.Arrays;
+
 /** Host tests for which factory navigation messages give way while the phone guides. */
 public final class NaviTests {
 	private static int failed;
@@ -33,6 +35,15 @@ public final class NaviTests {
 		check("not guiding empty", !Frames.guiding(""));
 		check("not guiding missing", !Frames.guiding(null));
 		check("not guiding 0", !Frames.guiding("0"));
+		// the last turn picture, for sending it again: the same numbers from both of the navigation's ways
+		int[] compass = {8, 0, 0x15, 0, 3, 0, 15, 0}, turn = {13, 0x1234, 0x0c, 0x0190, 3, 2, 9, 5};
+		check("compass, by its frame", Arrays.equals(compass, Frames.turn(new byte[] {8, 0, 0, 0x15, 0, 0, 0x30, (byte) 0xf0})));
+		check("turn, by its frame", Arrays.equals(turn, Frames.turn(new byte[] {13, 0x34, 0x12, 0x0c, (byte) 0x90, 1, 0x32, (byte) 0x95})));
+		check("by its kind: the same, and our own copy", Arrays.equals(turn, Frames.turn(turn)) && Frames.turn(turn) != turn);
+		check("too short, or nothing", Frames.turn(new int[7]) == null && Frames.turn(new byte[7]) == null
+				&& Frames.turn((int[]) null) == null && Frames.turn((byte[]) null) == null);
+		check("its words", Frames.words(compass).equals("its compass, turned by 157 degrees")
+				&& Frames.words(turn).equals("its own turn, type 13") && Frames.words(null).equals("it has sent no picture yet"));
 		return failed;
 	}
 

@@ -89,9 +89,10 @@ final class Maneuvers {
 
 	/**
 	 * What to show beside the arrow: the road after the maneuver, but for a merge or a change of motorway Apple's
-	 * own words ("Merge onto ..."), as the road's name alone does not say what to do there.
+	 * own words ("Merge onto ..."), as the road's name alone does not say what to do there. An exit has its number too.
 	 */
 	static String label(int type, String words, String road) {
+		if (type == 8 || type == 22 || type == 23) return Turns.exit(words, road);
 		boolean merge = type == 9 || type >= 51 && type <= 53;
 		return merge && words != null && words.length() > 0 ? words : road;
 	}

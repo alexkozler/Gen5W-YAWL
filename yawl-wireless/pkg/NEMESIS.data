@@ -4,8 +4,8 @@ id=yawl.wireless
 name=YAWL Wireless
 favicon=files/icon.png
 type=application
-package-version=0.4.6
-changelog="The last arrow leaves the cluster when the phone's route ends"
+package-version=0.5.3
+changelog="A tapped iPhone connects even with two phones on Bluetooth"
 short-desc="Wireless CarPlay and Android Auto on the factory apps."
 detailed-desc="Yet Another Wireless Library. Wireless CarPlay and Android Auto through the car's own apps: connects by itself after a restart, sound through the car. Turn-by-turn on the cluster and display sizes are switches. Replaces the separate projection packages."
 os=any
@@ -18,15 +18,24 @@ postinstall=scripts/post.sh
 preuninstall=scripts/preun.sh
 postuninstall=scripts/postun.sh
 
-; the control app: status, switches, logs
+; the control app: status, settings, logs
 [app.0]
 kind=apk
 path=app/YawlWireless.apk
 package=com.yawl.wireless
 component=com.yawl.wireless/.MainActivity
 
-; root daemon: hotspot, firewall, settings, timeline (svc/daemon.sh execs app_process)
+; less delay in Android's sound, so in Android Auto's: the first one, as it has to be there before the audio server
+; opens its output. It sleeps until the audio server starts again
 [service.0]
+name=sound
+kind=sh
+path=svc/sound.sh
+uid=root
+mode=restart
+
+; root daemon: hotspot, firewall, settings, timeline (svc/daemon.sh execs app_process)
+[service.1]
 name=daemon
 kind=sh
 path=svc/daemon.sh
@@ -55,7 +64,7 @@ tool=bin/edit.sh
 args=overlay
 optional=1
 
-; wireless CarPlay audio formats, and a longer wait for the rest of a screen frame on Wi-Fi.
+; CarPlay's picture: a longer wait for the rest of a screen frame on Wi-Fi.
 ; 260903's files only: any other file is refused with what was found, and the install stops.
 [patch.9]
 target=/system/lib/libCarPlayCore.so
@@ -64,9 +73,8 @@ tool=bin/cplib
 args=core
 stop=com.daudio.app.dipo
 
-; CarPlay audio through Android's audio server: our own libCarPlayAudio.so in place of 260903's
-; (it also offers the Wi-Fi formats). Calls go to the hands-free chip, as Bluetooth calls do.
-; On any other file the factory audio stays, passed through.
+; CarPlay's sound goes the factory's way, straight to the sound chip; only half as much music waits in the chip's queue:
+; two numbers in 260903's player. On any other file the factory's stays, passed through.
 [patch.10]
 target=/system/lib/libCarPlayAudio.so
 engine=exec
@@ -74,9 +82,9 @@ tool=bin/cplib
 args=audio
 stop=com.daudio.app.dipo
 
-; The factory audio service no longer turns Android's output and microphone off for CarPlay music,
-; ring, Siri and calls, so [patch.10]'s audio is heard. Loaded by system_server: a reboot applies it.
-; On any other file the factory service stays, passed through.
+; The cluster's distance bar follows the turn.
+; Loaded by system_server: a reboot applies it.
+; On any other file the factory's stays, passed through.
 [patch.11]
 target=/system/framework/automotive-service.odex
 engine=exec
@@ -93,6 +101,26 @@ tool=bin/cplib
 args=aa
 stop=com.google.android.projection.sink
 optional=1
+
+; The car's list of hardware decoders, read by Android's media service, gets its H.265 decoder: 11 bytes of names over
+; those of a decoder that is switched off. Used only by Android Auto with "picture in H.265" on. The service opens
+; the list once: a restart applies it. On any other file the factory list stays.
+[patch.13]
+target=/system/lib/libTCC_OMXCore.so
+engine=exec
+tool=bin/cplib
+args=h265
+optional=1
+
+; Android Auto's video kept with its sound, and its picture's format: our part, loaded by the Android Auto app next to the library above
+[file.3]
+target=/system/lib/libyawlaa.so
+source=files/libyawlaa.so
+
+; CarPlay's sound over Wi-Fi, and its picture's format: our part, loaded by the CarPlay app into the factory's libraries
+[file.9]
+target=/system/lib/libyawlcp.so
+source=files/libyawlcp.so
 
 [file.4]
 target=/system/etc/permissions/com.hkmc.software.connectivity.carplay_wireless.xml

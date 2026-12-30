@@ -12,6 +12,7 @@ import android.os.Message;
 import android.os.ParcelUuid;
 import android.phoneprojection.PPManager;
 import android.phoneprojection.WLDeviceInfo;
+import android.widget.Toast;
 
 import com.broadcom.bt.hfdevice.hfbtcm.HfDeviceBTCMManager;
 import com.daudio.app.phoneprojection.d;
@@ -125,7 +126,8 @@ public final class Proj {
 			if (w == null) return;
 			int type = w.getWLDType();
 			int via = w.getWLTransferType();
-			Yawl.ev("proj.status", "addr=" + Text.word(w.getWLDevBtAddr()) + " type=" + Text.kind(type) + " via=" + Text.via(via) + " status=" + status);
+			Yawl.ev("proj.status", "addr=" + Text.word(w.getWLDevBtAddr()) + " type=" + Text.kind(type) + " via=" + Text.via(via)
+					+ " serial=" + Text.word(w.getWLDevSerialNum()) + " status=" + status + " name=" + Text.word(w.getWLDevName()));
 			String what = status == 2 ? "connecting" : status == 3 ? "connected" : status == 0 || status == 4 ? "ended" : null;
 			if (what != null) Yawl.step(SRC, name(type) + " " + what + " over " + Text.via(via));
 		} catch (Throwable t) {
@@ -266,7 +268,9 @@ public final class Proj {
 			} else if ("hold".equals(what)) {
 				hold(addr, "1".equals(i.getStringExtra("on")));
 			} else if (Text.profileCommand(what)) {
-				profile(s, what, addr);
+				profile(s, what, addr, i.getStringExtra("gave-way"));
+			} else if ("not-reached".equals(what)) {
+				Toast.makeText(s, Text.notReached(i.getStringExtra("why"), btName(addr, "iPhone")), Toast.LENGTH_LONG).show();
 			} else if ("ask".equals(what)) {
 				askAddr = addr;
 				askSerial = serial;
@@ -291,7 +295,7 @@ public final class Proj {
 		}
 	}
 
-	/** The phone's name as Bluetooth knows it, for the popup. */
+	/** The phone's name as Bluetooth knows it, for the screen. */
 	private static String btName(String addr, String other) {
 		try {
 			String n = BluetoothAdapter.getDefaultAdapter().getRemoteDevice(addr).getName();
@@ -306,7 +310,7 @@ public final class Proj {
 	 * app does; the call itself goes on our own thread, as it can take a while, and the answer goes back to the
 	 * daemon as bt.cmd.
 	 */
-	private static void profile(WirelessPhoneProjectionService s, final String what, final String addr) {
+	private static void profile(WirelessPhoneProjectionService s, final String what, final String addr, final String gaveWay) {
 		if (!"bt-auto".equals(what) && (addr == null || addr.length() == 0)) return;
 		final HfDeviceBTCMManager m = HfDeviceBTCMManager.setInstance(s);
 		bt.post(new Runnable() {
@@ -314,7 +318,7 @@ public final class Proj {
 			public void run() {
 				boolean ok = false;
 				try {
-					ok = m != null && call(m, what, addr);
+					ok = m != null && call(m, what, addr, gaveWay);
 				} catch (Throwable t) {
 					Yawl.warn(SRC, "Bluetooth " + what, t);
 				}
@@ -324,8 +328,9 @@ public final class Proj {
 		});
 	}
 
-	private static boolean call(HfDeviceBTCMManager m, String what, String addr) {
+	private static boolean call(HfDeviceBTCMManager m, String what, String addr, String gaveWay) {
 		if ("bt-connect".equals(what)) return m.IbtcmConnect(addr);
+		if ("bt-pick".equals(what)) return pick(m, addr, gaveWay);
 		if ("bt-disconnect".equals(what)) return m.IbtcmDisconnect(addr);
 		if ("hf".equals(what)) return m.IbtcmOnlyHfpConnect(addr);
 		if ("hf-off".equals(what)) return m.IbtcmOnlyHfpDisconnect(addr);
@@ -333,6 +338,22 @@ public final class Proj {
 		if ("media-off".equals(what)) return m.IbtcmOnlyA2dpDisconnect(addr);
 		if ("bt-aa".equals(what)) return runsAndroidAuto(m, addr);
 		return "bt-auto".equals(what) && m.IbtcmDoDriveAutoConnection();
+	}
+
+	/**
+	 * Connects the phone that was picked. The car keeps two on Bluetooth and refuses a third: then one of them goes, and
+	 * the car itself calls the picked phone once it is gone.
+	 */
+	private static boolean pick(HfDeviceBTCMManager m, String addr, String gaveWay) {
+		String one = address(m.IbtcmGetConnectedDevice1()), two = address(m.IbtcmGetConnectedDevice2());
+		if (one == null || two == null) return m.IbtcmConnect(addr);
+		String off = Text.goes(one, two, address(m.IbtcmGetHfpConnectedDevice()), gaveWay, address(m.IbtcmGetStreamDevice()));
+		Yawl.step(SRC, "two phones are on Bluetooth: " + off + " goes for " + addr);
+		return m.IbtcmChangeBluetoothDevice(off, addr);
+	}
+
+	private static String address(BluetoothDevice d) {
+		return d == null ? null : d.getAddress();
 	}
 
 	/**
