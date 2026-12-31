@@ -129,6 +129,10 @@ public final class BtTests {
 		check("its phone is connected: as stock", first(PIXEL, true, true) == null);
 		check("no Android Auto: as stock, the iPhone first", first("", true, false) == null);
 		check("a phone Bluetooth does not know (on the cable only): as stock", first(IPHONE, true, false) == null);
+		Music.phone(PIXEL, null);
+		check("Android Auto on one phone: any other may be given up when it is lost", Music.onOther(IPHONE) && !Music.onOther(PIXEL));
+		Music.phone("", null);
+		check("no Android Auto: none", !Music.onOther(IPHONE) && !Music.onOther(PIXEL));
 		return failed;
 	}
 

@@ -277,7 +277,29 @@ public final class DaemonTests {
 		check(on.client(0, 90000) == K && on.client(1, 91000) == Hotspot.Keeper.BRING_BACK && on.idle(), "turned off later: the hotspot comes");
 		Hotspot.Keeper off = new Hotspot.Keeper();
 		check(off.client(1, 0) == K, "off at the start: nothing to bring back");
+
+		// the same, and the head unit has just started: Wi-Fi goes off once, for the hotspot
+		final int LEFT_ON = Hotspot.Keeper.LEFT_ON;
+		Hotspot.Keeper left = new Hotspot.Keeper();
+		check(left.ap(11, -1, 0) == K && left.client(1, 0) == K && !left.leftOn(), "a restart with Wi-Fi left on: the factory is not there yet");
+		check(left.client(2, 15000) == LEFT_ON && left.client(3, 16000) == K, "it brings Wi-Fi up: off with it, once");
+		check(left.client(0, 17000) == K && left.client(1, 18000) == Hotspot.Keeper.BRING_BACK && left.idle(), "off: room for the hotspot");
+		check(left.ap(13, 2, 21000) == Hotspot.Keeper.UP && left.ap(11, 2, 90000) == Hotspot.Keeper.LOST && left.client(2, 90100) == Hotspot.Keeper.TAKEN
+				&& left.client(3, 91000) == K, "Wi-Fi the owner turns on later stays");
+		left = new Hotspot.Keeper();
+		check(left.ap(11, -1, 0) == K && left.client(3, 0) == K && left.leftOn(), "up before the first look: the same");
+		check(left.client(1, 2000) == Hotspot.Keeper.BRING_BACK && left.client(2, 60000) == K, "and once");
+		left = new Hotspot.Keeper();
+		check(left.ap(13, 2, 0) == Hotspot.Keeper.UP && left.client(1, 0) == K && !left.leftOn() && left.ap(11, 2, 50000) == Hotspot.Keeper.LOST
+				&& left.client(2, 50100) == Hotspot.Keeper.TAKEN, "an image that starts the hotspot all the same: nothing to do, and Wi-Fi turned on later stays");
+		left = new Hotspot.Keeper();
+		check(left.ap(11, -1, 0) == K && left.client(1, 0) == K && !left.leftOn() && left.ap(13, 2, 3000) == Hotspot.Keeper.UP
+				&& left.ap(11, 2, 50000) == Hotspot.Keeper.LOST && left.client(2, 50100) == Hotspot.Keeper.TAKEN, "the same, with the hotspot a moment later");
 		check(!new Hotspot.Keeper().idle(), "nothing read yet: no start");
+
+		String rows = "Row: 0 name=wifi_on, value=0\r\nRow: 1 name=wifi_ap_on, value=1\n";
+		check(Hotspot.setting(rows, "wifi_on").equals("0") && Hotspot.setting(rows, "wifi_ap_on").equals("1")
+				&& Hotspot.setting("No result found.\n", "wifi_on").equals("") && Hotspot.setting("", "wifi_on").equals(""), "the factory's two settings, as Android prints them");
 
 		// the Wi-Fi settings in front, by the screens on top
 		String home = "com.hkmc.launcher/com.hkmc.launcher.Home", wifi = "com.hkmc.wifisettings/com.hkmc.wifisettings.WifiClientSettings",
@@ -780,6 +802,9 @@ public final class DaemonTests {
 		l.hotspot(false);
 		l.hotspot(true);
 		check(o.take().equals("[]"), "it ended with the hotspot on: the hotspot's return starts nothing");
+
+		iPhoneMissesHotspot();
+		readyBeforeHotspot();
 
 		// P5 the other way: the iPhone picked in the car while Android Auto runs, then the Android phone again
 		o = new Sent();
@@ -1335,6 +1360,147 @@ public final class DaemonTests {
 		ev(l, "bt.cp-iap2-up " + phone);
 		o.take();
 		return l;
+	}
+
+	/** B31: a phone ready for Android Auto before the hotspot, whatever comes first at a start. */
+	private static void readyBeforeHotspot() {
+		String A = "AA:BB:CC:00:00:01", B = "AA:BB:CC:00:00:02", goes = "[gpm start addr=" + B + "]", early = "proj.early addr=" + B;
+		Sent o = new Sent();
+		Link l = android(o, B);
+		ev(l, early);
+		l.hotspot(false);
+		check(o.take().equals("[]"), "a phone is ready, and nothing was heard of a hotspot yet: it waits");
+		l.hotspot(true);
+		check(o.take().equals(goes), "the hotspot is up: Android Auto starts");
+		l.hotspot(true);
+		check(o.take().equals("[]"), "once, early");
+		ev(l, "gpm.start addr=" + B + " ok=0");
+		check(o.take().equals("[proj connect addr=" + B + " serial=]"), "its data link went in the meantime: the way that opens it");
+
+		l = android(o, B);
+		l.hotspot(false);
+		l.hotspot(true);
+		ev(l, early);
+		check(o.take().equals(goes), "the phone's word comes after the hotspot's: Android Auto starts at once");
+
+		// an iPhone whose CarPlay waits for the hotspot goes first; one that left does not keep the other waiting
+		for (boolean left : new boolean[] {false, true}) {
+			l = android(o, B);
+			l.hotspot(false);
+			ev(l, "bt.acl-up " + A + " cp=1");
+			ev(l, "bt.spp-up " + A);
+			ev(l, "dipo.transport-id bt=" + A);
+			if (left) ev(l, "bt.acl-down " + A + " cp=1");
+			ev(l, early);
+			o.take();
+			l.hotspot(true);
+			check(o.take().equals(left ? goes : "[iap2 link-end addr=" + A + "]"), left ? "the iPhone that waited left: Android Auto" : "an iPhone waits already: its turn");
+		}
+		String[] instead = {"bt.acl-down " + B + " cp=0", "bt.power delay", "proj.status addr=" + B + " type=aa via=usb status=3",
+				"dipo.session-started via=wireless addr=" + A, "proj.request addr=" + A + " type=cp"};
+		for (String s : instead) {
+			l = android(o, B);
+			ev(l, early);
+			ev(l, s);
+			o.take();
+			l.hotspot(true);
+			check(o.take().equals("[]"), "ready early, not after " + s.substring(0, s.indexOf(' ')));
+		}
+		l = android(o, B);
+		ev(l, "bt.power delay");
+		o.take();
+		ev(l, early);
+		l.hotspot(true);
+		check(o.take().equals("[]"), "the car is going off: no start");
+	}
+
+	/** Android is up, and a phone without CarPlay is on Bluetooth. */
+	private static Link android(Sent o, String phone) {
+		Link l = new Link(o);
+		ev(l, "bt.acl-up " + phone + " cp=0");
+		ev(l, "bt.hf " + phone + " 2 prev=1 cp=0");
+		l.booted();
+		o.take();
+		return l;
+	}
+
+	/** B28 for CarPlay: with the hotspot away nothing comes of an iPhone's start; it gets a new channel once that is back. */
+	private static void iPhoneMissesHotspot() {
+		String A = "AA:BB:CC:00:00:01", B = "AA:BB:CC:00:00:02", anew = "[iap2 link-end addr=" + A + "]", opens = "[iap2 spp addr=" + A + "]";
+		String[] channel = {"bt.spp-up " + A, "bt.iap2-up " + A, "dipo.iap2-up wireless comp=4 id=" + A};
+		Sent o = new Sent();
+		Link l = wireless(o, A);
+		l.hotspot(false);
+		l.hotspot(true);
+		check(o.take().equals("[]"), "CarPlay, the hotspot was away for a moment and the session is not over: nothing");
+		l.hotspot(false);
+		over(l, A, "phone");
+		check(o.take().startsWith("[iap2 cp-link-end addr=" + A + ", iap2 spp addr=" + A), "CarPlay is over: the channel opens as ever");
+		for (String s : channel) ev(l, s);
+		ev(l, "dipo.no-session via=wireless addr=" + A);
+		ev(l, "dipo.no-session via=wireless addr=" + A);
+		check(o.take().equals("[]"), "no session while the hotspot is away: no new channels, there is nothing to join");
+		l.hotspot(true);
+		check(o.take().equals(anew), "the hotspot is back: CarPlay starts afresh");
+		ev(l, "bt.spp-down " + A);
+		check(o.take().equals(opens), "with a new channel");
+		l.hotspot(true);
+		check(o.take().equals("[]"), "once");
+		for (String s : channel) ev(l, s);
+		ev(l, "dipo.no-session via=wireless addr=" + A);
+		check(o.take().equals(anew), "no session with the hotspot there: the tries it always had");
+
+		// the phone left Bluetooth for CarPlay, and comes back to it before or after the hotspot
+		l = wireless(o, A);
+		ev(l, "bt.acl-down " + A + " cp=1");
+		l.hotspot(false);
+		over(l, A, "phone");
+		o.take();
+		l.hotspot(true);
+		check(o.take().equals("[]"), "the hotspot is back and the phone is not on Bluetooth: nobody to ask");
+		ev(l, "bt.acl-up " + A + " cp=1");
+		check(o.take().equals(opens), "it comes: its channel opens as ever");
+
+		// a start with the hotspot not there yet, as after a restart with Wi-Fi left on
+		l = new Link(o);
+		l.hotspot(false);
+		ev(l, "bt.acl-up " + A + " cp=1");
+		for (String s : channel) ev(l, s);
+		o.take();
+		l.hotspot(true);
+		check(o.take().equals("[]"), "the hotspot comes before the phone goes for it: nothing to do");
+		l.hotspot(false);
+		ev(l, "dipo.transport-id bt=" + A);
+		l.hotspot(true);
+		check(o.take().equals(anew), "the phone went for a hotspot that was not there: afresh");
+		ev(l, "bt.spp-down " + A);
+		for (String s : channel) ev(l, s);
+		ev(l, "dipo.transport-id bt=" + A);
+		l.hotspot(false);
+		o.take();
+		l.hotspot(true);
+		check(o.take().equals(anew), "the hotspot went while the phone was on its way: the same");
+
+		String[] instead = {"proj.status addr=" + B + " type=aa via=wifi status=3", "bt.acl-down " + A + " cp=1", "bt.power delay",
+				"proj.request addr=" + B + " type=aa", "dipo.session-started via=wireless addr=" + A};
+		for (String s : instead) {
+			l = new Link(o);
+			l.hotspot(false);
+			ev(l, "bt.acl-up " + A + " cp=1");
+			for (String c : channel) ev(l, c);
+			ev(l, "dipo.no-session via=wireless addr=" + A);
+			ev(l, s);
+			o.take();
+			l.hotspot(true);
+			check(o.take().equals("[]"), "an iPhone, not after " + s.substring(0, s.indexOf(' ')));
+		}
+		l = wireless(o, A);
+		l.hotspot(false);
+		ev(l, "proj.user-ended addr=" + A + " type=cp via=wifi");
+		over(l, A, "hu");
+		o.take();
+		l.hotspot(true);
+		check(o.take().equals("[]"), "the owner ended CarPlay: it stays ended");
 	}
 
 	/** An iPhone goes on the cable, in the order of the car's log of 2026-12-30; joins: the hook lets the running session be. */

@@ -19,6 +19,11 @@ public final class d {
 		throw new RuntimeException("stub");
 	}
 
+	/** Android Auto is on in the car's settings, for this user (-1: the present one). */
+	public static boolean ak(int user) {
+		throw new RuntimeException("stub");
+	}
+
 	/** Sets up the misc and user profile managers once. */
 	public static synchronized void h(Context c) {
 		throw new RuntimeException("stub");

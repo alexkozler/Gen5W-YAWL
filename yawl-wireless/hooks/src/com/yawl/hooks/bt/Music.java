@@ -21,6 +21,8 @@ public final class Music {
 	private static final int NEXT = 600, ROUND = 70;
 	/** The factory's message for it: the music of the phone Android Auto ran on comes back, then the other phones' turn. */
 	private static final int BACK = 2220;
+	/** And for the end of a start, half a second after Android Auto's word for it: the car calls the other phones. */
+	private static final int OTHERS = 2230;
 
 	private static HfDeviceBTCMService car;
 	private static Handler handler;
@@ -60,9 +62,22 @@ public final class Music {
 		if (type == 1 && on) starting = false;
 	}
 
+	/**
+	 * A phone runs in an app, and the car drops what an earlier word of that app left to do. Not the other phones' turn after
+	 * our music went off: that word can come right before Android Auto is up, and there is none after it.
+	 */
+	public static synchronized void drops(Handler h, int type) {
+		if (type != 1 || off == null) h.removeMessages(OTHERS);
+	}
+
 	/** Does this phone run Android Auto? The car has just said no. Yes, as good as: it starts there, and its music went off for it. */
 	public static synchronized boolean starts(BluetoothDevice d) {
 		return starting && off != null && d != null && off.equals(d.getAddress());
+	}
+
+	/** Android Auto starts or runs, on another phone than this one. */
+	static synchronized boolean onOther(String addr) {
+		return phone != null && phone.length() > 0 && !phone.equals(addr);
 	}
 
 	/**

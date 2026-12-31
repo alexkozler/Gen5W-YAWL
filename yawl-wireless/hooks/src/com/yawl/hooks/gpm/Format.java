@@ -6,9 +6,6 @@ import android.os.SystemClock;
 import com.yawl.hooks.H265;
 import com.yawl.hooks.Yawl;
 
-import java.util.HashSet;
-import java.util.Set;
-
 /**
  * The format of Android Auto's picture (switch aa.h265). The factory's library knows H.264 only; the car has an H.265
  * decoder too. With the switch on, and once that decoder has opened here, our native part inside the library offers the
@@ -18,10 +15,6 @@ import java.util.Set;
  * A phone does not say beforehand whether it can do H.265. One that cannot hangs up within a second; the next
  * try comes by itself. One that stays and shows nothing is ended here and called again. Either way it gets H.264 from
  * then on: how each phone got along with H.265 is kept (H265).
- *
- * The phone is told as well that the car's screen has square corners: it draws the picture's own round and black (0.5.6; whether
- * it listens is not known yet). One that leaves then before it names a format is not told again until this app starts anew,
- * and H.265 is not to blame yet.
  *
  * An end that the car or its owner chose, or a cable that came out, says nothing about the phone. Nor does one short session without a
  * picture, once this phone's pictures were seen in H.265: only a second one in a row does.
@@ -44,9 +37,6 @@ final class Format {
 	private static boolean tried;
 	/** H.265 is offered to the phone that is there now, since (elapsed ms). */
 	private static boolean offered;
-	/** It was told of square corners; the phones that left after that without another word. */
-	private static boolean square;
-	private static final Set<String> round = new HashSet<String>();
 	private static long since;
 	private static String phone;
 	/** Its pictures were seen in H.265; it sends since (elapsed ms) and none was seen, 0: not so. */
@@ -92,9 +82,8 @@ final class Format {
 			not = "picked"; // should it send H.264 all the same
 		}
 		offered = on && why == null;
-		square = !round.contains(phone);
 		since = SystemClock.elapsedRealtime();
-		offer(offered, square);
+		offer(offered);
 		if (why != null) Yawl.step(SRC, "H.265 is not offered to the phone: " + why);
 	}
 
@@ -145,19 +134,11 @@ final class Format {
 
 	/** The session is over. */
 	static synchronized void stop() {
-		if (!offered && !square) return;
-		int went = went();
-		boolean byPhone = !byCar && !Gpm.unplugged(), told = square;
-		square = false;
-		if (told && went == NOT_NAMED && byPhone) {
-			round.add(phone);
-			offered = false;
-			Yawl.step(SRC, "the phone left without naming a format: it is not told of square corners again until the head unit starts anew");
-		}
 		if (!offered) return;
+		int went = went();
 		long took = SystemClock.elapsedRealtime() - since;
 		if (went == NONE_OUT) wrong("the phone sent H.265, but the car's decoder gave no picture", true);
-		else if ((went == NOT_NAMED || (went == NONE_IN || went == DARK) && took < SHORT) && byPhone) {
+		else if ((went == NOT_NAMED || (went == NONE_IN || went == DARK) && took < SHORT) && !byCar && !Gpm.unplugged()) {
 			if (went == NOT_NAMED) wrong("the phone left without naming a format, after " + took + " ms", took < AT_ONCE);
 			else if (++without > 1 || !H265.fine(APP, phone)) wrong("the phone left before its first picture", false);
 		}
@@ -206,12 +187,11 @@ final class Format {
 	/** Adds H.265 to Android's formats in this process: null when it is there, else why not. */
 	private static native String add();
 
-	/** A session begins: with H.265 offered, or H.264; and with the screen's corners said to be square, or not a word of them. */
-	private static native void offer(boolean h265, boolean square);
+	/** A session begins: with H.265 offered, or H.264. */
+	private static native void offer(boolean h265);
 
 	/**
-	 * The session so far: STOPPED the decoder gives nothing any more, and that is our doing; NOT_NAMED the phone got a list with something of ours and
-	 * has not named a format; else, with H.265 offered: 0 nothing to say, NONE_OUT its pictures
+	 * The session so far: STOPPED the decoder gives nothing any more, and that is our doing; else, with H.265 offered: 0 nothing to say, NOT_NAMED the phone has not named a format, NONE_OUT its pictures
 	 * go into the decoder and none come out, NONE_IN it named H.265 and has sent no picture, SEEN its pictures are seen
 	 * in H.265, DARK it began to send and none was seen yet.
 	 */

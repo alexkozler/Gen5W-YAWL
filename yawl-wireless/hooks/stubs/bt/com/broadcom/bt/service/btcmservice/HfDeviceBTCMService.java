@@ -50,6 +50,14 @@ public class HfDeviceBTCMService {
 		throw new RuntimeException("stub");
 	}
 
+	/**
+	 * The car stops calling this lost phone (ours): it is lost no more, and that is said as the factory says it when it stops
+	 * by itself. The other lost phone, or null.
+	 */
+	public BluetoothDevice yawlGiveUp(BluetoothDevice phone) {
+		throw new RuntimeException("stub");
+	}
+
 	/** The car is in valet mode (ours, for the factory's private ec()). */
 	public boolean yawlValet() {
 		throw new RuntimeException("stub");

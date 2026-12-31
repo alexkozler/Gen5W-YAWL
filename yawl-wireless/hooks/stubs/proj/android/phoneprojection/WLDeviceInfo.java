@@ -20,6 +20,16 @@ public class WLDeviceInfo {
 		throw new RuntimeException("stub");
 	}
 
+	/** It may start by itself. */
+	public boolean getWLDAutoConnection() {
+		throw new RuntimeException("stub");
+	}
+
+	/** It is used for projection. */
+	public boolean getWLDOnOff() {
+		throw new RuntimeException("stub");
+	}
+
 	/** 1 CarPlay, 2 Android Auto. */
 	public int getWLDType() {
 		throw new RuntimeException("stub");

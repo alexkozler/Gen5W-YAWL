@@ -146,7 +146,8 @@ final class Words {
 	static String[] setting(String key) {
 		if (key.equals("hotspot.recover")) {
 			return new String[] {"Bring the hotspot back after Wi-Fi",
-					"The projection hotspot comes back once Wi-Fi is off again, or once the car's Wi-Fi settings have closed.",
+					"The projection hotspot comes back once Wi-Fi is off again, or once the car's Wi-Fi settings have closed. "
+							+ "Wi-Fi that was left on goes off when the car starts.",
 					"1", "On", "0", "Off"};
 		}
 		if (key.equals("drive.side")) {

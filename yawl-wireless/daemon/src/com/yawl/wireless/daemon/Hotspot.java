@@ -11,8 +11,10 @@ import java.util.List;
  *
  * - At boot: wifi_ap_on back to 1 (a shutdown, or joining a network, leaves it 0 and the factory
  *   then skips the hotspot at the next start), and the projection hotspot up if nobody started it.
- * - After client Wi-Fi: once it is turned off, also when it was on since before the car started. There is
- *   one radio, so the factory has no hotspot while client Wi-Fi is on, and starts none after it.
+ * - Client Wi-Fi left on before a restart: some images bring that back in place of the hotspot. It goes off
+ *   once, and the hotspot comes. Wi-Fi the owner turns on later stays.
+ * - After client Wi-Fi: once it is turned off. There is one radio, so the factory has no hotspot while client
+ *   Wi-Fi is on, and starts none after it.
  * - After the car's Wi-Fi settings: that screen turns any hotspot off each time it comes to the front, and
  *   leaves it off. The hotspot comes back when the screen has closed.
  * - After a wake: QuickBoot sends no boot broadcast, so a wake checks again (Core).
@@ -37,15 +39,24 @@ final class Hotspot {
 
 	/** The decisions, with no Android in them so the host tests can play sequences through them. */
 	static final class Keeper {
-		static final int NOTHING = 0, UP = 1, LOST = 2, OWNERS_OFF = 3, TAKEN = 4, BRING_BACK = 5;
+		static final int NOTHING = 0, UP = 1, LOST = 2, OWNERS_OFF = 3, TAKEN = 4, BRING_BACK = 5, LEFT_ON = 6;
 		int client = -1, ap = -1, mode = -1;
 		private long lostAt;
 		private boolean clientWasOn;
+		private boolean left; // client Wi-Fi was on before the restart, and neither that nor a hotspot has come up yet
+
+		/** The head unit has just started, and client Wi-Fi was left on before. True: it is on again already. */
+		boolean leftOn() {
+			boolean on = client == WIFI_ENABLING || client == WIFI_ENABLED;
+			left = !on && ap != AP_ENABLED;
+			return on && ap != AP_ENABLED;
+		}
 
 		int ap(int state, int apMode, long now) {
 			boolean wasUp = ap == AP_ENABLED;
 			ap = state;
 			if (state == AP_ENABLED) {
+				left = false;
 				mode = apMode;
 				lostAt = 0;
 				return UP;
@@ -62,9 +73,10 @@ final class Hotspot {
 			client = state;
 			if (state == WIFI_ENABLING || state == WIFI_ENABLED) {
 				clientWasOn = true;
-				boolean took = lostAt > 0 && now - lostAt < DISPLACED_MS;
+				boolean took = lostAt > 0 && now - lostAt < DISPLACED_MS, again = left;
 				lostAt = 0;
-				return took ? TAKEN : NOTHING;
+				left = false;
+				return again ? LEFT_ON : took ? TAKEN : NOTHING;
 			}
 			if (state == WIFI_DISABLED && clientWasOn) {
 				clientWasOn = false;
@@ -83,6 +95,7 @@ final class Hotspot {
 	private final Keeper k = new Keeper();
 	private Object wifi;
 	private Boolean split;
+	private boolean cleared; // client Wi-Fi left on before the restart is on its way off
 	private String back; // the hotspot waits to come back: why
 	private int gone; // looks in a row that did not find the Wi-Fi settings
 
@@ -90,22 +103,33 @@ final class Hotspot {
 		this.core = core;
 	}
 
-	/** Once Android is up. */
-	void boot() {
+	/** Once Android is up. started: the head unit has just started, not only this service. */
+	void boot(boolean started) {
 		wifi = Sys.iface("wifi", "android.net.wifi.IWifiManager");
 		if (wifi == null) {
 			Lg.e(TAG, "no Wi-Fi service: this unit may have no Wi-Fi chip");
 			return;
 		}
 		read();
-		Object[] r = Sys.run("settings", "get", "global", "wifi_ap_on");
-		if (!"1".equals(Sys.text(r).trim())) {
+		// what the factory goes by when it starts either; both in one look, as each takes a second or two at a start
+		String rows = Sys.text(Sys.run("content", "query", "--uri", "content://settings/global", "--projection", "name:value",
+				"--where", "name in ('wifi_on','wifi_ap_on')"));
+		if (started && core.pp.on("hotspot.recover") && setting(rows, "wifi_on").equals("1") && k.leftOn()) clientOff();
+		String on = setting(rows, "wifi_ap_on");
+		if (!on.equals("1")) {
 			Sys.run("settings", "put", "global", "wifi_ap_on", "1");
-			Lg.step(TAG, "wifi_ap_on was " + Sys.text(r).trim() + ", now 1: the factory brings the hotspot up at start");
+			Lg.step(TAG, "wifi_ap_on was " + on + ", now 1: the factory brings the hotspot up at start");
 		}
 		syncName();
 		// Most images start it themselves just after boot; their hotspot event cancels this.
 		core.later(10000, bootCheck);
+	}
+
+	/** One value out of Android's answer, "Row: 0 name=wifi_on, value=1" a line; "" when it is not there. */
+	static String setting(String rows, String name) {
+		String key = " name=" + name + ", value=";
+		for (String s : rows.split("\n")) if (s.contains(key)) return s.substring(s.indexOf(key) + key.length()).trim();
+		return "";
 	}
 
 	private final Runnable bootCheck = new Runnable() {
@@ -175,17 +199,21 @@ final class Hotspot {
 			} else {
 				Lg.d(TAG, "hotspot " + was + " -> " + a);
 			}
-			core.link.hotspot(a == AP_ENABLED && k.mode == MODE_PROJECTION);
+			core.link.hotspot(a == AP_ENABLED && (k.mode == MODE_PROJECTION || k.mode < 0)); // < 0: an image that does not tell
 			core.publish();
 		}
 		int c = call("getWifiEnabledState", k.client);
 		if (c != k.client) {
 			int what = k.client(c, now());
 			Lg.d(TAG, "client Wi-Fi " + c);
-			if (what == Keeper.TAKEN) {
+			if (what == Keeper.LEFT_ON) {
+				clientOff();
+			} else if (what == Keeper.TAKEN) {
 				Lg.step(TAG, "client Wi-Fi took the projection hotspot");
 			} else if (what == Keeper.BRING_BACK) {
-				bringBack("client Wi-Fi off");
+				if (cleared) check("Wi-Fi is off");
+				else bringBack("client Wi-Fi off");
+				cleared = false;
 			}
 			core.publish();
 		}
@@ -227,6 +255,17 @@ final class Hotspot {
 		} catch (Exception e) {
 			Lg.e(TAG, "start hotspot: " + e.getCause());
 		}
+	}
+
+	/** Client Wi-Fi that was left on before the restart makes room; its "off" is the hotspot's turn. */
+	private void clientOff() {
+		Method m = method("setWifiEnabled", boolean.class);
+		try {
+			cleared = m != null && (Boolean) m.invoke(wifi, false);
+		} catch (Exception e) {
+			Lg.e(TAG, "Wi-Fi off: " + e.getCause());
+		}
+		Lg.step(TAG, "Wi-Fi was left on before the restart: " + (cleared ? "turned off, for the hotspot" : "it could not be turned off"));
 	}
 
 	private int readMode() {

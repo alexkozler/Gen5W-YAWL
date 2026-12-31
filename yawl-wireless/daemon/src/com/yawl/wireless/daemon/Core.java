@@ -184,7 +184,7 @@ final class Core {
 		link.booted();
 		dieWithSystem();
 		leases.startWatching();
-		hotspot.boot();
+		hotspot.boot(starting);
 		// netd's own INPUT setup is done long before boot completes
 		letPhonesIn("boot");
 		publish();
@@ -205,6 +205,8 @@ final class Core {
 					return;
 				}
 				if (a[0].indexOf('.') > 0) {
+					// a start of Android Auto, or none for want of a hotspot: as that is now, its own news may still be on the way
+					if (booted && (a[0].equals("proj.status") || a[0].equals("proj.early"))) hotspot.read();
 					// kept from the start (the factory apps run before Android says it is up), commands wait for it
 					link.on(a[0], line.substring(a[0].length()).trim());
 					if (Capture.counts(a[0])) capture.touch(a[0], link.running());

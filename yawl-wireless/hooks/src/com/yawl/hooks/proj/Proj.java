@@ -137,6 +137,20 @@ public final class Proj {
 		}
 	}
 
+	/**
+	 * A phone is ready for wireless Android Auto and the car's hotspot is not up: the factory leaves it at that, for good. The
+	 * daemon starts it with the hotspot, unless the car's own settings for Android Auto or for this phone say no.
+	 */
+	public static void early(WLDeviceInfo w) {
+		try {
+			if (!w.getWLDOnOff() || !w.getWLDAutoConnection() || !d.ak(-1)) return;
+			Yawl.ev("proj.early", "addr=" + Text.word(w.getWLDevBtAddr()));
+			Yawl.step(SRC, name(w.getWLDType()) + ": the phone is ready before the hotspot");
+		} catch (Throwable t) {
+			Yawl.warn(SRC, "early", t);
+		}
+	}
+
 	/** The user ended a session on the head unit. */
 	public static void userEnded(WLDeviceInfo w) {
 		try {
