@@ -54,7 +54,7 @@ final class Format {
 
 	private Format() {}
 
-	/** A phone answered, which was asked for this version (its first number); the car's list of what it can do goes to it next. Our library is loaded. */
+	/** A phone answered, and this version holds (its first number); the car's list of what it can do goes to it next. Our library is loaded. */
 	static synchronized void start(String id, int major) {
 		if (!ready()) {
 			stock();
@@ -72,7 +72,7 @@ final class Format {
 		if (!on) {
 			H265.off(APP);
 		} else if (major < FIRST) {
-			why = "it comes with Android Auto " + FIRST + ".0, and the car asks for an older one";
+			why = "it comes with Android Auto " + FIRST + ".0, and this is an older one";
 			not = "version";
 		} else if ((why = H265.not(APP, phone)) != null) {
 			not = "phone";
@@ -132,13 +132,18 @@ final class Format {
 		byCar = true;
 	}
 
+	/** The end was the car's doing or the cable's. */
+	static boolean excused() {
+		return byCar || Gpm.unplugged();
+	}
+
 	/** The session is over. */
 	static synchronized void stop() {
 		if (!offered) return;
 		int went = went();
 		long took = SystemClock.elapsedRealtime() - since;
 		if (went == NONE_OUT) wrong("the phone sent H.265, but the car's decoder gave no picture", true);
-		else if ((went == NOT_NAMED || (went == NONE_IN || went == DARK) && took < SHORT) && !byCar && !Gpm.unplugged()) {
+		else if ((went == NOT_NAMED || (went == NONE_IN || went == DARK) && took < SHORT) && !excused()) {
 			if (went == NOT_NAMED) wrong("the phone left without naming a format, after " + took + " ms", took < AT_ONCE);
 			else if (++without > 1 || !H265.fine(APP, phone)) wrong("the phone left before its first picture", false);
 		}

@@ -53,7 +53,6 @@ final class Core {
 			new Conf.Key("tbt.units", "live", "car", "km", "mi"),
 			new Conf.Key("tbt.round", "live", "0", "5", "10"),
 			new Conf.Key("tbt.warnings", "live", "1", "0"),
-			new Conf.Key("aa.version", "session", "6.0", "1.6", "4.3", "5.1", "6.2"), // that the phone is asked for (Gpm.version)
 			new Conf.Key("aa.fps", "session", "factory", "30"),
 			new Conf.Key("aa.h265", "session", "1", "0"), // offered to the phone in place of H.264
 			new Conf.Key("aa.sync", "live", "1", "0"),
@@ -457,7 +456,7 @@ final class Core {
 			if (aa) {
 				line(sb, "version-asked", r.asked);
 				line(sb, "version-answered", r.answered);
-				line(sb, "version-chosen", pp.get("aa.version"));
+				line(sb, "version-refused", r.refused);
 			}
 			line(sb, "picture", r.picture);
 			line(sb, "picture-not", r.not);

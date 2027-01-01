@@ -5,7 +5,6 @@ import android.os.Parcel;
 import com.tcc.iap2.Iap2NotiMsg;
 import com.yawl.ev.car.Bus;
 import com.yawl.ev.car.Car;
-import com.yawl.ev.car.Charger;
 import com.yawl.ev.car.Conf;
 import com.yawl.ev.car.Expert;
 import com.yawl.ev.car.Plugs;
@@ -13,7 +12,7 @@ import com.yawl.ev.car.Precond;
 
 /**
  * YAWL EV in the factory iAP2 server (CarPlay). YAWL Wireless calls identify, routeWanted and routeUpdate at its
- * extension points, the server itself linked and event. Each catches everything, and returns null for "leave
+ * extension points, the server itself linked, event and routeOver. Each catches everything, and returns null for "leave
  * the factory's as it is".
  */
 public final class Ev {
@@ -22,19 +21,14 @@ public final class Ev {
 
 	// route guidance update parameters
 	static final int RG_STATE = 1, RG_DESTINATION = 4, RG_TIME_LEFT = 6, RG_DISTANCE_LEFT = 7;
-	/** Route guidance states with a route: route set, rerouting, proceed to route. */
-	static final int ROUTE_SET = 1, REROUTING = 5, PROCEED = 6;
 	/** The server's events: the phone took the identification, it starts and stops asking for the car's status, the link gave up. */
 	private static final int IDENTIFIED = 0, STATUS_START = 15, STATUS_STOP = 16, LINK_DEAD = 53;
 	/** In a wish for route guidance: the car can warm its battery on the way to a charger, so say where one is. */
 	private static final int PRECONDITIONS = 4, PRECONDITIONS_STOPS = 5;
 
 	private static final Precond precond = new Precond();
+	private static final Trip trip = new Trip();
 	private static boolean declined;
-	private static int state = -1, meters = -1;
-	private static long seconds = -1;
-	private static String destination;
-	private static Boolean fast; // the next stop is a DC charger, null when the phone did not say
 
 	static {
 		Bus.from("ev.iap2");
@@ -86,45 +80,69 @@ public final class Ev {
 	public static Object routeUpdate(Object p) {
 		try {
 			if (!(p instanceof Parcel)) return null;
-			if (!Conf.on("ev.precondition", true) && state < 0) return null;
-			Iap2NotiMsg.Iap2ObjGroup g = new Iap2NotiMsg((Parcel) p).getItemGroup();
-			for (int i = 0; i < g.getItemCnt(); i++) {
-				int id = g.getItemId(i);
-				if (id == RG_STATE) state = first(g.getIntArrayByIndex(i), state);
-				else if (id == RG_DISTANCE_LEFT) meters = first(g.getIntArrayByIndex(i), meters);
-				else if (id == RG_TIME_LEFT) seconds = first(g.getLongArrayByIndex(i), seconds);
-				else if (id == RG_DESTINATION) {
-					String[] s = g.getStringArrayByIndex(i);
-					if (s != null && s.length > 0) destination = s[0];
-				}
+			synchronized (trip) {
+				if (!Conf.on("ev.precondition", true) && trip.state < 0) return null;
+				read(new Iap2NotiMsg((Parcel) p).getItemGroup());
+				trip.updated();
+				tell();
 			}
-			final boolean active = state == ROUTE_SET || state == REROUTING || state == PROCEED;
-			if (!active) {
-				meters = -1;
-				seconds = -1;
-				destination = null;
-				fast = null;
-			}
-			byte[] stop = active && Link.ready() ? Link.stop() : null;
-			if (stop != null) fast = Maps.fast(stop);
-			final boolean charger = active && (fast != null ? fast : Charger.dc(destination));
-			final int m = meters;
-			final long s = seconds;
-			Car.onMain(new Runnable() {
-				@Override
-				public void run() {
-					precond.route("Apple Maps", charger, m, s);
-				}
-			});
 		} catch (Throwable t) {
 			Bus.warn("routeUpdate", t);
 		}
 		return null;
 	}
 
+	private static void read(Iap2NotiMsg.Iap2ObjGroup g) {
+		for (int i = 0; i < g.getItemCnt(); i++) if (g.getItemId(i) == RG_STATE) trip.state = first(g.getIntArrayByIndex(i), trip.state);
+		byte[] stop = Link.ready() ? Link.stop() : null;
+		if (trip.state == Trip.NONE) return; // what comes with it is empty
+		boolean loading = trip.state == Trip.LOADING; // then what is empty is only not there yet
+		Boolean fast = stop == null ? null : Maps.fast(stop);
+		if (fast != null || stop != null && !loading) trip.fast = fast;
+		for (int i = 0; i < g.getItemCnt(); i++) {
+			int id = g.getItemId(i);
+			if (id == RG_DISTANCE_LEFT) trip.meters = first(g.getIntArrayByIndex(i), trip.meters);
+			else if (id == RG_TIME_LEFT) trip.seconds = first(g.getLongArrayByIndex(i), trip.seconds);
+			else if (id == RG_DESTINATION) {
+				String[] s = g.getStringArrayByIndex(i);
+				if (s != null && s.length > 0 && !(loading && "".equals(s[0]))) trip.to(s[0], stop != null);
+			}
+		}
+	}
+
+	/** What the trip is now, for the car. */
+	private static void tell() {
+		if (trip.between()) return;
+		final boolean charger = trip.charger();
+		final int meters = trip.meters;
+		final long seconds = trip.seconds;
+		Car.onMain(new Runnable() {
+			@Override
+			public void run() {
+				precond.route("Apple Maps", charger, meters, seconds);
+			}
+		});
+	}
+
+	/**
+	 * The car stops asking for the phone's route: the phone gave turn-by-turn up, and no update says so any more. The
+	 * same goes for a phone that is gone. The car would go on warming.
+	 */
+	public static void routeOver() {
+		try {
+			synchronized (trip) {
+				trip.clear();
+				tell();
+			}
+		} catch (Throwable t) {
+			Bus.warn("routeOver", t);
+		}
+	}
+
 	/** The server has a new link to a phone, not yet identified (0: none). */
 	public static void linked(long handle) {
 		try {
+			routeOver();
 			if (handle != 0 && Link.ready() && !Link.attach()) Bus.step("CarPlay: battery and range left out, this link is not as expected");
 		} catch (Throwable t) {
 			Bus.warn("linked", t);
@@ -135,6 +153,7 @@ public final class Ev {
 	public static void event(int what) {
 		try {
 			int asks = asks(what);
+			if (what == LINK_DEAD) routeOver();
 			if (what != IDENTIFIED && asks < 0 || !Link.ready()) return;
 			if (asks >= 0) Status.started(asks > 0);
 			else if (Link.refused()) {

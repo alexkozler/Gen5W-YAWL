@@ -23,6 +23,7 @@ public final class Iap2EvTests {
 		params();
 		status();
 		stops();
+		trip();
 		eq("route guidance wanted: preconditioning is on until switched off (no switch file here)", Boolean.TRUE, Ev.routeWanted(null));
 		eq("vehicle status events off the path ignored", true, ignored());
 		eq("asked for, not any more, the link gave up; one timeout and all else say nothing", "1 0 0 -1 -1 -1",
@@ -152,6 +153,46 @@ public final class Iap2EvTests {
 	}
 
 	/** Route updates: 22 what the stop is, 23 each of its plugs (0 type, 1 volts, 2 watts). */
+	/** The phone's states of a route, as an EV6's logs have them (NEMESIS's EV routing, pull request 20). */
+	private static void trip() {
+		Trip t = new Trip();
+		eq("no route yet", "- -1", says(t));
+		t.fast = true;
+		t.to("Fast Co", true);
+		t.meters = 9000;
+		eq("a route to a charger", "charger 9000", says(t, Trip.SET));
+		eq("a new way: still to it", "charger 9000", says(t, Trip.REROUTING));
+		eq("no route in between: what the car was told holds", "between 9000", says(t, Trip.NONE));
+		eq("loading: the same", "between 9000", says(t, Trip.LOADING));
+		eq("the new way is there, the charger still known", "charger 9000", says(t, Trip.SET));
+		eq("the route ends: at once, nothing is left", "- -1", says(t, Trip.NONE));
+		t.fast = true;
+		t.to("Fast Co", true);
+		says(t, Trip.SET, Trip.REROUTING, Trip.NONE);
+		t.clear();
+		eq("given up while it looked for a way (routeOver)", "- -1", says(t));
+		eq("and the next route's start is no new way", "- -1", says(t, Trip.LOADING, Trip.NONE));
+		t.fast = true;
+		t.to("Fast Co", true);
+		says(t, Trip.SET, Trip.REROUTING, Trip.NONE);
+		t.fast = false;
+		eq("the new way has no charger: over", "- -1", says(t, Trip.SET));
+		t.fast = true;
+		t.to("Home", false);
+		eq("another place, its charger not spoken of: none", "- -1", says(t, Trip.SET));
+		t.to("Electrify America", false);
+		eq("its name tells", "charger -1", says(t, Trip.SET));
+		eq("rerouting, then arrived: over", "- -1", says(t, Trip.REROUTING, Trip.ARRIVED));
+	}
+
+	private static String says(Trip t, int... states) {
+		for (int s : states) {
+			t.state = s;
+			t.updated();
+		}
+		return (t.charger() ? "charger " : t.between() ? "between " : "- ") + t.meters;
+	}
+
 	private static void stops() {
 		eq("a fast charger by its plug", true, Maps.fast(stop(1, plug(0, 0))));
 		eq("by its power", true, Maps.fast(stop(3, plug(8, 150000))));

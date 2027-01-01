@@ -72,16 +72,17 @@ final class Link {
 
 	/** What a session runs with, as the hooks in its app say; "" what is not known (yet). For the app's Status page. */
 	static final class Runs {
-		/** Android Auto: the version the phone was asked for ("" the factory library's own), and the one it answered with. */
-		final String asked, answered;
+		/** Android Auto: the version the phone was asked for ("" the factory library's own), the one it answered with, and the newer one it turned down before. */
+		final String asked, answered, refused;
 		/** The picture's format, 264 or 265. */
 		String picture = "";
 		/** 264 with the H.265 switch on: "version" too old a one, "phone" it went wrong with this one, "car" our part or the decoder is not there, "picked" by the phone. */
 		String not = "";
 
-		Runs(String asked, String answered) {
+		Runs(String asked, String answered, String refused) {
 			this.asked = asked;
 			this.answered = answered;
+			this.refused = refused;
 		}
 
 		private void picture(Args a) {
@@ -91,7 +92,7 @@ final class Link {
 
 		@Override
 		public String toString() {
-			return asked + ' ' + answered + ' ' + picture + ' ' + not;
+			return asked + ' ' + answered + ' ' + refused + ' ' + picture + ' ' + not;
 		}
 	}
 
@@ -104,7 +105,7 @@ final class Link {
 	private final Map<String, Phone> phones = new HashMap<String, Phone>();
 	private final Set<String> aaPhones = new HashSet<String>(); // phones seen in an AA session since start
 	private String cp, cpVia, aa, aaVia; // running sessions: phone, "usb" or "wifi"
-	private Runs cpRuns = new Runs("", ""), aaRuns = new Runs("", ""); // of those sessions; Android Auto's from the phone's first answer on
+	private Runs cpRuns = new Runs("", "", ""), aaRuns = new Runs("", "", ""); // of those sessions; Android Auto's from the phone's first answer on
 	private String aaSerial = ""; // the USB serial number of the phone with Android Auto on the cable
 	private String btKnows = ""; // the phone wireless Android Auto starts or runs on, as Bluetooth was told (B26)
 	private String lastCp; // the last phone with iAP2 over Bluetooth
@@ -180,7 +181,7 @@ final class Link {
 		else if (app.equals("proj")) proj(what, a);
 		else if (app.equals("dipo")) dipo(what, a);
 		else if (app.equals("gpm")) gpm(what, a);
-		if (what.equals("version")) aaRuns = new Runs(a.k("asked"), a.k("phone"));
+		if (what.equals("version")) aaRuns = new Runs(a.k("asked"), a.k("phone"), a.k("refused"));
 		else if (what.equals("picture")) (app.equals("dipo") ? cpRuns : aaRuns).picture(a);
 		if (what.equals("no-picture") && running() && app.equals(cp != null ? "dipo" : "gpm")) noPicture();
 		if (!shown().equals(before)) out.changed();
@@ -608,7 +609,7 @@ final class Link {
 		if (isCp) {
 			cp = addr;
 			cpVia = via;
-			cpRuns = new Runs("", "");
+			cpRuns = new Runs("", "", "");
 			p.waiting = false;
 			carPlayPhone(p);
 		} else {

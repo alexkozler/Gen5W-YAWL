@@ -21,6 +21,11 @@ final class Route {
 	long seconds = -1;
 	String shown, leftShown;
 	int scale = Turns.NO_SCALE, leftScale = Turns.NO_SCALE;
+	/** The next stop, the first of the destinations: its name, and the power in watts of the charger there (0: the phone names none). */
+	String stop;
+	int watts;
+	/** To that stop, -1 not known: meters and seconds. */
+	int stopMeters = -1, stopSeconds = -1;
 	/**
 	 * The phone gave this step a distance one can read. Until then its 0 means none yet: a route set while parked, or
 	 * a step just begun. What it says then is not always 0 meters, but its text is "0" (car, 2026-12-22).
@@ -40,7 +45,7 @@ final class Route {
 	}
 
 	private void step(Pb m) {
-		boolean first = true;
+		boolean first = true, next = true;
 		int wasType = type, wasExit = exit;
 		String wasRoad = road;
 		while (m.next()) {
@@ -78,14 +83,30 @@ final class Route {
 				}
 				if (type >= 21 && type <= 24) road = Turns.exit(cue, road); // off-ramps
 				else if (road == null) road = cue;
-			} else if (m.field == 2) { // the destinations: the last is where the route ends
-				for (Pb d = m.sub(); d.next();) if (d.field == 1) destination = name(d.text());
+			} else if (m.field == 2) { // the destinations, in order: the last is where the route ends
+				String name = null;
+				int power = 0;
+				for (Pb d = m.sub(); d.next();) {
+					if (d.field == 1) name = name(d.text());
+					else if (d.field == 2) for (Pb c = d.sub(); c.next();) if (c.field == 2) power = (int) c.value; // a charging station
+				}
+				if (name != null) destination = name;
+				if (next) next(name, power);
+				next = false;
 			}
 		}
 		if (type != wasType || exit != wasExit || (road == null ? wasRoad != null : !road.equals(wasRoad))) far = false;
 	}
 
+	/** The next stop. How far it is comes with the next message: until then a new one has no distance. */
+	private void next(String name, int power) {
+		if (power != watts || (name == null ? stop != null : !name.equals(stop))) stopMeters = stopSeconds = -1;
+		stop = name;
+		watts = power;
+	}
+
 	private void place(Pb m) {
+		boolean next = true;
 		while (m.next()) {
 			if (m.field == 1) {
 				for (Pb s = m.sub(); s.next();) {
@@ -119,6 +140,11 @@ final class Route {
 						else if (d.field == 3) leftScale = scale((int) d.value);
 					}
 				}
+				if (next) {
+					stopMeters = (int) left;
+					stopSeconds = (int) seconds;
+				}
+				next = false;
 			}
 		}
 	}

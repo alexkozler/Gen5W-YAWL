@@ -117,6 +117,7 @@ final class Rows extends BaseAdapter implements AdapterView.OnItemClickListener 
 		title.setTextColor(r.titleColor == 0 ? ink : color(r.titleColor));
 		value.setTextColor(color(r.valueColor == 0 ? R.color.sub : r.valueColor));
 		mark(v, R.id.row_box, r.box);
+		v.findViewById(R.id.row_box).setAlpha(r.off ? .4f : 1);
 		mark(v, R.id.row_radio, r.radio);
 		ImageView sign = (ImageView) v.findViewById(R.id.row_sign);
 		sign.setVisibility(r.more ? View.VISIBLE : View.GONE);

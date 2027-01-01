@@ -94,20 +94,21 @@ final class Words {
 			TETHER = " If the phone shares its internet over USB, that stops.";
 	private static final String NEXT = " is set in Settings and starts when the phone connects next.";
 
-	/** The version of Android Auto in use, and why it is not the chosen one. */
+	/** The version of Android Auto in use: the older of what the car asked for and what the phone has. */
 	private static String[] version(Map<String, String> s) {
-		String asked = get(s, "version-asked"), answered = get(s, "version-answered"), chosen = get(s, "version-chosen");
+		String asked = get(s, "version-asked"), answered = get(s, "version-answered"), refused = get(s, "version-refused"), why;
 		if (asked.length() == 0) {
-			return row("Android Auto version", "Settings has " + chosen + ", but YAWL could not change the car's Android Auto, so it asks for its own. "
-					+ "Logs has the reason.", "Factory", "warn");
+			return row("Android Auto version", "YAWL could not change the car's Android Auto, so it asks for its own. Logs has the reason.", "Factory", "warn");
 		}
-		boolean less = older(answered, asked);
-		String runs = less ? answered : asked;
-		if (!asked.equals(chosen)) return row("Android Auto version", chosen + NEXT, runs, "warn");
-		if (less) return row("Android Auto version", "The car asked for " + asked + ", but this phone only has " + answered + ".", runs, "warn");
-		// asked for a 1.x, a phone names no newer one that it has
-		return row("Android Auto version", "Set in Settings." + (older(asked, "2.0") || asked.equals(answered) ? ""
-				: " The phone could do " + answered + "."), runs, "good");
+		if (refused.length() > 0) why = "This phone turned " + refused + " down, so the car asks it for its own.";
+		else if (older(answered, asked)) why = "The newest this phone has. The car asks for " + asked + ".";
+		else why = "The newest the car asks for.";
+		return row("Android Auto version", why, runs(s), "good");
+	}
+
+	private static String runs(Map<String, String> s) {
+		String asked = get(s, "version-asked"), answered = get(s, "version-answered");
+		return older(answered, asked) ? answered : asked;
 	}
 
 	/** The format of the picture on the screen, and why it is not the chosen one. */
@@ -118,9 +119,9 @@ final class Words {
 		boolean h265 = is.equals("265");
 		String name = h265 ? "H.265" : "H.264";
 		if (h265 == wanted) return row("Picture format", "Set in Settings.", name, "good");
-		String why;
+		String why = noH265(s);
+		if (why != null && !h265) return row("Picture format", why, name, "good"); // as Settings has it
 		if (h265) why = "H.264" + NEXT;
-		else if (aa(s) && older(get(s, "version-chosen"), H265_FROM)) why = "H.265 is on in Settings, but needs Android Auto version " + H265_FROM + " or newer.";
 		else if (not.equals("phone")) why = "H.265 went wrong with this phone before, so it gets H.264. To try again, turn H.265 off and on in Settings.";
 		else if (not.equals("car")) why = "H.265 is on in Settings, but could not be set up in the car. Logs has the reason.";
 		else if (not.equals("picked")) why = "The car offered H.265, and the phone picked H.264.";
@@ -130,6 +131,12 @@ final class Words {
 
 	/** The first version of Android Auto with H.265. */
 	static final String H265_FROM = "6.0";
+
+	/** Why the phone that is here (s: the status) has no H.265 in Android Auto, so that its picture is H.264; null: it can have it. */
+	static String noH265(Map<String, String> s) {
+		String v = aa(s) ? runs(s) : "";
+		return older(v, H265_FROM) ? "This phone runs Android Auto " + v + ", which only has H.264. H.265 needs " + H265_FROM + " or newer." : null;
+	}
 
 	/** Whether version a ("5.1") comes before b. */
 	static boolean older(String a, String b) {
@@ -176,10 +183,6 @@ final class Words {
 			return new String[] {"Android Auto display size", "How big Android Auto draws everything. Lower fits more on the screen.",
 					"160", "67% (160 dpi)", "180", "75% (180 dpi)", "200", "83% (200 dpi)", "220", "92% (220 dpi)",
 					"factory", "Factory (240 dpi)", "260", "108% (260 dpi)", "280", "117% (280 dpi)"};
-		}
-		if (key.equals("aa.version")) {
-			return new String[] {"Android Auto version", "The version the car asks the phone for. YouTube and H.265 need 6.0 or newer.",
-					"1.6", "1.6", "4.3", "4.3", "5.1", "5.1", "6.0", "6.0", "6.2", "6.2"};
 		}
 		if (key.equals("aa.fps")) {
 			return new String[] {"Android Auto frame rate limit", "The most pictures a second the phone may send, not a promise. "

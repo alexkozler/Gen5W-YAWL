@@ -29,7 +29,7 @@ public final class Live implements Car.Watcher {
 	final Avg climate = new Avg(), other = new Avg();
 	public double outside = Double.NaN, battery = Double.NaN;
 	private int heater, drain = -1;
-	private boolean climateOn, climateSeen;
+	private boolean climateOn, climateSeen, warms;
 	private double usable;
 	private long saved;
 	private Runnable changed;
@@ -97,6 +97,12 @@ public final class Live implements Car.Watcher {
 		battery = batt;
 		if (!(Math.abs(out - outside) < 1)) outside = Math.round(out);
 		if (news && changed != null) changed.run();
+	}
+
+	/** Whether the car conditions its battery now, for the timeline: what came of our asking. One process says it. */
+	void warming(boolean on) {
+		if (on != warms && keeper) Bus.step(on ? "the car conditions its battery now" : "the car no longer conditions its battery");
+		warms = on;
 	}
 
 	/** The battery's usable energy, from the level and the energy left while the battery is above half. */

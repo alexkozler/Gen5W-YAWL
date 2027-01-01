@@ -165,11 +165,15 @@ public final class Car {
 				+ " climate=" + read(79);
 	}
 
-	/** The preconditioning request, as the factory navigation makes it for its own route. */
-	void precondition(boolean station, int flag, int type, int km, int minutes) {
-		if (station) hev.setBattCondEvStation(flag, type);
+	/** How far the charger on the route is, as the factory navigation says it for its own. The car keeps it until it is told anew. */
+	void toCharger(int km, int minutes) {
 		hev.setBattCondRouteDis(km);
 		hev.setBattCondRemainTime(minutes);
+	}
+
+	/** A charger is on the route, or none is any more. The car's service takes this back after 120 ms, so the distance goes first. */
+	void charger(int flag, int type) {
+		hev.setBattCondEvStation(flag, type);
 	}
 
 	/** Runs r on the main thread (now if already there). What it throws is noted, never passed on to the factory's loop. */

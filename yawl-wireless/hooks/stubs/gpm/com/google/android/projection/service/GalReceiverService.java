@@ -40,6 +40,25 @@ public class GalReceiverService extends Service {
 		throw new RuntimeException("stub");
 	}
 
+	/** The phone of the session that starts (its mode is set) or runs. */
+	public final void setGpmBtAddress(String addr) {
+		throw new RuntimeException("stub");
+	}
+
+	public final void setGpmDeviceName(String name) {
+		throw new RuntimeException("stub");
+	}
+
+	/** Another session was asked for and starts as soon as the one that runs is over. */
+	public final synchronized boolean isStartWaiting() {
+		throw new RuntimeException("stub");
+	}
+
+	/** Tells the projection app of the phone on the cable: one of these, that it is ready, of its name, that it is connected, connecting. */
+	public final void sendWiredConnectionInfoToPP(boolean ready, boolean info, boolean connected, boolean connecting) {
+		throw new RuntimeException("stub");
+	}
+
 	/** The phone the factory's retry after a lost wireless link is for; clear forgets it. */
 	public final void setWirelessReconnectAddress(String addr, boolean clear) {
 		throw new RuntimeException("stub");

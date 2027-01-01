@@ -13,7 +13,7 @@ One repository, two packages:
 
 A petrol or hybrid car needs only the first one.
 
-What came with 0.5.7 to 0.5.9 is marked *new* below.
+What came with 0.5.10 to 0.5.13 is marked *new* below.
 
 **Which car software it fits.** The car's settings show the software version; its last six digits count.
 
@@ -54,12 +54,13 @@ buttons, menus and Device Connections stay as they are.
 | Two phones on Bluetooth and an iPhone is tapped | nothing happens: the car keeps two at most | one of the two goes for it. The phone with hands-free stays, else the one that was on the screen |
 | A tapped iPhone that does not come | no word, and Android Auto is gone | a message says why, and Android Auto comes back |
 | An iPhone plugged in while Android Auto runs | CarPlay does not start | the car asks, with both names |
+| An Android phone plugged in for the first time while Android Auto runs over Wi-Fi, also the very phone that runs it | Android Auto starts over the cable at once, and the wireless one ends | *new* the car asks first, and Android Auto goes on over Wi-Fi meanwhile. After *No* the phone only charges, until it is turned on in Device Connections |
 | An iPhone plugged in while its own wireless CarPlay runs | the car waits for a second CarPlay, then cuts the USB port's power, and CarPlay ends | CarPlay goes on over Wi-Fi, and the cable charges |
 | From Wi-Fi to the cable | no sure way for an iPhone; for Android Auto, end it and pick the phone again | plug the phone in, then **Switch to cable** on YAWL's Status page |
 | An iPhone's cable comes out while Android Auto runs | the iPhone takes hands-free, and the car can call the Android phone over and over | hands-free goes back to the Android phone |
-| The hotspot goes away under CarPlay or Android Auto | for Android Auto one try 3 seconds after the phone is lost, then nothing | Android Auto starts again as soon as the hotspot is back. *new* So does CarPlay |
-| A phone is ready for Android Auto before the hotspot is, as after a slow start | the car forgets it: nothing happens until its Bluetooth is turned off and on, or it is picked in the car | *new* Android Auto starts as soon as the hotspot is there |
-| A phone drops off Bluetooth while another one is on the screen over Wi-Fi | the car calls it over and over, about 5 seconds each time, for as long as it stays away | *new* one call, then Bluetooth is free again; the phone can still be picked in Device Connections |
+| The hotspot goes away under CarPlay or Android Auto | for Android Auto one try 3 seconds after the phone is lost, then nothing | Android Auto starts again as soon as the hotspot is back. So does CarPlay |
+| A phone is ready for Android Auto before the hotspot is, as after a slow start | the car forgets it: nothing happens until its Bluetooth is turned off and on, or it is picked in the car | Android Auto starts as soon as the hotspot is there |
+| A phone drops off Bluetooth while another one is on the screen over Wi-Fi | the car calls it over and over, about 5 seconds each time, for as long as it stays away | one call, then Bluetooth is free again; the phone can still be picked in Device Connections |
 | Changing the driver profile | ends every session | a phone that is connected stays |
 | A USB stick, hub or keyboard | can keep wireless Android Auto from starting | does not matter |
 
@@ -67,7 +68,7 @@ buttons, menus and Device Connections stay as they are.
 
 - The car's hotspot is on from the start, and is looked at again when the car wakes up.
 - It comes back after Wi-Fi was used, and after the car's Wi-Fi settings were closed (a switch).
-- *new* Wi-Fi that was left on before a restart no longer takes its place. Some cars bring that back at a start, and there is only one radio for both. It goes off once then, and
+- Wi-Fi that was left on before a restart no longer takes its place. Some cars bring that back at a start, and there is only one radio for both. It goes off once then, and
   Wi-Fi you turn on later stays on (the same switch).
 - Its firewall lets in what CarPlay and Android Auto need, by rules of its own.
 - An iPhone that joined the hotspot without Bluetooth is called by the car.
@@ -79,10 +80,11 @@ buttons, menus and Device Connections stay as they are.
   car, instead of about 48 ms (H.264). If the chip does not play along, it goes back to Android's way by itself.
 - **The newest picture first.** In both, a picture that still waits for the screen gives way to a newer one, so less hangs behind the finger.
 - **H.265** for CarPlay and Android Auto (switches, on at first). The car can do it, but the factory never offers it. A phone it goes wrong with gets H.264 from
-  then on, and the car remembers that for each phone. CarPlay offers both, and the iPhone picks. Android Auto takes one format at a time, so a phone without H.265
-  leaves once and is offered H.264 when it comes back.
-- **Android Auto's version** can be chosen: 1.6, 4.3, 5.1, 6.0 or 6.2. The factory asks for 1.4; YAWL asks for 6.0 unless told otherwise. YouTube and H.265 need 6.0 or
-  newer.
+  then on, and the car remembers that for each phone. CarPlay offers both, and the iPhone picks. Android Auto takes one format at a time, so a phone with a new
+  Android Auto but without H.265 leaves once and is offered H.264 when it comes back.
+- **The newest Android Auto each phone has** *new*: the factory asks for 1.4, YAWL for 6.2, and every phone goes by the newest it has. A phone names its version before the
+  car offers it a picture, so one with an older Android Auto than 6.0 gets H.264 at once, without a failed try. A phone that turns 6.2 down is asked for its own version
+  from then on, until its Android Auto is updated. There is nothing to set; Status shows the version in use. YouTube and H.265 need 6.0 or newer.
 - **More pictures under way:** up to 6 instead of 4 before the phone waits for the car. This counts for versions older than 6.0.
 - **Video in step with its sound:** while parked, a video's picture in Android Auto waits for its sound, which has a longer way. A touch ends the wait
   at once, and maps, music and lists never wait. A slider over the video sets the rest (switches).
@@ -113,6 +115,7 @@ A switch, on at first. For CarPlay and Android Auto alike:
   half is a fork, a left turn onto a motorway is a left turn, and staying on past an exit is straight on. Without lanes, Maps' own word counts.
 - Distances in the car's own units, or always in kilometers or miles, and rounded to 5 or 10 if you like.
 - The car's own speed-limit and camera warnings stay (a switch).
+- While an iPhone works out a new way, its last arrow stays until the new one is there *new*.
 - The car's navigation leaves the cluster to the phone while the phone guides. When the route ends, the last arrow goes, the compass is right again, and there is no
   "Insert the SD card".
 - No "0 ft" at the start of a route.
@@ -125,7 +128,7 @@ titles and calls in CarPlay without a cable, and "connected" being missed after 
 
 ### The app
 
-- **Status:** the phone, the Android Auto version and picture format in use, and why they are not what you chose, if so. A button to reconnect the phone, and one to move it
+- **Status:** the phone, the Android Auto version and picture format in use, and why the format is not what you chose, if so. A button to reconnect the phone, and one to move it
   from Wi-Fi to the cable while it is plugged in.
 - **Settings:** all switches, below.
 - **Logs:** a timeline of every connection in plain words, and **Copy to USB**.
@@ -136,10 +139,9 @@ titles and calls in CarPlay without a cable, and "connected" being missed after 
 | Resume music in CarPlay | on | on, off |
 | CarPlay display size | factory | factory, 115, 125, 136, 150 % |
 | CarPlay picture in H.265 | on | on, off |
-| Android Auto version | 6.0 | 1.6, 4.3, 5.1, 6.0, 6.2 |
 | Android Auto display size | factory (240 dpi) | 160, 180, 200, 220, 240, 260, 280 dpi |
 | Android Auto frame rate limit | up to 60 | up to 60, up to 30 |
-| Android Auto picture in H.265 | on | on, off |
+| Android Auto picture in H.265 | on | on, off; greyed out *new* while a phone with an Android Auto older than 6.0 is connected |
 | Android Auto video with its sound | on | on, off, and a slider over the video |
 | Driver's side | same as the car | same as the car, left, right |
 | Turn-by-turn on the cluster and HUD | on | on, off |
@@ -162,8 +164,10 @@ The factory tells the phones nothing about the car's battery.
 - **Expert page:** your own figures where the car's do not fit (battery size, weight, charging power, heat pump), next to what the car says now.
 - **Learning from your drives:** how easily the car rolls, what climate and electronics draw, and the fast charging curve. It is worked out in the car from about one line a
   minute, never with places, and goes nowhere but into the figures above (a switch).
-- **Battery preconditioning** on the way to a fast charger that the phone routes to, only while the car is READY and its own setting for it is on. A
-  switch, on at first.
+- **Battery preconditioning** when the next stop is a fast charger, in Apple Maps and in Google Maps too *new*: the maps say how powerful the charger
+  is, and the car is asked to warm its battery from an hour before the charger on, told how far away it is, and told when it no longer is the next stop,
+  the route ends or the phone is gone. A new way to the same charger does not interrupt it. Only while the car is READY and its own setting for battery
+  conditioning is on. Google Maps' route comes only with turn-by-turn on in YAWL Wireless. A switch, on at first.
 - **Status** shows what the car tells about its battery now.
 
 | Setting | At first | Choices |
@@ -181,7 +185,6 @@ The factory tells the phones nothing about the car's battery.
 - **What the car tells the phone about driving** is passed on unchanged: YouTube and the like stay for the parked car only.
 - **Phones have their own limits.** A locked phone may send only about 30 pictures a second to Android Auto while its always-on display is on; that is set on
   the phone.
-- **An old Android Auto on the phone** may turn down version 6.0. YAWL does not go back by itself yet: choose 1.6 under Android Auto version.
 
 ## Install
 
@@ -243,10 +246,12 @@ comparison is still to be run for them.
 | + [cluster-icons](https://gen5w-garage.github.io/cluster-icons/) by gen5w-garage | none given | which pictures this cluster draws, each one filmed on a parked Ioniq 5 |
 | [asurada.wired-carplay-aa-tbt](https://github.com/asvrada/asurada.wired-carplay-aa-tbt) by asvrada, built on the one above | AGPL-3.0 | the message that takes the last arrow off the cluster when the phone's route ends, found and first tried on their own car |
 | [enhanced.projection](https://github.com/xwtk/enhanced.projection) (NEMESIS) | AGPL-3.0 | which switches and status an owner needs |
-| [projection.ev-routing](https://github.com/xwtk/projection.ev-routing) (NEMESIS, from E-GMP CarPlay EV Routing) | GPL-3.0 | the battery, plug and charging messages Apple Maps takes (it credits [evmaps](https://github.com/augard/evmaps) for part of their layout), and that updates have to stop when the iPhone's link has given up |
+| [projection.ev-routing](https://github.com/xwtk/projection.ev-routing) (NEMESIS, from E-GMP CarPlay EV Routing) | GPL-3.0 | the battery, plug and charging messages Apple Maps takes (it credits [evmaps](https://github.com/augard/evmaps) for part of their layout), that updates have to stop when the iPhone's link has given up, what an iPhone says while it works out a new way, and how far ahead of a charger the car takes the request |
 | [hmgapi-wireless-cp-aa](https://github.com/Open-HMG/hmgapi-wireless-cp-aa) (HMG-API) | AGPL-3.0 | the order in which wireless CarPlay starts, waiting longer for its picture, Now Playing and calls without a cable, several crashes to fix, and that Android Auto needs a new start once a lost hotspot is back |
 | [HMG-API](https://github.com/Open-HMG/HMG-API) | AGPL-3.0 | checking the hotspot again when the car wakes |
-| [projection-ev-routing](https://github.com/Open-HMG/projection-ev-routing) (HMG-API) and [egmp-aa-ev-feat](https://github.com/willemcvu/egmp-aa-ev-feat), which it grew from | AGPL-3.0; none given | the energy message Google Maps takes, what its numbers mean, and the one that gives Maps the dash's percent |
+| [projection-ev-routing](https://github.com/Open-HMG/projection-ev-routing) (HMG-API) and [egmp-aa-ev-feat](https://github.com/willemcvu/egmp-aa-ev-feat), which it grew from | AGPL-3.0; none given | the energy message Google Maps takes, what its numbers mean, the one that gives Maps the dash's percent, where Google Maps' route says how powerful a charger is, and how the car is asked to warm its battery |
+| + [gen5w-preconditioning](https://github.com/paytondevs/gen5w-preconditioning) (Launchpad) | GPL-3.0 | the order and the repeats with which the car takes that request, and how it ends |
+| + [gen5w-kilowatch](https://github.com/zpoon/gen5w-kilowatch) | AGPL-3.0 | the same, seen from another car |
 | [HMG Leafia Plus](https://github.com/VysseCodes/HMG-Leafia-Plus) | GPL-3.0 | keeping the car's speed-limit and camera warnings while the phone guides |
 | [gen5w-Evergreen](https://github.com/zpoon/gen5w-Evergreen) | GPL-3.0 | warming the battery only when the car's own setting for it is on, and drive logs on a stick |
 | [ccnc-gen5w](https://github.com/JacobPantuso/ccnc-gen5w) | MIT | opening CarPlay by itself |
@@ -255,7 +260,7 @@ comparison is still to be run for them.
 | + [hmg-aa-dpi](https://github.com/eliotwass/hmg-aa-dpi) by eliotwass, with a change by AwsomeFox | GPL-3.0 | that more pictures on their way make an older Android Auto smoother, measured in an Ioniq 5 |
 | [open-android-auto](https://github.com/mrmees/open-android-auto) | GPL-3.0 | names and versions of Android Auto's messages |
 | [steelbrain/carplay](https://github.com/steelbrain/carplay) | MIT | how a car asks an iPhone on its Wi-Fi to start CarPlay |
-| + [Open Headunit](https://github.com/andreknieriem/open-headunit) | AGPL-3.0 | which version a newer Android Auto wants to hear, and how it lists the formats of its picture |
+| + [Open Headunit](https://github.com/andreknieriem/open-headunit) | AGPL-3.0 | which version a newer Android Auto wants to hear, which versions of the phone's app answer with what, and how it lists the formats of its picture |
 | + [openautolink](https://github.com/mossyhub/openautolink) | GPL-3.0 | what a phone's error numbers mean, and that an iPhone sends H.265 without listing it |
 | + [openauto-prodigy](https://github.com/mrmees/openauto-prodigy) | GPL-3.0 | that a newer Android Auto takes one picture format for each screen |
 | + [playport](https://github.com/youcci/playport), [catplay](https://github.com/catplay-labs/catplay) and [cars](https://github.com/AdamEXu/cars) by AdamEXu | GPL-3.0; none given; GPL-3.0 | how a car tells an iPhone that it can show H.265 |

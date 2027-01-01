@@ -19,6 +19,7 @@ final class Nav {
 			public void onHandleBatteryInfoResp(int[] d) {
 				try {
 					if (d != null && d.length > 4 && d[0] > 0) live.temperatures(d[1], d[4] * 0.5 - 40);
+					if (d != null && d.length > 5) live.warming(d[5] == 1);
 				} catch (Throwable t) {
 					Bus.warn("battery packet", t);
 				}

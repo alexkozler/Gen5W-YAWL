@@ -1668,22 +1668,22 @@ public final class DaemonTests {
 		ev(l, "gpm.version phone=6.2 asked=6.0");
 		check(l.runs() == null, "runs: nor before the session is up");
 		ev(l, "proj.status addr=" + A + " type=aa via=wifi serial=- status=3 name=Pixel_9_Pro");
-		check(l.runs().toString().equals("6.0 6.2  ") && l.phoneName().equals("Pixel 9 Pro"), "runs: the version and the phone's name: " + l.runs() + l.phoneName());
+		check(l.runs().toString().equals("6.0 6.2   ") && l.phoneName().equals("Pixel 9 Pro"), "runs: the version and the phone's name: " + l.runs() + l.phoneName());
 		int n = o.changes;
 		ev(l, "gpm.picture is=264 not=phone");
-		check(l.runs().toString().equals("6.0 6.2 264 phone") && o.changes == n + 1, "runs: the picture, and STATE told");
+		check(l.runs().toString().equals("6.0 6.2  264 phone") && o.changes == n + 1, "runs: the picture, and STATE told");
 		ev(l, "gpm.picture is=264 not=phone");
 		check(o.changes == n + 1, "runs: the same again is no news");
 		ev(l, "gpm.version phone=6.2 asked=6.2");
 		ev(l, "proj.status addr=" + A + " type=aa via=wifi serial=- status=4 name=-");
 		check(l.runs() == null && l.phoneName().isEmpty(), "runs: over");
 		ev(l, "proj.status addr=" + A + " type=aa via=wifi serial=- status=3 name=-");
-		check(l.runs().toString().equals("6.2 6.2  ") && l.phoneName().equals("Pixel 9 Pro"), "runs: the next one was quicker than the last one's end; no name: the one known");
+		check(l.runs().toString().equals("6.2 6.2   ") && l.phoneName().equals("Pixel 9 Pro"), "runs: the next one was quicker than the last one's end; no name: the one known");
 		ev(l, "proj.status addr=" + A + " type=aa via=wifi serial=- status=4");
 		ev(l, "dipo.session-started via=wireless addr=" + B);
 		ev(l, "dipo.picture is=265");
 		ev(l, "proj.status addr=" + B + " type=cp via=wifi serial=- status=3 name=Alex's_phone");
-		check(l.runs().toString().equals("  265 ") && l.phoneName().equals("Alex's phone"), "runs: CarPlay, reported by both apps");
+		check(l.runs().toString().equals("   265 ") && l.phoneName().equals("Alex's phone"), "runs: CarPlay, reported by both apps");
 		ev(l, "dipo.session-ended via=wireless addr=" + B + " by=phone iap2=down");
 		ev(l, "dipo.session-started via=wireless addr=" + B);
 		check(l.runs().picture.isEmpty(), "runs: the next session has no picture yet");
@@ -1762,16 +1762,22 @@ public final class DaemonTests {
 		check(Lg.read(f).endsWith("aa ? wait\n"), "phones: nobody in particular is never bad");
 		p.load(true);
 		check(!Lg.read(f).contains("?"), "phones: and forgotten at the next start");
+		check(p.say("asks 1.5 " + B) == null && p.say("asks 1.6 " + B) == null && Lg.read(f).endsWith("\nasks " + B + " 1.6\n") && !Lg.read(f).contains("1.5"),
+				"phones: one that turned a version down and named its own: the last counts");
 		p.turned("aa");
-		check(Lg.read(f).equals("version 1\ncp " + A + " once\n"), "phones: a switch turned forgets its phones only: " + Lg.read(f));
-		for (String s : new String[] {"", "aa", "aa bad", "xx bad " + A, "aa once " + A, "aa bad " + A + " more"}) {
+		check(Lg.read(f).equals("version 1\ncp " + A + " once\nasks " + B + " 1.6\n"), "phones: a switch turned forgets its phones only: " + Lg.read(f));
+		p = new Phones(f.getPath(), "1");
+		p.load(true);
+		check(Lg.read(f).endsWith("\nasks " + B + " 1.6\n"), "phones: the version stays over a start");
+		check(p.say("asks none " + B) == null && Lg.read(f).equals("version 1\ncp " + A + " once\n"), "phones: it has a newer one now");
+		for (String s : new String[] {"", "aa", "aa bad", "xx bad " + A, "aa once " + A, "aa bad " + A + " more", "asks " + A, "asks bad " + A, "asks 6 " + A, "aa 1.5 " + A, "aa none " + A}) {
 			check(p.say(s) != null, "phones: not a line of it: " + s);
 		}
 		for (int i = 0; i < 100; i++) p.say("aa bad PHONE" + i);
 		check(Lg.read(f).split("\n").length == 41 && Lg.read(f).endsWith("PHONE99 bad\n"), "phones: the last 40");
 		new Phones(f.getPath(), "2").load(false);
 		check(Lg.read(f).equals("version 2\n"), "phones: another version of ours starts anew");
-		Lg.overwrite(f, "version 2\nnonsense\naa x\naa " + A + " maybe\naa " + A + " good\n");
+		Lg.overwrite(f, "version 2\nnonsense\naa x\naa " + A + " maybe\nasks " + A + " good\naa " + A + " 1.5\naa " + A + " good\n");
 		new Phones(f.getPath(), "2").load(false);
 		check(Lg.read(f).equals("version 2\naa " + A + " good\n"), "phones: what is not a line of it goes");
 		f.delete();

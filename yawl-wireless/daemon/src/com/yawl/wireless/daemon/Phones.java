@@ -16,10 +16,11 @@ import java.util.List;
  *   once  that was so before this start. It is offered H.265 again; if that goes wrong too, the phone is bad.
  * The switch turned off or on forgets its phones: that is how one gets another try. So does another version of ours,
  * which may offer it in another way.
+ * And "asks <id> <version>": the phone turned down the version of Android Auto that the car asked for and named this one.
  */
 final class Phones {
 	static final String GOOD = "good", BAD = "bad", WAIT = "wait";
-	private static final String ONCE = "once";
+	private static final String ONCE = "once", ASKS = "asks", NONE = "none";
 	/** A phone the car does not know by anything: never more than wait. */
 	static final String NOBODY = "?";
 	private static final int MOST = 40;
@@ -40,7 +41,8 @@ final class Phones {
 		String[] lines = text.split("\n");
 		for (String l : lines) {
 			String[] w = l.split(" ");
-			if (!lines[0].equals(version) || w.length != 3 || !app(w[0]) || !how(w[2]) && !w[2].equals(ONCE)) continue;
+			if (!lines[0].equals(version) || w.length != 3) continue;
+			if (w[0].equals(ASKS) ? !number(w[2]) : !app(w[0]) || !how(w[2]) && !w[2].equals(ONCE)) continue;
 			if (fresh && w[2].equals(WAIT)) w[2] = ONCE;
 			if (!w[2].equals(ONCE) || !w[1].equals(NOBODY)) phones.add(w);
 		}
@@ -55,23 +57,31 @@ final class Phones {
 		return s.equals(GOOD) || s.equals(BAD) || s.equals(WAIT);
 	}
 
+	private static boolean number(String s) {
+		return s.matches("\\d+\\.\\d+");
+	}
+
 	private String[] find(String app, String id) {
 		for (String[] p : phones) if (p[0].equals(app) && p[1].equals(id)) return p;
 		return null;
 	}
 
-	/** "<app> <good|bad|wait> <id>" from a hook; wait: it went wrong, but not surely because of H.265. Null when kept, else why not. */
+	/**
+	 * "<app> <good|bad|wait> <id>" from a hook; wait: it went wrong, but not surely because of H.265. Or "asks <version|none> <id>".
+	 * Null when kept, else why not.
+	 */
 	String say(String line) {
 		String[] w = line.trim().split(" +");
-		if (w.length != 3 || !app(w[0]) || !how(w[1])) return "h265 takes <aa|cp> <good|bad|wait> <id>";
+		boolean asks = w.length == 3 && w[0].equals(ASKS) && (number(w[1]) || w[1].equals(NONE));
+		if (!asks && (w.length != 3 || !app(w[0]) || !how(w[1]))) return "h265 takes <aa|cp> <good|bad|wait> <id>, or asks <version|none> <id>";
 		String how = w[1];
 		String[] was = find(w[0], w[2]);
 		if (was != null) phones.remove(was);
-		if (!how.equals(GOOD)) {
+		if (!asks && !how.equals(GOOD)) {
 			if (w[2].equals(NOBODY) || was != null && was[2].equals(GOOD)) how = WAIT;
 			else if (was != null && (was[2].equals(ONCE) || was[2].equals(BAD))) how = BAD;
 		}
-		phones.add(new String[] {w[0], w[2], how});
+		if (!how.equals(NONE)) phones.add(new String[] {w[0], w[2], how});
 		if (phones.size() > MOST) phones.remove(0);
 		return save() ? null : "could not write " + file;
 	}

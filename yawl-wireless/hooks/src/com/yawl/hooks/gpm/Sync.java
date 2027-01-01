@@ -16,7 +16,7 @@ import com.yawl.hooks.Yawl;
  * correct it (aa.sync.ms) with a slider over the video (Adjust), which our app asks for (aa.sync.adjust).
  * Once in place, the same native part also lets the factory's sound threads rest while they have nothing to play:
  * they keep a processor core busy for as long as a stream is open.
- * And it knows whether the phone will take a finer voice (voice()) and whether the library asks for the version we name (asks()), and has a
+ * And it knows whether the phone will take a finer voice (voice()) and whether the library asks for the version we name (Version), and has a
  * decoder of its own for the picture (chip()).
  */
 final class Sync {
@@ -50,8 +50,6 @@ final class Sync {
 	/** What the slider says, until the setting says the same; null: the setting counts. */
 	private static Integer mine;
 	private static boolean sliding;
-	/** The version that the next phone is asked for, its first number. */
-	private static int major = 6;
 	/** The answers to the car's pings, for one line: how many, their sum, the quickest and the slowest (ms). */
 	private static int pings, sum, least, most;
 	/** The slider is asked for; it was closed for good, and the setting that asks for it is about to say so. */
@@ -71,8 +69,8 @@ final class Sync {
 
 	private Sync() {}
 
-	/** A phone (its id) answered: the library is loaded and its sound and picture are about to start. */
-	static synchronized void start(String phone) {
+	/** A phone (its id) answered, and this version holds (its first number): the library is loaded and its sound and picture are about to start. */
+	static synchronized void start(String phone, int major) {
 		if (!ready()) {
 			Format.stock();
 			return;
@@ -82,12 +80,6 @@ final class Sync {
 		apply();
 		Yawl.bus().removeCallbacks(look);
 		Yawl.bus().postDelayed(look, EVERY);
-	}
-
-	/** The library in this process takes the version from us, and asks the next phone for this one (its first number). */
-	static synchronized boolean asks(int first) {
-		major = first;
-		return ready();
 	}
 
 	/** One of the car's pings came back after so many ms. A line a minute. */
@@ -107,12 +99,12 @@ final class Sync {
 	/**
 	 * The rate (Hz) at which the car takes the voices of navigation and the Assistant: 48000 in place of the factory's
 	 * 16000, which leaves out every tone above 8 kHz. The car's music and CarPlay's voices have 48000 already. A phone sends it
-	 * from version 1.6 of the protocol on. The factory's library asks for an older one and the one we changed for a newer, and
+	 * from version 1.6 of the protocol on. The factory's library asks for an older one and the one we changed for the phone's (version), and
 	 * our native part fits only that one (ready). One rate, not both: the car's player takes the last one offered,
 	 * whatever the phone picks.
 	 */
-	static synchronized int voice(int stock) {
-		int hz = ready() ? 48000 : stock;
+	static synchronized int voice(int stock, int version) {
+		int hz = version >= Version.FINER_VOICE && ready() ? 48000 : stock;
 		if (hz != voice) Yawl.step(SRC, "voices of navigation and the Assistant at " + hz + " Hz" + (hz == stock ? ", as the factory has it" : " instead of " + stock));
 		return voice = hz;
 	}
@@ -233,7 +225,8 @@ final class Sync {
 	}
 
 	/** In place and fit for this library; tried once per process. */
-	private static boolean ready() {
+	/** Our native part is there, in the library it was made for. */
+	static synchronized boolean ready() {
 		if (ready != null) return ready;
 		String why;
 		try {

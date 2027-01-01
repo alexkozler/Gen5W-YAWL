@@ -1473,7 +1473,7 @@ N Lcom/yawl/hooks/H265$1; com/yawl/hooks/H265$1.smali 126
         }
     .end annotation
 
-    .line 52
+    .line 53
     iput-object p1, p0, Lcom/yawl/hooks/H265$1;->val$app:Ljava/lang/String;
 
     iput-object p2, p0, Lcom/yawl/hooks/H265$1;->val$id:Ljava/lang/String;
@@ -1488,12 +1488,12 @@ N Lcom/yawl/hooks/H265$1; com/yawl/hooks/H265$1.smali 126
 .method public run()V
     .registers 5
 
-    .line 55
+    .line 56
     const-class v0, Lcom/yawl/hooks/H265;
 
     monitor-enter v0
 
-    .line 56
+    .line 57
     :try_start_3
     iget-object v1, p0, Lcom/yawl/hooks/H265$1;->val$app:Ljava/lang/String;
 
@@ -1504,7 +1504,7 @@ N Lcom/yawl/hooks/H265$1; com/yawl/hooks/H265$1.smali 126
 
     move-result-object v1
 
-    .line 57
+    .line 58
     const-string v2, "bad"
 
     invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1549,7 +1549,7 @@ N Lcom/yawl/hooks/H265$1; com/yawl/hooks/H265$1.smali 126
 
     invoke-interface {v1, v2}, Ljava/util/Set;->remove(Ljava/lang/Object;)Z
 
-    .line 58
+    .line 59
     :cond_3a
     monitor-exit v0
 
@@ -1565,7 +1565,7 @@ N Lcom/yawl/hooks/H265$1; com/yawl/hooks/H265$1.smali 126
     throw v1
 .end method
 
-N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
+N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 631
 .class public final Lcom/yawl/hooks/H265;
 .super Ljava/lang/Object;
 .source "H265.java"
@@ -1591,7 +1591,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 .method static constructor <clinit>()V
     .registers 1
 
-    .line 20
+    .line 21
     new-instance v0, Ljava/util/HashSet;
 
     invoke-direct {v0}, Ljava/util/HashSet;-><init>()V
@@ -1604,7 +1604,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 .method private constructor <init>()V
     .registers 1
 
-    .line 22
+    .line 23
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
@@ -1613,7 +1613,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 .method static synthetic access$000(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
     .registers 2
 
-    .line 15
+    .line 16
     invoke-static {p0, p1}, Lcom/yawl/hooks/H265;->how(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p0
@@ -1624,7 +1624,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 .method static synthetic access$100()Ljava/util/Set;
     .registers 1
 
-    .line 15
+    .line 16
     sget-object v0, Lcom/yawl/hooks/H265;->untold:Ljava/util/Set;
 
     return-object v0
@@ -1639,7 +1639,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 
     monitor-enter v1
 
-    .line 50
+    .line 51
     :try_start_5
     sget-object v2, Lcom/yawl/hooks/H265;->untold:Ljava/util/Set;
 
@@ -1661,7 +1661,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 
     invoke-interface {v2, v3}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
 
-    .line 51
+    .line 52
     new-instance v2, Ljava/lang/StringBuilder;
 
     invoke-direct {v2, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
@@ -1688,7 +1688,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 
     invoke-static {p2}, Lcom/yawl/hooks/Yawl;->send(Ljava/lang/String;)V
 
-    .line 52
+    .line 53
     invoke-static {}, Lcom/yawl/hooks/Yawl;->bus()Landroid/os/Handler;
 
     move-result-object p2
@@ -1701,7 +1701,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
     :try_end_46
     .catchall {:try_start_5 .. :try_end_46} :catchall_48
 
-    .line 61
+    .line 62
     monitor-exit v1
 
     return-void
@@ -1720,7 +1720,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 .method public static fine(Ljava/lang/String;Ljava/lang/String;)Z
     .registers 3
 
-    .line 40
+    .line 41
     const-string v0, "good"
 
     invoke-static {p0, p1}, Lcom/yawl/hooks/H265;->how(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
@@ -1737,7 +1737,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 .method public static good(Ljava/lang/String;Ljava/lang/String;)V
     .registers 4
 
-    .line 45
+    .line 46
     const-string v0, "?"
 
     invoke-virtual {p1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1781,7 +1781,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 
     const/4 v0, 0x0
 
-    .line 72
+    .line 83
     :try_start_1
     new-instance v1, Ljava/io/BufferedReader;
 
@@ -1802,7 +1802,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
     .catch Ljava/io/IOException; {:try_start_1 .. :try_end_14} :catch_4d
     .catchall {:try_start_1 .. :try_end_14} :catchall_46
 
-    .line 73
+    .line 84
     :cond_14
     :try_start_14
     invoke-virtual {v1}, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
@@ -1811,14 +1811,14 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 
     if-eqz v2, :cond_3d
 
-    .line 74
+    .line 85
     const-string v3, " "
 
     invoke-virtual {v2, v3}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
 
     move-result-object v2
 
-    .line 75
+    .line 86
     array-length v3, v2
 
     const/4 v4, 0x3
@@ -1852,7 +1852,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
     .catch Ljava/io/IOException; {:try_start_14 .. :try_end_39} :catch_44
     .catchall {:try_start_14 .. :try_end_39} :catchall_41
 
-    .line 81
+    .line 92
     :try_start_39
     invoke-virtual {v1}, Ljava/io/BufferedReader;->close()V
     :try_end_3c
@@ -1893,7 +1893,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
     :try_end_4c
     .catch Ljava/io/IOException; {:try_start_49 .. :try_end_4c} :catch_4c
 
-    .line 85
+    .line 96
     :catch_4c
     :cond_4c
     throw p0
@@ -1919,7 +1919,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 
     if-nez p0, :cond_5
 
-    .line 26
+    .line 27
     const-string p0, ""
 
     goto :goto_9
@@ -1929,7 +1929,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 
     move-result-object p0
 
-    .line 27
+    .line 28
     :goto_9
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
@@ -1964,13 +1964,13 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 
     monitor-enter v0
 
-    .line 32
+    .line 33
     :try_start_3
     invoke-static {p0, p1}, Lcom/yawl/hooks/H265;->how(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v1
 
-    .line 33
+    .line 34
     const-string v2, "bad"
 
     invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -1987,7 +1987,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 
     return-object p0
 
-    .line 34
+    .line 35
     :cond_13
     :try_start_13
     const-string v2, "wait"
@@ -2026,7 +2026,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 
     goto :goto_3b
 
-    .line 35
+    .line 36
     :cond_38
     monitor-exit v0
 
@@ -2034,7 +2034,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 
     return-object p0
 
-    .line 34
+    .line 35
     :cond_3b
     :goto_3b
     :try_start_3b
@@ -2064,7 +2064,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 
     monitor-enter v0
 
-    .line 65
+    .line 76
     :try_start_3
     sget-object v1, Lcom/yawl/hooks/H265;->untold:Ljava/util/Set;
 
@@ -2120,7 +2120,7 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 
     goto :goto_13
 
-    .line 66
+    .line 77
     :cond_36
     monitor-exit v0
 
@@ -2141,6 +2141,60 @@ N Lcom/yawl/hooks/H265; com/yawl/hooks/H265.smali 577
 
     :goto_3c
     goto :goto_3b
+.end method
+
+.method public static version(Ljava/lang/String;)Ljava/lang/String;
+    .registers 2
+
+    .line 66
+    const-string v0, "asks"
+
+    invoke-static {v0, p0}, Lcom/yawl/hooks/H265;->how(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+.method public static version(Ljava/lang/String;Ljava/lang/String;)V
+    .registers 4
+
+    .line 71
+    const-string v0, "?"
+
+    invoke-virtual {p0, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_25
+
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    const-string v1, "h265 asks "
+
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    if-nez p1, :cond_13
+
+    const-string p1, "none"
+
+    :cond_13
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const/16 p1, 0x20
+
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-static {p0}, Lcom/yawl/hooks/Yawl;->send(Ljava/lang/String;)V
+
+    :cond_25
+    return-void
 .end method
 
 N Lcom/yawl/hooks/Turns; com/yawl/hooks/Turns.smali 1335
@@ -12393,7 +12447,7 @@ N Lcom/yawl/hooks/dipo/Format; com/yawl/hooks/dipo/Format.smali 1341
     return-void
 .end method
 
-N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
+N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 1070
 .class final Lcom/yawl/hooks/dipo/Guidance;
 .super Ljava/lang/Object;
 .source "Guidance.java"
@@ -12419,6 +12473,8 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 .field private static final NO_ROUTE:I = 0x0
 
 .field private static final PROCEED_TO_ROUTE:I = 0x6
+
+.field private static final REROUTING:I = 0x5
 
 .field private static final RG_CURRENT:I = 0xd
 
@@ -12459,6 +12515,8 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 .field private leftUnits:I
 
 .field private meters:J
+
+.field private rerouting:Z
 
 .field private final roads:Ljava/util/Map;
     .annotation system Ldalvik/annotation/Signature;
@@ -12522,27 +12580,72 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     const/4 v0, -0x1
 
-    .line 31
+    .line 33
     iput v0, p0, Lcom/yawl/hooks/dipo/Guidance;->state:I
 
-    .line 32
+    .line 34
     iput v0, p0, Lcom/yawl/hooks/dipo/Guidance;->current:I
 
     const-wide/16 v1, -0x1
 
-    .line 33
+    .line 35
     iput-wide v1, p0, Lcom/yawl/hooks/dipo/Guidance;->meters:J
 
-    .line 35
+    .line 37
     iput v0, p0, Lcom/yawl/hooks/dipo/Guidance;->units:I
 
-    .line 38
+    .line 40
     iput-wide v1, p0, Lcom/yawl/hooks/dipo/Guidance;->left:J
 
     iput-wide v1, p0, Lcom/yawl/hooks/dipo/Guidance;->seconds:J
 
-    .line 40
+    .line 42
     iput v0, p0, Lcom/yawl/hooks/dipo/Guidance;->leftUnits:I
+
+    return-void
+.end method
+
+.method private forget()V
+    .registers 3
+
+    .line 172
+    iget-object v0, p0, Lcom/yawl/hooks/dipo/Guidance;->turns:Ljava/util/Map;
+
+    invoke-interface {v0}, Ljava/util/Map;->clear()V
+
+    .line 173
+    iget-object v0, p0, Lcom/yawl/hooks/dipo/Guidance;->roads:Ljava/util/Map;
+
+    invoke-interface {v0}, Ljava/util/Map;->clear()V
+
+    const/4 v0, -0x1
+
+    .line 174
+    iput v0, p0, Lcom/yawl/hooks/dipo/Guidance;->leftUnits:I
+
+    iput v0, p0, Lcom/yawl/hooks/dipo/Guidance;->units:I
+
+    iput v0, p0, Lcom/yawl/hooks/dipo/Guidance;->current:I
+
+    iput v0, p0, Lcom/yawl/hooks/dipo/Guidance;->state:I
+
+    const-wide/16 v0, -0x1
+
+    .line 175
+    iput-wide v0, p0, Lcom/yawl/hooks/dipo/Guidance;->seconds:J
+
+    iput-wide v0, p0, Lcom/yawl/hooks/dipo/Guidance;->left:J
+
+    iput-wide v0, p0, Lcom/yawl/hooks/dipo/Guidance;->meters:J
+
+    const/4 v0, 0x0
+
+    .line 176
+    iput-object v0, p0, Lcom/yawl/hooks/dipo/Guidance;->dest:Ljava/lang/String;
+
+    iput-object v0, p0, Lcom/yawl/hooks/dipo/Guidance;->leftShown:Ljava/lang/String;
+
+    iput-object v0, p0, Lcom/yawl/hooks/dipo/Guidance;->shown:Ljava/lang/String;
 
     return-void
 .end method
@@ -12554,7 +12657,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     monitor-enter v0
 
-    .line 43
+    .line 45
     :try_start_3
     sget-object v1, Lcom/yawl/hooks/dipo/Guidance;->one:Lcom/yawl/hooks/dipo/Guidance;
 
@@ -12566,7 +12669,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     sput-object v1, Lcom/yawl/hooks/dipo/Guidance;->one:Lcom/yawl/hooks/dipo/Guidance;
 
-    .line 44
+    .line 46
     :cond_e
     sget-object v1, Lcom/yawl/hooks/dipo/Guidance;->one:Lcom/yawl/hooks/dipo/Guidance;
     :try_end_10
@@ -12587,6 +12690,36 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
     throw v1
 .end method
 
+.method private guides()Z
+    .registers 4
+
+    .line 148
+    iget v0, p0, Lcom/yawl/hooks/dipo/Guidance;->state:I
+
+    const/4 v1, 0x1
+
+    if-eq v0, v1, :cond_e
+
+    const/4 v2, 0x2
+
+    if-eq v0, v2, :cond_e
+
+    const/4 v2, 0x6
+
+    if-ne v0, v2, :cond_c
+
+    goto :goto_e
+
+    :cond_c
+    const/4 v0, 0x0
+
+    return v0
+
+    :cond_e
+    :goto_e
+    return v1
+.end method
+
 .method private maneuver(Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;)V
     .registers 18
 
@@ -12594,7 +12727,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     move-object/from16 v1, p1
 
-    .line 105
+    .line 109
     invoke-virtual {v1}, Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;->getItemCnt()I
 
     move-result v2
@@ -12624,7 +12757,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
     :goto_13
     if-ge v6, v2, :cond_66
 
-    .line 106
+    .line 110
     invoke-virtual {v1, v6}, Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;->getItemId(I)I
 
     move-result v15
@@ -12659,7 +12792,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     goto :goto_41
 
-    .line 126
+    .line 130
     :cond_32
     invoke-virtual {v1, v6}, Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;->getIntArrayByIndex(I)[I
 
@@ -12667,12 +12800,12 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     if-eqz v3, :cond_41
 
-    .line 127
+    .line 131
     array-length v15, v3
 
     if-lez v15, :cond_41
 
-    .line 128
+    .line 132
     aget v3, v3, v4
 
     int-to-short v11, v3
@@ -12689,7 +12822,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     goto :goto_63
 
-    .line 123
+    .line 127
     :cond_43
     invoke-static {v1, v6, v4}, Lcom/yawl/hooks/dipo/Guidance;->num(Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;II)I
 
@@ -12697,7 +12830,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     goto :goto_41
 
-    .line 120
+    .line 124
     :cond_48
     invoke-static {v1, v6, v4}, Lcom/yawl/hooks/dipo/Guidance;->num(Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;II)I
 
@@ -12705,7 +12838,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     goto :goto_41
 
-    .line 117
+    .line 121
     :cond_4d
     invoke-static {v1, v6, v5}, Lcom/yawl/hooks/dipo/Guidance;->text(Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;ILjava/lang/String;)Ljava/lang/String;
 
@@ -12716,7 +12849,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
     :cond_52
     const/4 v3, -0x1
 
-    .line 114
+    .line 118
     invoke-static {v1, v6, v3}, Lcom/yawl/hooks/dipo/Guidance;->num(Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;II)I
 
     move-result v8
@@ -12726,7 +12859,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
     :cond_58
     const/4 v3, -0x1
 
-    .line 111
+    .line 115
     invoke-static {v1, v6, v5}, Lcom/yawl/hooks/dipo/Guidance;->text(Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;ILjava/lang/String;)Ljava/lang/String;
 
     move-result-object v13
@@ -12736,7 +12869,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
     :cond_5e
     const/4 v3, -0x1
 
-    .line 108
+    .line 112
     invoke-static {v1, v6, v3}, Lcom/yawl/hooks/dipo/Guidance;->num(Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;II)I
 
     move-result v7
@@ -12753,7 +12886,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     goto :goto_8e
 
-    .line 137
+    .line 141
     :cond_6b
     iget-object v1, v0, Lcom/yawl/hooks/dipo/Guidance;->turns:Ljava/util/Map;
 
@@ -12767,14 +12900,14 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     invoke-interface {v1, v2, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 138
+    .line 142
     invoke-static {v8, v13, v14}, Lcom/yawl/hooks/dipo/Maneuvers;->label(ILjava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v1
 
     if-eqz v1, :cond_87
 
-    .line 139
+    .line 143
     iget-object v2, v0, Lcom/yawl/hooks/dipo/Guidance;->roads:Ljava/util/Map;
 
     invoke-static {v7}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
@@ -12783,7 +12916,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     invoke-interface {v2, v3, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
-    .line 140
+    .line 144
     :cond_87
     iget v1, v0, Lcom/yawl/hooks/dipo/Guidance;->current:I
 
@@ -12799,14 +12932,14 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 .method private static meters(Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;IJ)J
     .registers 4
 
-    .line 168
+    .line 181
     invoke-virtual {p0, p1}, Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;->getIntArrayByIndex(I)[I
 
     move-result-object p0
 
     if-eqz p0, :cond_14
 
-    .line 169
+    .line 182
     array-length p1, p0
 
     if-lez p1, :cond_14
@@ -12830,14 +12963,14 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 .method private static num(Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;II)I
     .registers 3
 
-    .line 173
+    .line 186
     invoke-virtual {p0, p1}, Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;->getIntArrayByIndex(I)[I
 
     move-result-object p0
 
     if-eqz p0, :cond_d
 
-    .line 174
+    .line 187
     array-length p1, p0
 
     if-lez p1, :cond_d
@@ -12853,122 +12986,118 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 .end method
 
 .method private show()V
-    .registers 20
+    .registers 19
 
     move-object/from16 v0, p0
 
-    .line 144
-    iget v1, v0, Lcom/yawl/hooks/dipo/Guidance;->state:I
+    .line 152
+    invoke-direct {v0}, Lcom/yawl/hooks/dipo/Guidance;->guides()Z
 
-    const/4 v2, 0x2
+    move-result v1
 
-    const/4 v3, 0x1
+    if-nez v1, :cond_a
 
-    if-eq v1, v3, :cond_f
+    goto/16 :goto_8b
 
-    if-eq v1, v2, :cond_f
-
-    const/4 v4, 0x6
-
-    if-eq v1, v4, :cond_f
-
-    goto/16 :goto_90
-
-    .line 145
-    :cond_f
+    .line 153
+    :cond_a
     iget-object v1, v0, Lcom/yawl/hooks/dipo/Guidance;->cluster:Lcom/yawl/hooks/Cluster;
 
     invoke-static {}, Lcom/yawl/hooks/dipo/DipoHook;->context()Landroid/content/Context;
 
-    move-result-object v4
+    move-result-object v2
 
-    invoke-virtual {v1, v4}, Lcom/yawl/hooks/Cluster;->on(Landroid/content/Context;)Z
+    invoke-virtual {v1, v2}, Lcom/yawl/hooks/Cluster;->on(Landroid/content/Context;)Z
 
     move-result v1
 
-    if-nez v1, :cond_1c
+    if-nez v1, :cond_17
 
-    goto :goto_90
+    goto :goto_8b
 
-    .line 146
-    :cond_1c
+    .line 154
+    :cond_17
     iget-object v1, v0, Lcom/yawl/hooks/dipo/Guidance;->cluster:Lcom/yawl/hooks/Cluster;
 
-    iget-object v4, v0, Lcom/yawl/hooks/dipo/Guidance;->dest:Ljava/lang/String;
+    iget-object v2, v0, Lcom/yawl/hooks/dipo/Guidance;->dest:Ljava/lang/String;
 
-    invoke-virtual {v1, v4}, Lcom/yawl/hooks/Cluster;->destination(Ljava/lang/String;)V
+    invoke-virtual {v1, v2}, Lcom/yawl/hooks/Cluster;->destination(Ljava/lang/String;)V
 
-    .line 147
-    iget-object v5, v0, Lcom/yawl/hooks/dipo/Guidance;->cluster:Lcom/yawl/hooks/Cluster;
+    .line 155
+    iget-object v3, v0, Lcom/yawl/hooks/dipo/Guidance;->cluster:Lcom/yawl/hooks/Cluster;
 
-    iget-object v6, v0, Lcom/yawl/hooks/dipo/Guidance;->leftShown:Ljava/lang/String;
+    iget-object v4, v0, Lcom/yawl/hooks/dipo/Guidance;->leftShown:Ljava/lang/String;
 
     iget v1, v0, Lcom/yawl/hooks/dipo/Guidance;->leftUnits:I
 
     invoke-static {v1}, Lcom/yawl/hooks/dipo/Maneuvers;->scale(I)I
 
-    move-result v7
+    move-result v5
 
-    iget-wide v8, v0, Lcom/yawl/hooks/dipo/Guidance;->left:J
+    iget-wide v6, v0, Lcom/yawl/hooks/dipo/Guidance;->left:J
 
-    iget-wide v10, v0, Lcom/yawl/hooks/dipo/Guidance;->seconds:J
+    iget-wide v8, v0, Lcom/yawl/hooks/dipo/Guidance;->seconds:J
 
-    invoke-virtual/range {v5 .. v11}, Lcom/yawl/hooks/Cluster;->arrival(Ljava/lang/String;IJJ)V
+    invoke-virtual/range {v3 .. v9}, Lcom/yawl/hooks/Cluster;->arrival(Ljava/lang/String;IJJ)V
 
-    .line 148
+    .line 156
     iget-object v1, v0, Lcom/yawl/hooks/dipo/Guidance;->turns:Ljava/util/Map;
 
-    iget v4, v0, Lcom/yawl/hooks/dipo/Guidance;->current:I
+    iget v2, v0, Lcom/yawl/hooks/dipo/Guidance;->current:I
 
-    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
 
-    move-result-object v4
+    move-result-object v2
 
-    invoke-interface {v1, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-interface {v1, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v1
 
     check-cast v1, [I
 
-    .line 149
-    iget v4, v0, Lcom/yawl/hooks/dipo/Guidance;->state:I
+    .line 157
+    iget v2, v0, Lcom/yawl/hooks/dipo/Guidance;->state:I
 
-    if-ne v4, v2, :cond_58
+    const/4 v3, 0x2
 
-    .line 150
-    iget-object v5, v0, Lcom/yawl/hooks/dipo/Guidance;->cluster:Lcom/yawl/hooks/Cluster;
+    if-ne v2, v3, :cond_54
 
-    iget-object v7, v0, Lcom/yawl/hooks/dipo/Guidance;->shown:Ljava/lang/String;
+    .line 158
+    iget-object v4, v0, Lcom/yawl/hooks/dipo/Guidance;->cluster:Lcom/yawl/hooks/Cluster;
+
+    iget-object v6, v0, Lcom/yawl/hooks/dipo/Guidance;->shown:Ljava/lang/String;
 
     iget v1, v0, Lcom/yawl/hooks/dipo/Guidance;->units:I
 
     invoke-static {v1}, Lcom/yawl/hooks/dipo/Maneuvers;->scale(I)I
 
-    move-result v8
+    move-result v7
 
-    iget-wide v9, v0, Lcom/yawl/hooks/dipo/Guidance;->meters:J
+    iget-wide v8, v0, Lcom/yawl/hooks/dipo/Guidance;->meters:J
 
-    const/4 v11, 0x0
+    const/4 v10, 0x0
 
-    const/4 v6, 0x3
+    const/4 v5, 0x3
 
-    invoke-virtual/range {v5 .. v11}, Lcom/yawl/hooks/Cluster;->turn(ILjava/lang/String;IJLjava/lang/String;)V
+    invoke-virtual/range {v4 .. v10}, Lcom/yawl/hooks/Cluster;->turn(ILjava/lang/String;IJLjava/lang/String;)V
 
     return-void
 
-    :cond_58
-    if-eqz v1, :cond_90
+    :cond_54
+    if-eqz v1, :cond_8b
 
-    .line 152
-    iget-object v12, v0, Lcom/yawl/hooks/dipo/Guidance;->cluster:Lcom/yawl/hooks/Cluster;
+    .line 160
+    iget-object v11, v0, Lcom/yawl/hooks/dipo/Guidance;->cluster:Lcom/yawl/hooks/Cluster;
 
-    const/4 v4, 0x0
+    const/4 v2, 0x0
 
-    aget v5, v1, v4
+    aget v4, v1, v2
 
-    aget v6, v1, v3
+    const/4 v5, 0x1
 
-    aget v2, v1, v2
+    aget v6, v1, v5
+
+    aget v3, v1, v3
 
     const/4 v7, 0x3
 
@@ -12978,25 +13107,22 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     aget v1, v1, v8
 
-    if-ne v1, v3, :cond_6c
+    if-ne v1, v5, :cond_69
 
-    goto :goto_6d
+    const/4 v2, 0x1
 
-    :cond_6c
-    const/4 v3, 0x0
+    :cond_69
+    invoke-static {v4, v6, v3, v7, v2}, Lcom/yawl/hooks/dipo/Maneuvers;->icon(IIIIZ)I
 
-    :goto_6d
-    invoke-static {v5, v6, v2, v7, v3}, Lcom/yawl/hooks/dipo/Maneuvers;->icon(IIIIZ)I
+    move-result v12
 
-    move-result v13
-
-    iget-object v14, v0, Lcom/yawl/hooks/dipo/Guidance;->shown:Ljava/lang/String;
+    iget-object v13, v0, Lcom/yawl/hooks/dipo/Guidance;->shown:Ljava/lang/String;
 
     iget v1, v0, Lcom/yawl/hooks/dipo/Guidance;->units:I
 
     invoke-static {v1}, Lcom/yawl/hooks/dipo/Maneuvers;->scale(I)I
 
-    move-result v15
+    move-result v14
 
     iget-wide v1, v0, Lcom/yawl/hooks/dipo/Guidance;->meters:J
 
@@ -13012,30 +13138,30 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     move-result-object v3
 
-    move-object/from16 v18, v3
+    move-object/from16 v17, v3
 
-    check-cast v18, Ljava/lang/String;
+    check-cast v17, Ljava/lang/String;
 
-    move-wide/from16 v16, v1
+    move-wide v15, v1
 
-    invoke-virtual/range {v12 .. v18}, Lcom/yawl/hooks/Cluster;->turn(ILjava/lang/String;IJLjava/lang/String;)V
+    invoke-virtual/range {v11 .. v17}, Lcom/yawl/hooks/Cluster;->turn(ILjava/lang/String;IJLjava/lang/String;)V
 
-    :cond_90
-    :goto_90
+    :cond_8b
+    :goto_8b
     return-void
 .end method
 
 .method private static text(Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;ILjava/lang/String;)Ljava/lang/String;
     .registers 3
 
-    .line 178
+    .line 191
     invoke-virtual {p0, p1}, Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;->getStringArrayByIndex(I)[Ljava/lang/String;
 
     move-result-object p0
 
     if-eqz p0, :cond_d
 
-    .line 179
+    .line 192
     array-length p1, p0
 
     if-lez p1, :cond_d
@@ -13053,7 +13179,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 .method private update(Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;)V
     .registers 8
 
-    .line 57
+    .line 59
     invoke-virtual {p1}, Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;->getItemCnt()I
 
     move-result v0
@@ -13063,26 +13189,26 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
     const/4 v2, 0x0
 
     :goto_6
+    const/4 v3, 0x1
+
     if-ge v2, v0, :cond_77
 
-    .line 58
+    .line 60
     invoke-virtual {p1, v2}, Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;->getItemId(I)I
 
-    move-result v3
+    move-result v4
 
-    const/4 v4, 0x1
+    if-eq v4, v3, :cond_6c
 
-    if-eq v3, v4, :cond_6c
+    const/4 v3, 0x4
 
-    const/4 v4, 0x4
+    if-eq v4, v3, :cond_63
 
-    if-eq v3, v4, :cond_63
-
-    packed-switch v3, :pswitch_data_86
+    packed-switch v4, :pswitch_data_9e
 
     goto :goto_74
 
-    .line 88
+    .line 90
     :pswitch_16
     iget v3, p0, Lcom/yawl/hooks/dipo/Guidance;->current:I
 
@@ -13094,7 +13220,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     goto :goto_74
 
-    .line 85
+    .line 87
     :pswitch_1f
     iget v3, p0, Lcom/yawl/hooks/dipo/Guidance;->units:I
 
@@ -13106,7 +13232,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     goto :goto_74
 
-    .line 82
+    .line 84
     :pswitch_28
     iget-object v3, p0, Lcom/yawl/hooks/dipo/Guidance;->shown:Ljava/lang/String;
 
@@ -13118,7 +13244,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     goto :goto_74
 
-    .line 79
+    .line 81
     :pswitch_31
     iget-wide v3, p0, Lcom/yawl/hooks/dipo/Guidance;->meters:J
 
@@ -13130,7 +13256,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     goto :goto_74
 
-    .line 76
+    .line 78
     :pswitch_3a
     iget v3, p0, Lcom/yawl/hooks/dipo/Guidance;->leftUnits:I
 
@@ -13142,7 +13268,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     goto :goto_74
 
-    .line 73
+    .line 75
     :pswitch_43
     iget-object v3, p0, Lcom/yawl/hooks/dipo/Guidance;->leftShown:Ljava/lang/String;
 
@@ -13154,7 +13280,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     goto :goto_74
 
-    .line 70
+    .line 72
     :pswitch_4c
     iget-wide v3, p0, Lcom/yawl/hooks/dipo/Guidance;->left:J
 
@@ -13166,7 +13292,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     goto :goto_74
 
-    .line 66
+    .line 68
     :pswitch_55
     invoke-virtual {p1, v2}, Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;->getLongArrayByIndex(I)[J
 
@@ -13174,7 +13300,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     if-eqz v3, :cond_74
 
-    .line 67
+    .line 69
     array-length v4, v3
 
     if-lez v4, :cond_74
@@ -13185,7 +13311,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     goto :goto_74
 
-    .line 63
+    .line 65
     :cond_63
     iget-object v3, p0, Lcom/yawl/hooks/dipo/Guidance;->dest:Ljava/lang/String;
 
@@ -13197,7 +13323,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     goto :goto_74
 
-    .line 60
+    .line 62
     :cond_6c
     iget v3, p0, Lcom/yawl/hooks/dipo/Guidance;->state:I
 
@@ -13213,28 +13339,60 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     goto :goto_6
 
-    .line 94
+    .line 96
     :cond_77
     iget p1, p0, Lcom/yawl/hooks/dipo/Guidance;->state:I
 
-    if-nez p1, :cond_81
+    if-nez p1, :cond_89
 
-    .line 95
+    .line 97
+    iget-boolean p1, p0, Lcom/yawl/hooks/dipo/Guidance;->rerouting:Z
+
+    if-eqz p1, :cond_83
+
+    invoke-direct {p0}, Lcom/yawl/hooks/dipo/Guidance;->forget()V
+
+    return-void
+
+    .line 98
+    :cond_83
     const-string p1, "the phone has no route"
 
     invoke-virtual {p0, p1}, Lcom/yawl/hooks/dipo/Guidance;->stop(Ljava/lang/String;)V
 
     return-void
 
-    .line 98
-    :cond_81
+    :cond_89
+    const/4 v0, 0x5
+
+    if-eq p1, v0, :cond_92
+
+    .line 101
+    invoke-direct {p0}, Lcom/yawl/hooks/dipo/Guidance;->guides()Z
+
+    move-result p1
+
+    if-eqz p1, :cond_99
+
+    :cond_92
+    iget p1, p0, Lcom/yawl/hooks/dipo/Guidance;->state:I
+
+    if-ne p1, v0, :cond_97
+
+    const/4 v1, 0x1
+
+    :cond_97
+    iput-boolean v1, p0, Lcom/yawl/hooks/dipo/Guidance;->rerouting:Z
+
+    .line 102
+    :cond_99
     invoke-direct {p0}, Lcom/yawl/hooks/dipo/Guidance;->show()V
 
     return-void
 
     nop
 
-    :pswitch_data_86
+    :pswitch_data_9e
     .packed-switch 0x6
         :pswitch_55
         :pswitch_4c
@@ -13254,7 +13412,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     monitor-enter p0
 
-    .line 48
+    .line 50
     :try_start_1
     instance-of v0, p2, Lcom/tcc/iap2/Iap2NotiMsg;
     :try_end_3
@@ -13266,7 +13424,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     return-void
 
-    .line 49
+    .line 51
     :cond_7
     :try_start_7
     check-cast p2, Lcom/tcc/iap2/Iap2NotiMsg;
@@ -13279,7 +13437,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     if-nez p2, :cond_11
 
-    .line 50
+    .line 52
     monitor-exit p0
 
     return-void
@@ -13289,7 +13447,7 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     if-ne p1, v0, :cond_19
 
-    .line 51
+    .line 53
     :try_start_15
     invoke-direct {p0, p2}, Lcom/yawl/hooks/dipo/Guidance;->update(Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;)V
 
@@ -13300,12 +13458,12 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 
     if-ne p1, v0, :cond_20
 
-    .line 52
+    .line 54
     invoke-direct {p0, p2}, Lcom/yawl/hooks/dipo/Guidance;->maneuver(Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;)V
     :try_end_20
     .catchall {:try_start_15 .. :try_end_20} :catchall_22
 
-    .line 54
+    .line 56
     :cond_20
     :goto_20
     monitor-exit p0
@@ -13324,69 +13482,38 @@ N Lcom/yawl/hooks/dipo/Guidance; com/yawl/hooks/dipo/Guidance.smali 997
 .end method
 
 .method declared-synchronized stop(Ljava/lang/String;)V
-    .registers 4
+    .registers 3
 
     monitor-enter p0
 
-    .line 158
-    :try_start_1
+    const/4 v0, 0x0
+
+    .line 166
+    :try_start_2
+    iput-boolean v0, p0, Lcom/yawl/hooks/dipo/Guidance;->rerouting:Z
+
+    .line 167
     iget-object v0, p0, Lcom/yawl/hooks/dipo/Guidance;->cluster:Lcom/yawl/hooks/Cluster;
 
     invoke-virtual {v0, p1}, Lcom/yawl/hooks/Cluster;->off(Ljava/lang/String;)V
 
-    .line 159
-    iget-object p1, p0, Lcom/yawl/hooks/dipo/Guidance;->turns:Ljava/util/Map;
+    .line 168
+    invoke-direct {p0}, Lcom/yawl/hooks/dipo/Guidance;->forget()V
+    :try_end_c
+    .catchall {:try_start_2 .. :try_end_c} :catchall_e
 
-    invoke-interface {p1}, Ljava/util/Map;->clear()V
-
-    .line 160
-    iget-object p1, p0, Lcom/yawl/hooks/dipo/Guidance;->roads:Ljava/util/Map;
-
-    invoke-interface {p1}, Ljava/util/Map;->clear()V
-
-    const/4 p1, -0x1
-
-    .line 161
-    iput p1, p0, Lcom/yawl/hooks/dipo/Guidance;->leftUnits:I
-
-    iput p1, p0, Lcom/yawl/hooks/dipo/Guidance;->units:I
-
-    iput p1, p0, Lcom/yawl/hooks/dipo/Guidance;->current:I
-
-    iput p1, p0, Lcom/yawl/hooks/dipo/Guidance;->state:I
-
-    const-wide/16 v0, -0x1
-
-    .line 162
-    iput-wide v0, p0, Lcom/yawl/hooks/dipo/Guidance;->seconds:J
-
-    iput-wide v0, p0, Lcom/yawl/hooks/dipo/Guidance;->left:J
-
-    iput-wide v0, p0, Lcom/yawl/hooks/dipo/Guidance;->meters:J
-
-    const/4 p1, 0x0
-
-    .line 163
-    iput-object p1, p0, Lcom/yawl/hooks/dipo/Guidance;->dest:Ljava/lang/String;
-
-    iput-object p1, p0, Lcom/yawl/hooks/dipo/Guidance;->leftShown:Ljava/lang/String;
-
-    iput-object p1, p0, Lcom/yawl/hooks/dipo/Guidance;->shown:Ljava/lang/String;
-    :try_end_28
-    .catchall {:try_start_1 .. :try_end_28} :catchall_2a
-
-    .line 164
+    .line 169
     monitor-exit p0
 
     return-void
 
-    :catchall_2a
+    :catchall_e
     move-exception p1
 
-    :try_start_2b
+    :try_start_f
     monitor-exit p0
-    :try_end_2c
-    .catchall {:try_start_2b .. :try_end_2c} :catchall_2a
+    :try_end_10
+    .catchall {:try_start_f .. :try_end_10} :catchall_e
 
     throw p1
 .end method
@@ -14251,7 +14378,9 @@ R Lcom/yawl/hooks/dipo/Guidance; <init>()V
 R Lcom/yawl/hooks/dipo/Guidance; cluster:Lcom/yawl/hooks/Cluster;
 R Lcom/yawl/hooks/dipo/Guidance; current:I
 R Lcom/yawl/hooks/dipo/Guidance; dest:Ljava/lang/String;
+R Lcom/yawl/hooks/dipo/Guidance; forget()V
 R Lcom/yawl/hooks/dipo/Guidance; get()Lcom/yawl/hooks/dipo/Guidance;
+R Lcom/yawl/hooks/dipo/Guidance; guides()Z
 R Lcom/yawl/hooks/dipo/Guidance; left:J
 R Lcom/yawl/hooks/dipo/Guidance; leftShown:Ljava/lang/String;
 R Lcom/yawl/hooks/dipo/Guidance; leftUnits:I
@@ -14261,6 +14390,7 @@ R Lcom/yawl/hooks/dipo/Guidance; meters:J
 R Lcom/yawl/hooks/dipo/Guidance; note(ILjava/lang/Object;)V
 R Lcom/yawl/hooks/dipo/Guidance; num(Lcom/tcc/iap2/Iap2NotiMsg$Iap2ObjGroup;II)I
 R Lcom/yawl/hooks/dipo/Guidance; one:Lcom/yawl/hooks/dipo/Guidance;
+R Lcom/yawl/hooks/dipo/Guidance; rerouting:Z
 R Lcom/yawl/hooks/dipo/Guidance; roads:Ljava/util/Map;
 R Lcom/yawl/hooks/dipo/Guidance; seconds:J
 R Lcom/yawl/hooks/dipo/Guidance; show()V

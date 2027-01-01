@@ -18,6 +18,8 @@ final class Row {
 	Boolean box, radio;
 	/** The sign of a row that opens a page. */
 	boolean more;
+	/** Greyed out: nothing to tap. */
+	boolean off;
 	Runnable tap;
 
 	Row(int type, String key, CharSequence title, CharSequence summary) {
@@ -53,6 +55,14 @@ final class Row {
 		return this;
 	}
 
+	/** Cannot be had now: its checkbox is empty and nothing happens on a tap. */
+	Row off() {
+		off = true;
+		box = false;
+		titleColor = summaryColor = R.color.dim;
+		return this;
+	}
+
 	Row tap(Runnable r) {
 		tap = r;
 		return this;
@@ -69,7 +79,7 @@ final class Row {
 	String looks() {
 		StringBuilder sb = new StringBuilder();
 		sb.append(type).append(title).append('|').append(summary).append('|').append(value).append('|').append(tall)
-				.append(box).append(radio).append(more).append(tap == null).append(titleColor).append(summaryColor)
+				.append(box).append(radio).append(more).append(off).append(tap == null).append(titleColor).append(summaryColor)
 				.append(valueColor);
 		return sb.append('\n').toString();
 	}

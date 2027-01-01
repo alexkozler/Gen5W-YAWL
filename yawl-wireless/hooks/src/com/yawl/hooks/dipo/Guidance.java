@@ -21,13 +21,15 @@ final class Guidance {
 	private static final int MAN_INDEX = 1, MAN_TEXT = 2, MAN_TYPE = 3, MAN_ROAD = 4, MAN_SIDE = 8, MAN_JUNCTION = 9,
 			MAN_EXIT_ANGLE = 11;
 	// route guidance states
-	private static final int NO_ROUTE = 0, ROUTE_SET = 1, ARRIVED = 2, PROCEED_TO_ROUTE = 6;
+	private static final int NO_ROUTE = 0, ROUTE_SET = 1, ARRIVED = 2, REROUTING = 5, PROCEED_TO_ROUTE = 6;
 
 	private static Guidance one;
 
 	private final Map<Integer, int[]> turns = new HashMap<Integer, int[]>(); // index -> type, side, junction, angle, has angle
 	private final Map<Integer, String> roads = new HashMap<Integer, String>();
 	private final Cluster cluster = new Cluster("dipo");
+	/** The phone works out a new way: it has no route for half a second in between. When it ends there, guidanceOff comes. */
+	private boolean rerouting;
 	private int state = -1;
 	private int current = -1;
 	private long meters = -1;
@@ -92,9 +94,11 @@ final class Guidance {
 			}
 		}
 		if (state == NO_ROUTE) {
-			stop("the phone has no route");
+			if (rerouting) forget(); // the old way's turns; its last arrow stays until the new one is there
+			else stop("the phone has no route");
 			return;
 		}
+		if (state == REROUTING || guides()) rerouting = state == REROUTING;
 		show();
 	}
 
@@ -140,8 +144,12 @@ final class Guidance {
 		if (index == current) show();
 	}
 
+	private boolean guides() {
+		return state == ROUTE_SET || state == ARRIVED || state == PROCEED_TO_ROUTE;
+	}
+
 	private void show() {
-		if (state != ROUTE_SET && state != ARRIVED && state != PROCEED_TO_ROUTE) return; // loading, rerouting: keep the last
+		if (!guides()) return; // loading, rerouting: keep the last
 		if (!cluster.on(DipoHook.context())) return;
 		cluster.destination(dest);
 		cluster.arrival(leftShown, Maneuvers.scale(leftUnits), left, seconds);
@@ -155,7 +163,12 @@ final class Guidance {
 
 	/** The phone stopped guiding, gave turn-by-turn back, or went away. */
 	synchronized void stop(String why) {
+		rerouting = false;
 		cluster.off(why);
+		forget();
+	}
+
+	private void forget() {
 		turns.clear();
 		roads.clear();
 		state = current = units = leftUnits = -1;

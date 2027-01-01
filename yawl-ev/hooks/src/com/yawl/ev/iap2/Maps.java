@@ -1,5 +1,6 @@
 package com.yawl.ev.iap2;
 
+import com.yawl.ev.car.Charger;
 import com.yawl.ev.car.Energy;
 import com.yawl.ev.car.Expert;
 import com.yawl.ev.car.Learn;
@@ -144,7 +145,7 @@ final class Maps {
 		for (int at = 0; (at = Params.find(route, at, route.length, STATION)) >= 0;) {
 			int end = Params.end(route, at), plug = Params.find(route, at, end, STATION_PLUG), power = Params.find(route, at, end, STATION_POWER);
 			int type = plug >= 0 && plug < end ? route[plug] : -1;
-			if (type == 0 || type == 1 || type == 3 || type == 5 || type == 7 || power >= 0 && power + 4 <= end && Params.number(route, power, 4) >= 50000) return true;
+			if (type == 0 || type == 1 || type == 3 || type == 5 || type == 7 || power >= 0 && power + 4 <= end && Charger.dc(Params.number(route, power, 4))) return true;
 			fast = false;
 			at = end;
 		}

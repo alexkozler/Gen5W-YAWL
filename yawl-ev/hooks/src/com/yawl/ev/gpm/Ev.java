@@ -123,20 +123,17 @@ public final class Ev {
 	}
 
 	/**
-	 * YAWL Wireless: the phone's route (needs Android Auto's navigation state, protocol 1.6 and
-	 * later). Object[] {Boolean active, String destination, Integer meters left, Integer seconds left,
-	 * Boolean DC charger or null when the phone did not say}.
+	 * YAWL Wireless: the phone's route, about once a second. Object[] {Boolean active, String name of the next stop,
+	 * Integer meters to it, Integer seconds to it, Integer watts of the charger there}, or {false} without a route. -1, or
+	 * 0 watts: the phone did not say.
 	 */
 	public static Object navigation(Object state) {
 		try {
-			if (!(state instanceof Object[])) return null;
 			Object[] a = (Object[]) state;
-			final boolean active = a.length > 0 && Boolean.TRUE.equals(a[0]);
-			String dest = a.length > 1 && a[1] instanceof String ? (String) a[1] : null;
-			final int meters = active && a.length > 2 && a[2] instanceof Integer ? (Integer) a[2] : -1;
-			final int seconds = active && a.length > 3 && a[3] instanceof Integer ? (Integer) a[3] : -1;
-			Boolean said = a.length > 4 && a[4] instanceof Boolean ? (Boolean) a[4] : null;
-			final boolean charger = active && (said != null ? said : Charger.dc(dest));
+			boolean active = (Boolean) a[0];
+			int watts = active ? (Integer) a[4] : 0;
+			final boolean charger = active && (watts > 0 ? Charger.dc(watts) : Charger.dc((String) a[1]));
+			final int meters = active ? (Integer) a[2] : -1, seconds = active ? (Integer) a[3] : -1;
 			main.post(new Runnable() {
 				@Override
 				public void run() {

@@ -16,7 +16,7 @@ grep -rhoE 'Yawl\.(on|conf)\("[a-z0-9.]+", ("[^"]*"|true|false)\)' yawl-*/hooks/
 while read -r key def; do
 	grep -qE "Conf\.Key\(\"$key\", \"[a-z]+\", \"$def\"|Key\.number\(\"$key\"" yawl-wireless/daemon/src/com/yawl/wireless/daemon/Core.java || { echo "FAIL $key: $def in the hooks, not in the service"; bad=1; }
 done < "$T/defaults"
-for d in "aa.version 6.0" "aa.h265 1" "cp.h265 1"; do grep -qx "$d" "$T/defaults" || { echo "FAIL at first: $d"; bad=1; }; done
+for d in "aa.h265 1" "cp.h265 1"; do grep -qx "$d" "$T/defaults" || { echo "FAIL at first: $d"; bad=1; }; done
 [ $bad = 0 ] && echo "ok   the settings' defaults, $(grep -c '' "$T/defaults") of them on both sides"
 
 # what the head unit runs: its own shell, LF, and none of the tools it lacks

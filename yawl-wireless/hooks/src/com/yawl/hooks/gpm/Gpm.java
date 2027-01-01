@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.hardware.usb.UsbDevice;
+import android.hardware.usb.UsbDeviceConnection;
 import android.hardware.usb.UsbInterface;
 import android.hardware.usb.UsbManager;
 import android.os.Handler;
@@ -33,6 +34,8 @@ public final class Gpm {
 	private static final int MSG_USB_INIT = 0;
 	private static final int MSG_CDROM_CHECK = 5;
 	private static final int APPLE = 1452;
+	/** Asks a USB device for its version of Android's accessory protocol (two bytes); it changes nothing there. */
+	private static final int AOA_VERSION = 51, FROM_VENDOR = 0xc0;
 	/** Vendors the factory never takes for an Android phone (its modems, and Apple). */
 	private static final int[] NOT_PHONES = {7531, 7738, 7540, APPLE};
 	/** The phone's route status: guiding, and working out a new route (which the factory does not know). */
@@ -44,6 +47,8 @@ public final class Gpm {
 	private static volatile boolean ours;
 	private static volatile Context context;
 	private static volatile GalReceiverService service;
+	/** The factory's thread for sessions that start and end. */
+	private static volatile Handler handler;
 	private static boolean listening;
 	private static final Cluster cluster = new Cluster(SRC);
 	private static Route route = new Route();
@@ -56,16 +61,63 @@ public final class Gpm {
 
 	private Gpm() {}
 
-	// USB: a device that is not a phone must not leave the app refusing wireless Android Auto.
+	// USB: a device that is not a phone must not leave the app refusing wireless Android Auto, and a phone must not end it
+	// unasked.
 
-	/** The factory looked at the USB devices and found no phone. */
-	public static void notPhone(GalReceiverService s, Handler h) {
-		free(s, h, "none");
+	/** The factory looked for a phone among the USB devices. true: it may start Android Auto over the cable now. */
+	public static boolean phone(GalReceiverService s, Handler h, boolean found) {
+		return starts(s, h, found, "none");
 	}
 
-	/** The factory's look for a phone that shows as a CD-ROM is over; found none: a plain USB stick. */
-	public static void checked(GalReceiverService s, Handler h, boolean found) {
-		if (!found) free(s, h, "storage");
+	/** The same after its look for a phone that shows as a CD-ROM; found none: a plain USB stick. */
+	public static boolean checked(GalReceiverService s, Handler h, boolean found) {
+		return starts(s, h, found, "storage");
+	}
+
+	private static boolean starts(GalReceiverService s, Handler h, boolean found, String why) {
+		boolean go = found;
+		try {
+			// Android Auto runs over Wi-Fi, and the car is not on its way to the cable already
+			if (found && s.getGpmStartMode() == 1 && s.getGpmSessionConnectMode() == 2 && !s.isStartWaiting()) {
+				if (ask(s)) return false;
+				go = false;
+			}
+		} catch (Throwable t) {
+			Yawl.warn(SRC, "ask", t);
+		}
+		if (!go) free(s, h, why);
+		return go;
+	}
+
+	/**
+	 * A phone came on the cable while Android Auto runs over Wi-Fi. The factory asks before it changes over, but only for
+	 * a phone it knows by the serial number it has on USB; any other it starts at once, which ends the session over Wi-Fi.
+	 * That can be the very phone that runs it, known by its Bluetooth address alone. So a new one is told to the projection
+	 * app as a known one is, and the car's own first question comes up: yes starts it once the other session is over, no
+	 * leaves it to charge. false: it is no phone (a USB network adapter looks like one to the factory), nothing to ask.
+	 */
+	private static boolean ask(GalReceiverService s) {
+		String serial = s.getGpmSerial(1), name = null;
+		UsbManager m = (UsbManager) s.getSystemService(Context.USB_SERVICE);
+		for (UsbDevice dev : m.getDeviceList().values()) {
+			UsbDeviceConnection c = notPhone(dev) ? null : m.openDevice(dev);
+			if (c == null) continue;
+			try {
+				if (!serial.equals(c.getSerial())) continue;
+				if (c.controlTransfer(FROM_VENDOR, AOA_VERSION, 0, 0, new byte[2], 2, 1000) != 2) return false;
+				name = dev.getProductName();
+				break;
+			} finally {
+				c.close();
+			}
+		}
+		// these two may still be an earlier phone's
+		s.setGpmBtAddress("");
+		s.setGpmDeviceName(name == null ? "Android" : name);
+		s.sendWiredConnectionInfoToPP(true, false, false, false);
+		Yawl.ev("gpm.ask", "serial=" + serial);
+		Yawl.step(SRC, "a phone the car does not know is on the cable: the car asks before it changes over");
+		return true;
 	}
 
 	/**
@@ -73,6 +125,7 @@ public final class Gpm {
 	 * that offers no CarPlay on the cable (the car says nothing of one that does).
 	 */
 	public static void watch(final GalReceiverService s, final Handler h) {
+		handler = h;
 		try {
 			IntentFilter usb = new IntentFilter(UsbManager.ACTION_USB_DEVICE_DETACHED);
 			usb.addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED);
@@ -119,10 +172,13 @@ public final class Gpm {
 		return false;
 	}
 
+	private static boolean notPhone(UsbDevice dev) {
+		for (int v : NOT_PHONES) if (dev.getVendorId() == v) return true;
+		return false;
+	}
+
 	private static boolean maybePhone(UsbDevice dev) {
-		for (int v : NOT_PHONES) {
-			if (dev.getVendorId() == v) return false;
-		}
+		if (notPhone(dev)) return false;
 		for (int i = 0; i < dev.getInterfaceCount(); i++) {
 			UsbInterface f = dev.getInterface(i);
 			// vendor-specific or imaging (MTP): what the factory takes for a phone
@@ -141,7 +197,7 @@ public final class Gpm {
 			if (s.getGpmStartMode() != 1 || s.getGpmSessionConnectMode() == 1 || s.getGpmStatus(false) >= 3) return;
 			s.setGpmStartMode(0);
 			Yawl.ev("gpm.usb", "free=1 why=" + why);
-			Yawl.step(SRC, "USB device is not a phone: wireless Android Auto stays free");
+			Yawl.step(SRC, (why.equals("gone") ? "the USB device is gone" : "USB device is not a phone") + ": wireless Android Auto stays free");
 		} catch (Throwable t) {
 			Yawl.warn(SRC, "free", t);
 		}
@@ -249,6 +305,7 @@ public final class Gpm {
 				lanesSaid = lanes;
 				return true; // its distance is the next message: the arrow waits for it
 			}
+			Yawl.addon(EV, "navigation", new Object[] {true, r.stop, r.stopMeters, r.stopSeconds, r.watts});
 			cluster.arrival(r.leftShown, r.leftScale, r.left, r.seconds);
 			if (r.type >= 0) cluster.turn(r.icon(), r.shown, r.scale, r.meters, r.road);
 		} catch (Throwable t) {
@@ -285,8 +342,9 @@ public final class Gpm {
 	}
 
 	private static void routeOver(String why) {
-		cluster.off(why);
 		route = new Route();
+		Yawl.addon(EV, "navigation", new Object[] {false});
+		cluster.off(why);
 	}
 
 	// Phones that speak an older protocol: the factory's own arrows, put right
@@ -348,37 +406,34 @@ public final class Gpm {
 		return "left".equals(want) ? 0 : "right".equals(want) ? 1 : car;
 	}
 
-	// The version of Android Auto that the car asks for (setting aa.version)
+	// The version of Android Auto that the car asks for (Version)
 
 	/**
 	 * The session is about to start, by this way (1 the cable, 2 Wi-Fi). The factory hands the number to its library, which next asks the
-	 * phone for a version. Ours is above it in the same number, where the library as we changed it looks for it (private/native/cplib.c): a phone does
-	 * as the version says that it is asked for, whatever newer ones it knows.
+	 * phone for a version. Ours is above it in the same number, where the library as we changed it looks for it (private/native/cplib.c).
 	 */
 	public static int start(int way) {
 		try {
-			int v = version(Yawl.conf("aa.version", "6.0"));
-			asked = null;
-			if (!Sync.asks(v >> 8)) return way;
-			asked = (v >> 8) + "." + (v & 255);
-			Yawl.step(SRC, "asks the phone for Android Auto " + asked);
-			return way | v << 8;
+			return way | Version.ask(phone()) << 8;
 		} catch (Throwable t) {
 			Yawl.warn(SRC, "start", t);
 			return way;
 		}
 	}
 
-	/** The version the phone was asked for; null: the factory's library asked for its own. */
-	private static volatile String asked;
-
-	/** The versions to choose from: the major number and the minor one, a byte each. */
-	private static final int[] VERSIONS = {0x106, 0x403, 0x501, 0x600, 0x602};
-
-	/** "5.1" as 0x501. Anything that is not on the list is 6.0. */
-	static int version(String s) {
-		for (int v : VERSIONS) if (((v >> 8) + "." + (v & 255)).equals(s)) return v;
-		return 0x600;
+	/**
+	 * The phone on the cable left before its session was up, and is to be asked for something else: once the factory has
+	 * cleared up, as if it were plugged in anew. Over Wi-Fi a phone comes again by itself after some seconds.
+	 */
+	static void anew() {
+		final GalReceiverService s = service;
+		if (s == null || handler == null || s.getGpmStartMode() != 1) return;
+		handler.post(new Runnable() {
+			@Override
+			public void run() {
+				s.callResetDBUS();
+			}
+		});
 	}
 
 	// Frame rate (switch aa.fps)
@@ -401,6 +456,7 @@ public final class Gpm {
 	/** The car is about to tell the phone what driving allows: read here, never changed. */
 	public static void driving(int status) {
 		try {
+			Version.taken(); // a phone asks for this once it has gone on from its answer
 			Sync.driving(status);
 		} catch (Throwable t) {
 			Yawl.warn(SRC, "driving", t);
@@ -428,7 +484,7 @@ public final class Gpm {
 	/** The car is about to offer the phone a rate (Hz) for its voices. */
 	public static int voice(int stock) {
 		try {
-			return Sync.voice(stock);
+			return Sync.voice(stock, Version.of(phone()));
 		} catch (Throwable t) {
 			Yawl.warn(SRC, "voice", t);
 			return stock;
@@ -462,6 +518,7 @@ public final class Gpm {
 	/** The factory is about to shut the sensor channel (under the receiver's lock: keep it short). */
 	public static void sensorsStop(SensorSource s) {
 		try {
+			Version.stop();
 			Sync.stop();
 		} catch (Throwable t) {
 			Yawl.warn(SRC, "sync stop", t);
@@ -474,10 +531,8 @@ public final class Gpm {
 	/** The phone answered the version request. */
 	public static void version(int major, int minor) {
 		try {
-			String of = asked;
-			Yawl.ev("gpm.version", "phone=" + major + "." + minor + (of == null ? "" : " asked=" + of));
-			Yawl.step(SRC, "Android Auto " + major + "." + minor + " on the phone");
-			Sync.start(phone());
+			String id = phone();
+			Sync.start(id, Version.answered(id, major << 8 | minor) >> 8);
 		} catch (Throwable t) {
 			Yawl.warn(SRC, "version", t);
 		}
@@ -533,7 +588,8 @@ public final class Gpm {
 	static boolean unplugged() {
 		try {
 			GalReceiverService s = service;
-			UsbManager m = s == null || s.getGpmSessionConnectMode() != 1 ? null : (UsbManager) s.getSystemService(Context.USB_SERVICE);
+			boolean wired = s != null && (s.getGpmStartMode() == 1 || s.getGpmSessionConnectMode() == 1);
+			UsbManager m = wired ? (UsbManager) s.getSystemService(Context.USB_SERVICE) : null;
 			return m != null && !phoneOn(m);
 		} catch (Throwable t) {
 			Yawl.warn(SRC, "unplugged", t);

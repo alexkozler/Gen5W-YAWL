@@ -39,9 +39,9 @@ final class Words {
 		}
 		if (key.equals("ev.precondition")) {
 			return new String[] {"Battery preconditioning",
-				"Warms the battery on the way to a DC charger the phone is routing to, only while the car is READY "
-						+ "and its own battery conditioning setting is on. Apple Maps says when a stop is one; else its "
-						+ "name tells. Not yet proven on a car.", "1", "On", "0", "Off"};
+				"Asks the car to warm its battery when the next stop in Google Maps or Apple Maps is a DC charger, only "
+						+ "while the car is READY and its own battery conditioning setting is on. Google Maps also needs "
+						+ "turn-by-turn on in YAWL Wireless.", "1", "On", "0", "Off"};
 		}
 		return null;
 	}

@@ -14,6 +14,8 @@ final class SettingsPage extends Page {
 	private Map<String, String[]> said;
 	/** Values sent and not answered yet, so a row shows its new state at once. */
 	private final Map<String, String> sent = new HashMap<String, String>();
+	/** What the phone that is here runs with: the service's status. */
+	private final Map<String, String> phone = new HashMap<String, String>();
 
 	SettingsPage(MainActivity a) {
 		super(a);
@@ -39,7 +41,14 @@ final class SettingsPage extends Page {
 					said = new LinkedHashMap<String, String[]>();
 					Words.settings(x.lines, said);
 				}
-				show();
+				Daemon.ask("status", new Daemon.Reply() {
+					@Override
+					public void on(Daemon.Answer x) {
+						phone.clear();
+						if (x.ok) Words.pairs(x.lines, phone);
+						show();
+					}
+				});
 			}
 		});
 	}
@@ -57,11 +66,9 @@ final class SettingsPage extends Page {
 			String[] words = Words.setting(key);
 			String under = Words.under(key);
 			if (words == null || under != null && !now(under).equals("1")) continue;
-			if (key.equals("aa.h265") && Words.older(now("aa.version"), Words.H265_FROM))
-				words[1] = "Not in use: Android Auto version " + now("aa.version") + " has no H.265. It needs " + Words.H265_FROM + " or newer.";
-			String section = Words.section(key);
+			String section = Words.section(key), not = key.equals("aa.h265") ? Words.noH265(phone) : null;
 			if (!section.equals(head)) out.add(Row.head(head = section));
-			out.add(row(key, words, now(key)));
+			out.add(not == null ? row(key, words, now(key)) : Row.tall(words[0], not).off());
 		}
 		out.add(Row.note("Nothing here needs a restart. Some changes wait until the phone connects next."));
 		rows.show(out);

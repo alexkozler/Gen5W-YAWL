@@ -71,6 +71,7 @@ public final class GpmTests {
 		eq("bigger", 213, Tbt.density(160, 320));
 		eq("factory", 160, Tbt.density(160, -1));
 		route();
+		chargers();
 		lanes();
 		zero();
 
@@ -99,6 +100,38 @@ public final class GpmTests {
 		for (String app : new String[] {"Spotify", "YouTube Music", "Maps", "Google Maps", "Waze", "Pocket Casts", ""})
 			eq("not a video app: " + app, 0, Sync.video(app) ? 1 : 0);
 		return failed;
+	}
+
+	/** The next stop and the charger there, as Google Maps sent them to an Ioniq 5 (egmp-aa-ev-feat): a trip with two charging stops. */
+	private static void chargers() {
+		Route r = new Route();
+		eq("no stop yet", -1, r.stopMeters);
+		check("two chargers, then home", r.read(0x8006, join(block(1, block(1, num(1, 8))),
+				block(2, join(text(1, "Fast Co, 1 Main St"), block(2, join(num(1, 77400), num(2, 350000), num(3, 1432))))),
+				block(2, join(text(1, "Second, 2 Main St"), block(2, join(num(1, 61859), num(2, 240000), num(3, 600))))),
+				block(2, text(1, "Home, Town")))));
+		same("the next stop", "Fast Co", r.stop);
+		eq("its charger's power", 350000, r.watts);
+		same("the route still ends at home", "Home", r.destination);
+		eq("how far is not known yet", -1, r.stopMeters);
+		byte[] far = block(2, join(block(1, join(num(1, 126800), text(2, "79"), num(3, 4))), num(3, 6371)));
+		check("one distance comes: the next stop's", r.read(0x8007, far));
+		eq("meters to it", 126800, r.stopMeters);
+		eq("seconds to it", 6371, r.stopSeconds);
+		check("the next step, no stops in it", r.read(0x8006, block(1, block(1, num(1, 7)))));
+		eq("the charger stays", 350000, r.watts);
+		eq("so does its distance", 126800, r.stopMeters);
+		check("past the first: the second is next", r.read(0x8006, join(
+				block(2, join(text(1, "Second, 2 Main St"), block(2, join(num(1, 61859), num(2, 240000), num(3, -1))))), block(2, text(1, "Home, Town")))));
+		same("the next stop now", "Second", r.stop);
+		eq("its power", 240000, r.watts);
+		eq("the first one's distance is not its own", -1, r.stopMeters);
+		check("a distance for each stop", r.read(0x8007, join(block(2, join(block(1, num(1, 9000)), num(3, 600))), block(2, join(block(1, num(1, 64374)), num(3, 3900))))));
+		eq("the first is the next stop's", 9000, r.stopMeters);
+		eq("the last is the route's", 64374, (int) r.left);
+		check("only home is left", r.read(0x8006, block(2, text(1, "Home, Town"))));
+		same("home", "Home", r.stop);
+		eq("no charger there", 0, r.watts);
 	}
 
 	/** Protocol 1.6's route messages, put together here as the phone does. */
@@ -320,7 +353,7 @@ public final class GpmTests {
 
 	private static byte[] varint(long v) {
 		ByteArrayOutputStream o = new ByteArrayOutputStream();
-		for (; v > 127; v >>>= 7) o.write((int) v & 127 | 128);
+		for (; (v & ~127L) != 0; v >>>= 7) o.write((int) v & 127 | 128);
 		o.write((int) v);
 		return o.toByteArray();
 	}

@@ -189,31 +189,45 @@ public final class CarEvTests {
 
 	private static void precond() {
 		Precond p = new Precond();
-		eq("switch off", Precond.NONE, p.decide(false, true, true, true, 12000, 600));
+		eq("switch off", Precond.NONE, p.decide(false, true, true, true, 12000, 600, 0));
 		eq("why: switch", "switch off", p.why());
-		eq("not a charger", Precond.NONE, p.decide(true, true, true, false, 12000, 600));
-		eq("not ready", Precond.NONE, p.decide(true, false, true, true, 12000, 600));
-		eq("car setting off", Precond.NONE, p.decide(true, true, false, true, 12000, 600));
+		eq("not a charger", Precond.NONE, p.decide(true, true, true, false, 12000, 600, 0));
+		eq("not ready", Precond.NONE, p.decide(true, false, true, true, 12000, 600, 0));
+		eq("car setting off", Precond.NONE, p.decide(true, true, false, true, 12000, 600, 0));
 		eq("why: car setting", "the car's conditioning setting is off", p.why());
-		eq("no distance", Precond.NONE, p.decide(true, true, true, true, -1, 600));
-		eq("start", Precond.START, p.decide(true, true, true, true, 12400, 630));
+		eq("no distance", Precond.NONE, p.decide(true, true, true, true, -1, 600, 0));
+		eq("start", Precond.START, p.decide(true, true, true, true, 12400, 630, 0));
 		eq("km rounded", 12, p.km());
 		eq("minutes rounded", 11, p.minutes());
-		eq("same again: nothing", Precond.NONE, p.decide(true, true, true, true, 12100, 650));
-		eq("closer: update", Precond.UPDATE, p.decide(true, true, true, true, 9000, 500));
+		eq("same again: nothing", Precond.NONE, p.decide(true, true, true, true, 12100, 650, 0));
+		eq("a second before the repeat: nothing", Precond.NONE, p.decide(true, true, true, true, 12100, 650, Precond.AGAIN - 1000));
+		eq("the same once more after 5 s", Precond.UPDATE, p.decide(true, true, true, true, 12100, 650, Precond.AGAIN));
+		eq("then not at once", Precond.NONE, p.decide(true, true, true, true, 12100, 650, Precond.AGAIN + 1000));
+		eq("closer: update", Precond.UPDATE, p.decide(true, true, true, true, 9000, 500, 0));
 		eq("update km", 9, p.km());
-		eq("arrived: zero is still an update", Precond.UPDATE, p.decide(true, true, true, true, 0, 0));
-		eq("not ready any more: end", Precond.END, p.decide(true, false, true, true, 0, 0));
-		eq("ended: nothing more", Precond.NONE, p.decide(true, false, true, true, 0, 0));
-		eq("again: start", Precond.START, p.decide(true, true, true, true, 5000000, -1));
-		eq("far: largest km that is a value", Precond.NO_KM - 1, p.km());
-		eq("time unknown: the no-value", Precond.NO_MIN, p.minutes());
-		eq("switch turned off mid-route: end", Precond.END, p.decide(false, true, true, true, 4000, 300));
-		eq("switch back on: start", Precond.START, p.decide(true, true, true, true, 4000, 300));
-		eq("route left the charger: end", Precond.END, p.decide(true, true, true, false, 4000, 300));
+		eq("arrived: zero is still an update", Precond.UPDATE, p.decide(true, true, true, true, 0, 0, 0));
+		eq("not ready any more: end", Precond.END, p.decide(true, false, true, true, 0, 0, 0));
+		eq("ended: nothing more", Precond.NONE, p.decide(true, false, true, true, 0, 0, 0));
+		eq("no time to it yet: not asked", Precond.NONE, p.decide(true, true, true, true, 90000, -1, 0));
+		eq("61 minutes away: not yet", Precond.NONE, p.decide(true, true, true, true, 90000, 3601, 0));
+		eq("why: too far", "not yet, it is more than 60 minutes away", p.why());
+		eq("60 minutes: start", Precond.START, p.decide(true, true, true, true, 90000, 3600, 0));
+		eq("no reason left", "", p.why());
+		eq("held up, 70 minutes now: goes on", Precond.UPDATE, p.decide(true, true, true, true, 89000, 4200, 0));
+		eq("with the new time", 70, p.minutes());
+		eq("far: largest km that is a value", Precond.UPDATE, p.decide(true, true, true, true, 5000000, -1, 0));
+		eq("  km", Precond.NO_KM - 1, p.km());
+		eq("  time unknown: the no-value", Precond.NO_MIN, p.minutes());
+		eq("switch turned off mid-route: end", Precond.END, p.decide(false, true, true, true, 4000, 300, 0));
+		eq("switch back on: start", Precond.START, p.decide(true, true, true, true, 4000, 300, 0));
+		eq("route left the charger: end", Precond.END, p.decide(true, true, true, false, 4000, 300, 0));
 	}
 
 	private static void charger() {
+		eq("350 kW", true, Charger.dc(350000));
+		eq("the smallest DC charger", true, Charger.dc(50000));
+		eq("the most powerful AC one", false, Charger.dc(43000));
+		eq("a wallbox", false, Charger.dc(7000));
 		yes("Electrify America - Walmart 1234");
 		yes("EVgo Fast Charging Station");
 		yes("Tesla Supercharger");

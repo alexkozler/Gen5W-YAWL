@@ -21,7 +21,7 @@ public final class Proto {
 	public static final String EV_CONF = HOME + "/ev.conf";
 	public static final String ADDONS = HOME + "/addons";
 	public static final String TIMELINE = HOME + "/timeline.log";
-	/** How each phone got along with H.265: written by the daemon (Phones), read by the hooks (H265). */
+	/** How each phone got along with H.265 and the version of Android Auto: written by the daemon (Phones), read by the hooks (H265). */
 	public static final String H265_PHONES = HOME + "/h265-phones";
 
 	/** YAWL Wireless's extension points for YAWL EV: see Yawl.ADDON_API in the hooks. */

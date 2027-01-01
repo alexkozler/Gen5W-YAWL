@@ -11,6 +11,7 @@ import java.util.Set;
  * How each phone got along with a picture in H.265, for Android Auto ("aa") and CarPlay ("cp"). The daemon keeps it in a
  * small file, over restarts too (its Phones has the rules); the file says what counts. What the daemon has not
  * written down yet, or could not, counts here until the app starts again.
+ * In the same file: the version of Android Auto of a phone that turned a newer one down.
  */
 public final class H265 {
 	private static final String PHONES = "/data/nemesis/yawl/h265-phones";
@@ -58,6 +59,16 @@ public final class H265 {
 				}
 			}
 		});
+	}
+
+	/** The version of Android Auto that this phone named when it turned a newer one down; null: it never did. */
+	public static String version(String id) {
+		return how("asks", id);
+	}
+
+	/** It named this one; null: it has a newer one now. */
+	public static void version(String id, String v) {
+		if (!id.equals(NOBODY)) Yawl.send("h265 asks " + (v == null ? "none" : v) + ' ' + id);
 	}
 
 	/** The switch is off. */
