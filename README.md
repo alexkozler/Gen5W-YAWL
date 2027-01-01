@@ -13,7 +13,7 @@ One repository, two packages:
 
 A petrol or hybrid car needs only the first one.
 
-What came with 0.5.10 to 0.5.13 is marked *new* below.
+What came with 0.5.10 to 0.5.14 is marked *new* below.
 
 **Which car software it fits.** The car's settings show the software version; its last six digits count.
 
@@ -91,6 +91,8 @@ buttons, menus and Device Connections stay as they are.
 - **Display size** for both, and a limit of 30 pictures a second for Android Auto (choices). In CarPlay a higher percentage means smaller icons and text.
 - **Driver's side** for both: the phones put their controls on the side the car names, or on the one you choose.
 - **Square corners** in CarPlay instead of rounded black ones.
+- **No pairing offer nobody answers** *new*: with wireless CarPlay on, the factory also offers the iPhone an old way of Bluetooth pairing, which nothing in the car
+  answers. When iOS restarts its navigation on the way, it can take the record of that offer for the car, and Apple Maps says it gets no data from it.
 - CarPlay waits longer for a picture that comes in pieces over Wi-Fi, asks for a whole one when the decoder loses its way, uses the right width in split
   screen, and no longer flickers or closes at the start.
 
@@ -246,7 +248,7 @@ comparison is still to be run for them.
 | + [cluster-icons](https://gen5w-garage.github.io/cluster-icons/) by gen5w-garage | none given | which pictures this cluster draws, each one filmed on a parked Ioniq 5 |
 | [asurada.wired-carplay-aa-tbt](https://github.com/asvrada/asurada.wired-carplay-aa-tbt) by asvrada, built on the one above | AGPL-3.0 | the message that takes the last arrow off the cluster when the phone's route ends, found and first tried on their own car |
 | [enhanced.projection](https://github.com/xwtk/enhanced.projection) (NEMESIS) | AGPL-3.0 | which switches and status an owner needs |
-| [projection.ev-routing](https://github.com/xwtk/projection.ev-routing) (NEMESIS, from E-GMP CarPlay EV Routing) | GPL-3.0 | the battery, plug and charging messages Apple Maps takes (it credits [evmaps](https://github.com/augard/evmaps) for part of their layout), that updates have to stop when the iPhone's link has given up, what an iPhone says while it works out a new way, and how far ahead of a charger the car takes the request |
+| [projection.ev-routing](https://github.com/xwtk/projection.ev-routing) (NEMESIS, from E-GMP CarPlay EV Routing) | GPL-3.0 | the battery, plug and charging messages Apple Maps takes (it credits [evmaps](https://github.com/augard/evmaps) for part of their layout), that updates have to stop when the iPhone's link has given up, what an iPhone says while it works out a new way, how far ahead of a charger the car takes the request, and how Apple Maps can lose the car on the way (distantsoil's iPhone logs) |
 | [hmgapi-wireless-cp-aa](https://github.com/Open-HMG/hmgapi-wireless-cp-aa) (HMG-API) | AGPL-3.0 | the order in which wireless CarPlay starts, waiting longer for its picture, Now Playing and calls without a cable, several crashes to fix, and that Android Auto needs a new start once a lost hotspot is back |
 | [HMG-API](https://github.com/Open-HMG/HMG-API) | AGPL-3.0 | checking the hotspot again when the car wakes |
 | [projection-ev-routing](https://github.com/Open-HMG/projection-ev-routing) (HMG-API) and [egmp-aa-ev-feat](https://github.com/willemcvu/egmp-aa-ev-feat), which it grew from | AGPL-3.0; none given | the energy message Google Maps takes, what its numbers mean, the one that gives Maps the dash's percent, where Google Maps' route says how powerful a charger is, and how the car is asked to warm its battery |
