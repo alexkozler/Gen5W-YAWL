@@ -25,8 +25,7 @@ final class AboutPage extends Page {
 				+ "wireless CarPlay's Bluetooth link and its sound over Wi-Fi, the session fixes "
 				+ "and turn-by-turn. It changes no files on the unit: NEMESIS LivePatch lays its changes over the "
 				+ "factory ones, and uninstalling gives the factory ones back."));
-		out.add(Row.note("Made for factory build 260903. Wireless CarPlay and Android Auto have both run "
-				+ "on one car so far, a 2022 Ioniq 5."));
+		out.add(Row.note("Fits car software 260206 and newer, but not 260326 of the Middle East. It is made on a 2022 Ioniq 5 with 260903."));
 		out.add(Row.note("The logs hold phone names and Bluetooth addresses. Copy to USB puts them on the stick only "
 				+ "when you ask."));
 		out.add(Row.note("Free software under the AGPL-3.0 licence, without warranty. Both apps' pages are NEMESIS Manager's, "

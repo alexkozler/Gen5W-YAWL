@@ -7,4 +7,5 @@
     <dimen name="brand_icon">34dp</dimen>
     <dimen name="page_pad">24dp</dimen>
     <dimen name="gap">18dp</dimen>
+    <dimen name="note_close_pad">17dp</dimen>
 </resources>

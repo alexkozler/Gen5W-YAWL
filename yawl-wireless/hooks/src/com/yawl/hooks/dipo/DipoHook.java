@@ -913,15 +913,22 @@ public final class DipoHook {
 		return true;
 	}
 
+	/**
+	 * Asks the phone to start CarPlay. One that is not on the network yet hears nothing of it: the factory then only
+	 * announces the car there anew, and the phone is asked when it appears (controllerSeen).
+	 */
 	private static void connect(final b p, final String id) {
-		asked = id;
-		askedAt = SystemClock.elapsedRealtime();
+		final boolean seen = controller != null && mine(controller);
+		if (seen) {
+			asked = id;
+			askedAt = SystemClock.elapsedRealtime();
+		}
 		work(new Runnable() {
 			@Override
 			public void run() {
 				CarPlayService cp = p.nemCarPlay();
 				Yawl.ev("dipo.connect", "id=" + word(id) + " result="
-						+ (cp == null ? "no-receiver" : String.valueOf(cp.connectCarPlay(id))));
+						+ (cp == null ? "no-receiver" : String.valueOf(cp.connectCarPlay(id))) + (seen ? "" : " seen=0"));
 			}
 		});
 	}

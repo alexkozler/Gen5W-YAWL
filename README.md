@@ -13,20 +13,26 @@ One repository, two packages:
 
 A petrol or hybrid car needs only the first one.
 
-What came with 0.5.10 to 0.5.14 is marked *new* below.
+What came with 0.5.10 to 0.5.17 is marked *new* below.
 
-**Which car software it fits.** The car's settings show the software version; its last six digits count.
+**Which car software it fits: 260206 or newer.** The car's settings show the software version; its last six digits count.
 
 | Software | Where | |
 |---|---|---|
 | 260903 | USA, Canada | what YAWL is made on, in a 2022 Ioniq 5 (USA) |
-| 260507 | USA, Canada | checked on a PC with the car's own files |
+| 260206, 260507, 261020 | USA, Canada | checked on a PC with the car's own files |
 | 260902, 261103 | Korea | checked on a PC with the car's own files |
-| 260430 (V102) | India | checked on a PC: it installs, and its libraries are the ones of 260507 |
-| any other | | YAWL Wireless looks at the car's CarPlay library first and does not install over one it does not know |
+| 260415, 260430, 260729, 260907 | Brazil, India, Japan, Indonesia | checked on a PC with the car's own files |
+| 260326 | Middle East | no: the change to the car's Android Auto app does not go on |
+| before 260206 | everywhere | no: one or more of the changes to the car's apps do not go on |
+| a newer one | | YAWL Wireless looks at the car's CarPlay library first and does not install over one it does not know |
 | Europe, Russia, Turkey, Australia, New Zealand, China | | not possible: these cars run another system, without the apps YAWL works in |
 
+Both packages name these versions, so NEMESIS Manager marks YAWL on any other, and its Store leaves it out there at first.
+
 On versions other than 260903 one thing is missing: the distance bar beside a turn on the cluster moves as the factory has it.
+SE head units get all of it in Android Auto too *new*: before 0.5.17 they kept its old version, without H.265 and YouTube. The battery in Google Maps works on all of these
+versions *new*; before, it needed the library that most cars with 260903 have.
 
 - [What YAWL Wireless changes](#what-yawl-wireless-changes)
 - [What YAWL EV adds](#what-yawl-ev-adds)
@@ -72,6 +78,7 @@ buttons, menus and Device Connections stay as they are.
   Wi-Fi you turn on later stays on (the same switch).
 - Its firewall lets in what CarPlay and Android Auto need, by rules of its own.
 - An iPhone that joined the hotspot without Bluetooth is called by the car.
+- An iPhone that joins the hotspot late is asked for CarPlay once it is there *new*. The car's own library does that only while no other iPhone is on the hotspot.
 - Engineering Mode's network ADB uses the same addresses as the hotspot. The phones' data no longer goes there by mistake, and the app warns of it.
 
 ### Picture
@@ -190,7 +197,8 @@ The factory tells the phones nothing about the car's battery.
 
 ## Install
 
-1. Needs NEMESIS 1.17.4 or later. Uninstall the separate projection packages first; NEMESIS names any that are in the way.
+1. Needs NEMESIS 1.17.4 or later. YAWL stands in place of every other package for wireless projection, its directions, its hotspot or an electric car's route
+   planning, and does not install beside one *new*: NEMESIS names those in the way, to be uninstalled first.
 2. Take both zips from one release, put them on a USB stick and install YAWL Wireless, then YAWL EV.
 3. Let the head unit restart.
 
@@ -231,7 +239,7 @@ here, what taught us something, and what we only read.
 ### Code in YAWL that came from others
 
 - **[NEMESIS](https://github.com/xwtk/hmg_nemesis)** by xwtk, JacobPantuso and its contributors (AGPL-3.0). YAWL runs on it, and the
-  pages of both apps are NEMESIS Manager's interface code, changed to fit.
+  pages of both apps are NEMESIS Manager's interface code, changed to fit. What made the Manager quicker since is in them too.
 
 ### Learned from
 

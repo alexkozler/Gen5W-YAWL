@@ -3,6 +3,7 @@ package com.yawl.ev;
 import android.view.View;
 import android.widget.LinearLayout;
 
+import com.yawl.ev.gpm.Lib;
 import com.yawl.wireless.Proto;
 
 import java.util.ArrayList;
@@ -123,11 +124,10 @@ final class StatusPage extends Page {
 			r.add(new String[] {"Charging inlet (car's value)", "Not used yet; noted for the plugs setting.",
 				String.valueOf(car.read(CarData.INLET)), "sub"});
 		}
-		boolean i = CarData.iap2(), aa = CarData.aa();
-		r.add(new String[] {"CarPlay battery and range", "Our part beside the factory's library, after a restart. Made for factory build 260903.",
+		boolean i = CarData.iap2(), aa = Lib.aa();
+		r.add(new String[] {"CarPlay battery and range", "Our part beside the factory's library. It comes in when the head unit restarts.",
 			i ? "In" : "Not in", i ? "good" : "warn"});
-		r.add(new String[] {"Android Auto battery model", "Our change to the factory's library, after a restart. Made for factory build "
-				+ "260903.", aa ? "In" : "Not in", aa ? "good" : "warn"});
+		r.add(new String[] {"Android Auto battery model", "Our change to the factory's library. It comes in when the head unit restarts.", aa ? "In" : "Not in", aa ? "good" : "warn"});
 		return r;
 	}
 

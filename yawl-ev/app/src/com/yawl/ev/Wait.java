@@ -5,6 +5,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.os.SystemClock;
+import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.widget.TextView;
@@ -33,10 +34,12 @@ public class Wait extends TextView {
 
 	/** null: still loading. */
 	void say(CharSequence text) {
+		CharSequence says = text == null ? getResources().getText(R.string.loading) : text;
+		if (loading == (text == null) && TextUtils.equals(says, getText())) return;
 		loading = text == null;
 		// Room for the ring over the line
 		setPadding(getPaddingLeft(), top + (loading ? size + gap : 0), getPaddingRight(), getPaddingBottom());
-		setText(loading ? getResources().getText(R.string.loading) : text);
+		setText(says);
 	}
 
 	@Override

@@ -587,7 +587,7 @@ final class Link {
 		} else if (s == 2 && !isCp && toCable != null) {
 			cableUp = true;
 		} else if (s == 3) started(phone(addr), isCp, via);
-		else if (s == 0 || s == 4) {
+		else if ((s == 0 || s == 4) && !otherWay(addr, isCp, via)) {
 			if (!isCp) unsaid = false;
 			if (!isCp && addr.equals(btKnows)) aaOver();
 			ended(addr, isCp, via, false);
@@ -599,13 +599,23 @@ final class Link {
 		}
 	}
 
+	/**
+	 * B32: this phone's session runs, and over its other connection than this news is about: an old one's end that comes
+	 * late, or the start of a new one before that end.
+	 */
+	private boolean otherWay(String addr, boolean isCp, String via) {
+		String now = isCp ? cpVia : aaVia;
+		return addr.equals(isCp ? cp : aa) && (via.equals("wifi") && now.equals("usb") || via.equals("usb") && now.equals("wifi"));
+	}
+
 	/** A session is up: from the projection app's status, or the CarPlay app's own event. */
 	private void started(Phone p, boolean isCp, String via) {
 		String addr = p.addr;
-		if (isCp ? addr.equals(cp) : addr.equals(aa)) return; // both apps report it
+		boolean goesOn = otherWay(addr, isCp, via);
+		if (addr.equals(isCp ? cp : aa) && !goesOn) return; // said before
 		again = noHotspot = null;
 		unsaid = false;
-		boolean late = running() && "wifi".equals(via);
+		boolean late = running() && !goesOn && "wifi".equals(via);
 		if (isCp) {
 			cp = addr;
 			cpVia = via;
@@ -791,7 +801,8 @@ final class Link {
 			p.insideAsks = 0;
 			if (wifi && aa == null) moveInside(p, "CarPlay runs: the phone's iAP2 goes on inside it");
 		} else if (what.equals("session-ended")) {
-			ended(addr, true, wifi ? "wifi" : "usb", a.k("by").equals("hu"));
+			String via = wifi ? "wifi" : "usb";
+			if (!otherWay(addr, true, via)) ended(addr, true, via, a.k("by").equals("hu"));
 		} else if ((what.equals("no-session") || what.equals("session-failed")) && wifi) {
 			// the CarPlay app's own check found no session, or the one that began came to nothing
 			Phone p = phone(addr);
@@ -809,6 +820,8 @@ final class Link {
 				out.cmd(DIPO, "connect", "id", addr);
 				Lg.step("link", "no CarPlay session yet: asking " + addr + " again");
 			}
+		} else if (what.equals("connect") && a.k("seen").equals("0")) {
+			phone(addr).connectAsks = 0; // it was not on the network: nobody was asked
 		} else if (what.equals("connect") && a.k("result").equalsIgnoreCase("error")) {
 			// the phone refused twice on one link: end the link, the phone keeps Bluetooth for calls
 			Phone p = phone(addr);

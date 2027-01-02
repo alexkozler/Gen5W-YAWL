@@ -52,7 +52,7 @@ final class LogsPage extends Page {
 			@Override
 			public void onClick(View v) {
 				a.ask("Clear YAWL Wireless's and YAWL EV's logs (the timeline and the service logs)? This can't "
-						+ "be undone. Android's own log is left as it is.", "Clear", new Runnable() {
+						+ "be undone. Android's own log is left as it is.", true, "Clear", new Runnable() {
 					public void run() {
 						clear();
 					}

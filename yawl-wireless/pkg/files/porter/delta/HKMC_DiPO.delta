@@ -4746,7 +4746,7 @@ N Lcom/yawl/hooks/dipo/DipoHook$10; com/yawl/hooks/dipo/DipoHook$10.smali 68
         }
     .end annotation
 
-    .line 972
+    .line 979
     iput-object p1, p0, Lcom/yawl/hooks/dipo/DipoHook$10;->val$r:Ljava/lang/Runnable;
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -4759,7 +4759,7 @@ N Lcom/yawl/hooks/dipo/DipoHook$10; com/yawl/hooks/dipo/DipoHook$10.smali 68
 .method public run()V
     .registers 4
 
-    .line 976
+    .line 983
     :try_start_0
     iget-object v0, p0, Lcom/yawl/hooks/dipo/DipoHook$10;->val$r:Ljava/lang/Runnable;
 
@@ -4772,7 +4772,7 @@ N Lcom/yawl/hooks/dipo/DipoHook$10; com/yawl/hooks/dipo/DipoHook$10.smali 68
     :catchall_6
     move-exception v0
 
-    .line 978
+    .line 985
     const-string v1, "dipo"
 
     const-string v2, "worker"
@@ -5614,7 +5614,7 @@ N Lcom/yawl/hooks/dipo/DipoHook$8; com/yawl/hooks/dipo/DipoHook$8.smali 88
     return-void
 .end method
 
-N Lcom/yawl/hooks/dipo/DipoHook$9; com/yawl/hooks/dipo/DipoHook$9.smali 108
+N Lcom/yawl/hooks/dipo/DipoHook$9; com/yawl/hooks/dipo/DipoHook$9.smali 126
 .class Lcom/yawl/hooks/dipo/DipoHook$9;
 .super Ljava/lang/Object;
 .source "DipoHook.java"
@@ -5639,20 +5639,24 @@ N Lcom/yawl/hooks/dipo/DipoHook$9; com/yawl/hooks/dipo/DipoHook$9.smali 108
 
 .field final synthetic val$p:Lcom/daudio/app/dipo/e/b;
 
+.field final synthetic val$seen:Z
+
 
 # direct methods
-.method constructor <init>(Lcom/daudio/app/dipo/e/b;Ljava/lang/String;)V
-    .registers 3
+.method constructor <init>(Lcom/daudio/app/dipo/e/b;Ljava/lang/String;Z)V
+    .registers 4
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "()V"
         }
     .end annotation
 
-    .line 919
+    .line 926
     iput-object p1, p0, Lcom/yawl/hooks/dipo/DipoHook$9;->val$p:Lcom/daudio/app/dipo/e/b;
 
     iput-object p2, p0, Lcom/yawl/hooks/dipo/DipoHook$9;->val$id:Ljava/lang/String;
+
+    iput-boolean p3, p0, Lcom/yawl/hooks/dipo/DipoHook$9;->val$seen:Z
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
@@ -5664,14 +5668,14 @@ N Lcom/yawl/hooks/dipo/DipoHook$9; com/yawl/hooks/dipo/DipoHook$9.smali 108
 .method public run()V
     .registers 4
 
-    .line 922
+    .line 929
     iget-object v0, p0, Lcom/yawl/hooks/dipo/DipoHook$9;->val$p:Lcom/daudio/app/dipo/e/b;
 
     invoke-virtual {v0}, Lcom/daudio/app/dipo/e/b;->nemCarPlay()Lcom/daudio/app/dipo/telechips/CarPlayService;
 
     move-result-object v0
 
-    .line 923
+    .line 930
     new-instance v1, Ljava/lang/StringBuilder;
 
     const-string v2, "id="
@@ -5692,7 +5696,7 @@ N Lcom/yawl/hooks/dipo/DipoHook$9; com/yawl/hooks/dipo/DipoHook$9.smali 108
 
     if-nez v0, :cond_20
 
-    .line 924
+    .line 931
     const-string v0, "no-receiver"
 
     goto :goto_2a
@@ -5711,11 +5715,25 @@ N Lcom/yawl/hooks/dipo/DipoHook$9; com/yawl/hooks/dipo/DipoHook$9.smali 108
     :goto_2a
     invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
+    iget-boolean v0, p0, Lcom/yawl/hooks/dipo/DipoHook$9;->val$seen:Z
+
+    if-eqz v0, :cond_34
+
+    const-string v0, ""
+
+    goto :goto_36
+
+    :cond_34
+    const-string v0, " seen=0"
+
+    :goto_36
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
     invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
     move-result-object v0
 
-    .line 923
+    .line 930
     const-string v1, "dipo.connect"
 
     invoke-static {v1, v0}, Lcom/yawl/hooks/Yawl;->ev(Ljava/lang/String;Ljava/lang/String;)V
@@ -5723,7 +5741,7 @@ N Lcom/yawl/hooks/dipo/DipoHook$9; com/yawl/hooks/dipo/DipoHook$9.smali 108
     return-void
 .end method
 
-N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
+N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5359
 .class public final Lcom/yawl/hooks/dipo/DipoHook;
 .super Ljava/lang/Object;
 .source "DipoHook.java"
@@ -5858,21 +5876,21 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     sput-object v0, Lcom/yawl/hooks/dipo/DipoHook;->early:Ljava/util/List;
 
-    .line 1029
+    .line 1036
     const-string v0, "car"
 
     sput-object v0, Lcom/yawl/hooks/dipo/DipoHook;->madeSide:Ljava/lang/String;
 
     const/high16 v0, 0x3f800000    # 1.0f
 
-    .line 1053
+    .line 1060
     sput v0, Lcom/yawl/hooks/dipo/DipoHook;->touchX:F
 
     sput v0, Lcom/yawl/hooks/dipo/DipoHook;->touchY:F
 
     const/16 v0, 0x64
 
-    .line 1054
+    .line 1061
     sput v0, Lcom/yawl/hooks/dipo/DipoHook;->made:I
 
     return-void
@@ -6145,7 +6163,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 .method static addr()Ljava/lang/String;
     .registers 1
 
-    .line 961
+    .line 968
     sget-object v0, Lcom/yawl/hooks/dipo/DipoHook;->phone:Ljava/lang/String;
 
     if-eqz v0, :cond_7
@@ -6162,7 +6180,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     return-object v0
 
-    .line 962
+    .line 969
     :cond_c
     sget-object v0, Lcom/yawl/hooks/dipo/DipoHook;->sessionId:Ljava/lang/String;
 
@@ -6329,24 +6347,48 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 .end method
 
 .method private static connect(Lcom/daudio/app/dipo/e/b;Ljava/lang/String;)V
-    .registers 4
+    .registers 5
 
-    .line 917
+    .line 921
+    sget-object v0, Lcom/yawl/hooks/dipo/DipoHook;->controller:Ljava/lang/String;
+
+    if-eqz v0, :cond_e
+
+    sget-object v0, Lcom/yawl/hooks/dipo/DipoHook;->controller:Ljava/lang/String;
+
+    invoke-static {v0}, Lcom/yawl/hooks/dipo/DipoHook;->mine(Ljava/lang/String;)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_e
+
+    const/4 v0, 0x1
+
+    goto :goto_f
+
+    :cond_e
+    const/4 v0, 0x0
+
+    :goto_f
+    if-eqz v0, :cond_19
+
+    .line 923
     sput-object p1, Lcom/yawl/hooks/dipo/DipoHook;->asked:Ljava/lang/String;
 
-    .line 918
+    .line 924
     invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
 
-    move-result-wide v0
+    move-result-wide v1
 
-    sput-wide v0, Lcom/yawl/hooks/dipo/DipoHook;->askedAt:J
+    sput-wide v1, Lcom/yawl/hooks/dipo/DipoHook;->askedAt:J
 
-    .line 919
-    new-instance v0, Lcom/yawl/hooks/dipo/DipoHook$9;
+    .line 926
+    :cond_19
+    new-instance v1, Lcom/yawl/hooks/dipo/DipoHook$9;
 
-    invoke-direct {v0, p0, p1}, Lcom/yawl/hooks/dipo/DipoHook$9;-><init>(Lcom/daudio/app/dipo/e/b;Ljava/lang/String;)V
+    invoke-direct {v1, p0, p1, v0}, Lcom/yawl/hooks/dipo/DipoHook$9;-><init>(Lcom/daudio/app/dipo/e/b;Ljava/lang/String;Z)V
 
-    invoke-static {v0}, Lcom/yawl/hooks/dipo/DipoHook;->work(Ljava/lang/Runnable;)V
+    invoke-static {v1}, Lcom/yawl/hooks/dipo/DipoHook;->work(Ljava/lang/Runnable;)V
 
     return-void
 .end method
@@ -6473,7 +6515,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 .method static context()Landroid/content/Context;
     .registers 1
 
-    .line 985
+    .line 992
     invoke-static {}, Lcom/daudio/app/dipo/service/DipoService;->bC()Lcom/daudio/app/dipo/service/DipoService;
 
     move-result-object v0
@@ -6484,7 +6526,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     return-object v0
 
-    .line 986
+    .line 993
     :cond_8
     invoke-virtual {v0}, Lcom/daudio/app/dipo/service/DipoService;->getApplicationContext()Landroid/content/Context;
 
@@ -6965,7 +7007,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 .method private static drop()V
     .registers 2
 
-    .line 955
+    .line 962
     new-instance v0, Ljava/lang/StringBuilder;
 
     const-string v1, "held="
@@ -6986,7 +7028,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     const/4 v0, 0x0
 
-    .line 956
+    .line 963
     sput v0, Lcom/yawl/hooks/dipo/DipoHook;->aaHolds:I
 
     return-void
@@ -7221,10 +7263,10 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 .method private static go()V
     .registers 4
 
-    .line 943
+    .line 950
     sget-object v0, Lcom/yawl/hooks/dipo/DipoHook;->player:Lcom/daudio/app/dipo/e/b;
 
-    .line 944
+    .line 951
     sget v1, Lcom/yawl/hooks/dipo/DipoHook;->aaHolds:I
 
     const-string v2, "dipo.go"
@@ -7239,7 +7281,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     goto :goto_23
 
-    .line 948
+    .line 955
     :cond_f
     const-string v1, "dipo"
 
@@ -7247,12 +7289,12 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     invoke-static {v1, v3}, Lcom/yawl/hooks/Yawl;->step(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 949
+    .line 956
     const-string v1, "result=started"
 
     invoke-static {v2, v1}, Lcom/yawl/hooks/Yawl;->ev(Ljava/lang/String;Ljava/lang/String;)V
 
-    .line 950
+    .line 957
     invoke-virtual {v0}, Lcom/daudio/app/dipo/e/b;->G()Lcom/daudio/app/dipo/e/n;
 
     move-result-object v0
@@ -7261,7 +7303,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     return-void
 
-    .line 945
+    .line 952
     :cond_23
     :goto_23
     new-instance v0, Ljava/lang/StringBuilder;
@@ -7331,7 +7373,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 .method private static guidanceWanted()Z
     .registers 4
 
-    .line 990
+    .line 997
     invoke-static {}, Lcom/yawl/hooks/dipo/DipoHook;->tbtOn()Z
 
     move-result v0
@@ -8471,7 +8513,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     if-eqz p0, :cond_2b
 
-    .line 1009
+    .line 1016
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result v1
@@ -8488,12 +8530,12 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
     :goto_d
     if-ge v1, v2, :cond_29
 
-    .line 1011
+    .line 1018
     invoke-virtual {p0, v1}, Ljava/lang/String;->charAt(I)C
 
     move-result v3
 
-    .line 1012
+    .line 1019
     rem-int/lit8 v4, v1, 0x3
 
     const/4 v5, 0x2
@@ -8870,12 +8912,12 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 .method private static mine(Ljava/lang/String;)Z
     .registers 3
 
-    .line 999
+    .line 1006
     sget-object v0, Lcom/yawl/hooks/dipo/DipoHook;->phone:Ljava/lang/String;
 
     if-eqz v0, :cond_13
 
-    .line 1000
+    .line 1007
     invoke-static {p0}, Lcom/yawl/hooks/dipo/DipoHook;->isMac(Ljava/lang/String;)Z
 
     move-result v1
@@ -8954,7 +8996,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 .method private static name(Ljava/lang/Object;)Ljava/lang/String;
     .registers 2
 
-    .line 1018
+    .line 1025
     instance-of v0, p0, Ljava/lang/Enum;
 
     if-eqz v0, :cond_b
@@ -9350,7 +9392,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 .method public static picture(II)Z
     .registers 10
 
-    .line 1059
+    .line 1066
     const-string v0, " x "
 
     const-string v1, "dipo"
@@ -9362,16 +9404,16 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     const/high16 v4, 0x3f800000    # 1.0f
 
-    .line 1059
+    .line 1066
     :try_start_9
     invoke-static {}, Lcom/yawl/hooks/dipo/Format;->start()V
 
-    .line 1060
+    .line 1067
     sput v4, Lcom/yawl/hooks/dipo/DipoHook;->touchY:F
 
     sput v4, Lcom/yawl/hooks/dipo/DipoHook;->touchX:F
 
-    .line 1061
+    .line 1068
     const-string v5, "cp.size"
 
     const-string v6, "factory"
@@ -9392,7 +9434,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     return v3
 
-    .line 1063
+    .line 1070
     :cond_23
     invoke-static {p0, v5}, Lcom/yawl/hooks/dipo/DipoHook;->shrunk(II)I
 
@@ -9400,7 +9442,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     sput v5, Lcom/yawl/hooks/dipo/DipoHook;->width:I
 
-    .line 1064
+    .line 1071
     sget v5, Lcom/yawl/hooks/dipo/DipoHook;->made:I
 
     invoke-static {p1, v5}, Lcom/yawl/hooks/dipo/DipoHook;->shrunk(II)I
@@ -9409,7 +9451,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     sput v5, Lcom/yawl/hooks/dipo/DipoHook;->height:I
 
-    .line 1065
+    .line 1072
     sget v6, Lcom/yawl/hooks/dipo/DipoHook;->width:I
 
     int-to-float v6, v6
@@ -9426,10 +9468,10 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     div-float/2addr v5, v6
 
-    .line 1066
+    .line 1073
     sput v5, Lcom/yawl/hooks/dipo/DipoHook;->touchY:F
 
-    .line 1067
+    .line 1074
     new-instance v5, Ljava/lang/StringBuilder;
 
     invoke-direct {v5, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
@@ -9477,12 +9519,12 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
     :catchall_70
     move-exception p0
 
-    .line 1070
+    .line 1077
     const-string p1, "picture"
 
     invoke-static {v1, p1, p0}, Lcom/yawl/hooks/Yawl;->warn(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
 
-    .line 1071
+    .line 1078
     sput v4, Lcom/yawl/hooks/dipo/DipoHook;->touchY:F
 
     sput v4, Lcom/yawl/hooks/dipo/DipoHook;->touchX:F
@@ -9662,7 +9704,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 .method private static renew()V
     .registers 3
 
-    .line 1087
+    .line 1094
     sget-object v0, Lcom/yawl/hooks/dipo/DipoHook;->session:Ljava/lang/String;
 
     if-nez v0, :cond_2e
@@ -9701,7 +9743,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     goto :goto_2e
 
-    .line 1088
+    .line 1095
     :cond_25
     invoke-static {}, Lcom/daudio/app/dipo/service/DipoService;->bC()Lcom/daudio/app/dipo/service/DipoService;
 
@@ -9709,7 +9751,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     if-eqz v0, :cond_2e
 
-    .line 1089
+    .line 1096
     invoke-virtual {v0}, Lcom/daudio/app/dipo/service/DipoService;->bP()V
 
     :cond_2e
@@ -9720,7 +9762,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 .method private static replug()V
     .registers 4
 
-    .line 934
+    .line 941
     invoke-static {}, Lcom/daudio/app/dipo/service/DipoService;->bC()Lcom/daudio/app/dipo/service/DipoService;
 
     move-result-object v0
@@ -9729,7 +9771,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     if-eqz v0, :cond_d
 
-    .line 935
+    .line 942
     sget v2, Lcom/yawl/hooks/dipo/DipoHook;->link:I
 
     if-ne v2, v1, :cond_d
@@ -9744,10 +9786,10 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
     :goto_e
     if-eqz v2, :cond_13
 
-    .line 936
+    .line 943
     invoke-virtual {v0, v1}, Lcom/daudio/app/dipo/service/DipoService;->F(Z)V
 
-    .line 937
+    .line 944
     :cond_13
     new-instance v0, Ljava/lang/StringBuilder;
 
@@ -9789,7 +9831,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     if-eqz v2, :cond_44
 
-    .line 938
+    .line 945
     const-string v0, "dipo"
 
     const-string v1, "USB power off and on: CarPlay starts anew"
@@ -9803,7 +9845,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 .method static rightHand(Ljava/lang/String;Z)Z
     .registers 3
 
-    .line 1045
+    .line 1052
     const-string v0, "right"
 
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -9839,13 +9881,13 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 .method public static rightHand(Z)Z
     .registers 5
 
-    .line 1034
+    .line 1041
     const-string v0, "dipo"
 
     .line 0
     const-string v1, "the iPhone is told that the driver sits on the "
 
-    .line 1034
+    .line 1041
     :try_start_4
     const-string v2, "drive.side"
 
@@ -9857,14 +9899,14 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     sput-object v2, Lcom/yawl/hooks/dipo/DipoHook;->madeSide:Ljava/lang/String;
 
-    .line 1035
+    .line 1042
     invoke-static {v2, p0}, Lcom/yawl/hooks/dipo/DipoHook;->rightHand(Ljava/lang/String;Z)Z
 
     move-result v2
 
     if-eq v2, p0, :cond_2a
 
-    .line 1036
+    .line 1043
     new-instance v3, Ljava/lang/StringBuilder;
 
     invoke-direct {v3, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
@@ -9891,7 +9933,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
     :catchall_2b
     move-exception v1
 
-    .line 1039
+    .line 1046
     const-string v2, "driver\'s side"
 
     invoke-static {v0, v2, v1}, Lcom/yawl/hooks/Yawl;->warn(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
@@ -10554,7 +10596,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     div-float/2addr p0, p1
 
-    .line 1104
+    .line 1111
     invoke-static {p0}, Ljava/lang/Math;->round(F)I
 
     move-result p0
@@ -10575,7 +10617,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     goto :goto_f
 
-    .line 1095
+    .line 1102
     :cond_7
     :try_start_7
     invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
@@ -10803,7 +10845,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 .method private static tbtOn()Z
     .registers 2
 
-    .line 994
+    .line 1001
     const-string v0, "tbt"
 
     const/4 v1, 0x1
@@ -10831,7 +10873,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 .method public static touchX(F)F
     .registers 2
 
-    .line 1078
+    .line 1085
     sget v0, Lcom/yawl/hooks/dipo/DipoHook;->touchX:F
 
     mul-float p0, p0, v0
@@ -10842,7 +10884,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 .method public static touchY(F)F
     .registers 2
 
-    .line 1082
+    .line 1089
     sget v0, Lcom/yawl/hooks/dipo/DipoHook;->touchY:F
 
     mul-float p0, p0, v0
@@ -10970,7 +11012,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     if-eqz p0, :cond_12
 
-    .line 1023
+    .line 1030
     invoke-virtual {p0}, Ljava/lang/String;->length()I
 
     move-result v0
@@ -11004,23 +11046,23 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     monitor-enter v0
 
-    .line 967
+    .line 974
     :try_start_3
     sget-object v1, Lcom/yawl/hooks/dipo/DipoHook;->worker:Landroid/os/Handler;
 
     if-nez v1, :cond_1c
 
-    .line 968
+    .line 975
     new-instance v1, Landroid/os/HandlerThread;
 
     const-string v2, "nemesis-dipo"
 
     invoke-direct {v1, v2}, Landroid/os/HandlerThread;-><init>(Ljava/lang/String;)V
 
-    .line 969
+    .line 976
     invoke-virtual {v1}, Landroid/os/HandlerThread;->start()V
 
-    .line 970
+    .line 977
     new-instance v2, Landroid/os/Handler;
 
     invoke-virtual {v1}, Landroid/os/HandlerThread;->getLooper()Landroid/os/Looper;
@@ -11031,7 +11073,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
 
     sput-object v2, Lcom/yawl/hooks/dipo/DipoHook;->worker:Landroid/os/Handler;
 
-    .line 972
+    .line 979
     :cond_1c
     sget-object v1, Lcom/yawl/hooks/dipo/DipoHook;->worker:Landroid/os/Handler;
 
@@ -11043,7 +11085,7 @@ N Lcom/yawl/hooks/dipo/DipoHook; com/yawl/hooks/dipo/DipoHook.smali 5335
     :try_end_26
     .catchall {:try_start_3 .. :try_end_26} :catchall_28
 
-    .line 982
+    .line 989
     monitor-exit v0
 
     return-void
@@ -14210,9 +14252,10 @@ R Lcom/yawl/hooks/dipo/DipoHook$6; val$p:Lcom/daudio/app/dipo/e/b;
 R Lcom/yawl/hooks/dipo/DipoHook$7; <init>()V
 R Lcom/yawl/hooks/dipo/DipoHook$8; <init>(Lcom/daudio/app/dipo/e/b;)V
 R Lcom/yawl/hooks/dipo/DipoHook$8; val$p:Lcom/daudio/app/dipo/e/b;
-R Lcom/yawl/hooks/dipo/DipoHook$9; <init>(Lcom/daudio/app/dipo/e/b;Ljava/lang/String;)V
+R Lcom/yawl/hooks/dipo/DipoHook$9; <init>(Lcom/daudio/app/dipo/e/b;Ljava/lang/String;Z)V
 R Lcom/yawl/hooks/dipo/DipoHook$9; val$id:Ljava/lang/String;
 R Lcom/yawl/hooks/dipo/DipoHook$9; val$p:Lcom/daudio/app/dipo/e/b;
+R Lcom/yawl/hooks/dipo/DipoHook$9; val$seen:Z
 R Lcom/yawl/hooks/dipo/DipoHook; IN:Ljava/lang/Object;
 R Lcom/yawl/hooks/dipo/DipoHook; aaHeld()V
 R Lcom/yawl/hooks/dipo/DipoHook; aaHolds:I

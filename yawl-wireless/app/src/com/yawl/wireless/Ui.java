@@ -17,13 +17,13 @@ final class Ui {
 		return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, c.getResources().getDisplayMetrics());
 	}
 
-	/** The round close button, size dp across, in the middle of v, which takes the tap. */
-	static void closeButton(ImageView v, int size) {
+	/** The round close button, size dp across, in the middle of v, which takes the tap. ring: its circle always shows. */
+	static void closeButton(ImageView v, int size, boolean ring) {
 		Context c = v.getContext();
 		int in = (v.getLayoutParams().width - dp(c, size)) / 2;
-		v.setBackgroundDrawable(new InsetDrawable(Look.close(c), in));
+		v.setBackgroundDrawable(new InsetDrawable(Look.close(c, ring), in));
 		v.setPadding(0, 0, 0, 0);
-		v.setImageDrawable(new Glyph(c, Glyph.CLOSE, 26, c.getResources().getColor(R.color.ink), 2.6f));
+		v.setImageDrawable(new Glyph(c, Glyph.CLOSE, ring ? 22 : 26, c.getResources().getColor(R.color.ink), 2.6f));
 	}
 
 	/** A button beside the page's title. */

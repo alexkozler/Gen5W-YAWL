@@ -4,15 +4,18 @@ id=yawl.wireless
 name=YAWL Wireless
 favicon=files/icon.png
 type=application
-package-version=0.5.14
-changelog="iPhone: no pairing offer that the car never answers"
+package-version=0.5.17
+changelog="Android Auto's new parts on more cars, and a quicker app"
 short-desc="Wireless CarPlay and Android Auto on the factory apps."
 detailed-desc="Yet Another Wireless Library. Wireless CarPlay and Android Auto through the car's own apps: connects by itself after a restart, sound through the car. Turn-by-turn on the cluster, display sizes and more. Replaces the separate projection packages."
-os=any
+; car software from 260206 on (a pattern cannot say "from"), on any model. Not March 2026: 260326, of the Middle East, does not take all
+; of it, nor does anything before 260206. Others can still install it; the Store hides it there at first
+os=*.2602??,*.2604??,*.2605??,*.2606??,*.2607??,*.2608??,*.2609??,*.261???,*.27????,*.28????,*.29????
 models=any
-; replaces the split projection packages: install it instead of them, not with them. Its own old names
-; (phone.projection, ev.features) are not listed: pre.sh stops for them, after it has saved their settings
-depends=usb-handler@>=1.17.4,!wireless.projection,!projection.carplay-aa,!projection.turn-by-turn,!projection.wifi-recovery,!projection.ev-routing,!projection.carplay-ultra,!enhanced.projection,!wireless.carplay.aa,!wireless-carplay-aa,!projection.tbt
+; instead of every other package for wireless projection, its directions or its hotspot, never beside one: NEMESIS's own, the
+; store's, HMG-API's. NEMESIS reads at most 511 characters here, so one that needs a package on the list is not on it. YAWL's own
+; old names (phone.projection, ev.features) are not either: pre.sh stops for them, after it has saved their settings
+depends=usb-handler@>=1.17.4,!wireless.projection,!enhanced.projection,!projection.carplay-aa,!projection.turn-by-turn,!projection.wifi-recovery,!projection.ev-routing,!projection.carplay-ultra,!projection.tbt,!wireless.carplay.aa,!wireless-carplay-aa,!danpung,!korea.projection,!jmk-autoplay,!jmk-wifi,!g70.carplay.bt,!codevalley.ev6.india.projection,!hmgapi.wireless-carplay-aa,!hmgapi.projection-tbt,!hmgapi.wired-carplay-tbt-lx2pe,!wireless.carplay.bt,!carplay.session,!wireless.cp.aa.neev.kor
 preinstall=scripts/pre.sh
 postinstall=scripts/post.sh
 preuninstall=scripts/preun.sh

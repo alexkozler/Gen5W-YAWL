@@ -2,7 +2,7 @@
 # run.sh <scratch dir> <the app's R.java> [<libs>]: YAWL EV's host tests, in the build image. Java 7
 # classes against Android 23's jar and our stand-ins; nothing here touches Android.
 # <libs>: a folder with the factory's libraries before and after YAWL's changes (stock-, patched-, pp-
-# and both-*.so). They are not in this repository; without them those few checks are left out.
+# and both-*.so), and other-*.so with them in the other factory builds. They are not in this repository; without them those few checks are left out.
 set -e
 T=$1 R=$2 LIBS=
 cd "$(dirname "$0")/../.."
@@ -13,6 +13,7 @@ H=yawl-ev/hooks
 fails=0
 
 if [ -f "$3/patched-aa.so" ]; then
+	LIBS=-Dev.libs=$3
 	for k in stock.aa patched.aa pp.aa both.aa; do LIBS="$LIBS -Dev.$k=$3/${k/./-}.so"; done
 else
 	echo "   (no library files: their checks are left out)"
@@ -30,7 +31,7 @@ python3 tests/ev/apple_maps.py $T/status.bin || fails=$((fails + 1))
 echo "== EV app tests"
 mkdir -p $T/app
 # the app's pages compile against the resources' R
-jc -cp $T/stubs -d $T/app $R $(find shared/src yawl-ev/app/src tests/ev/app -name '*.java')
+jc -cp $T/stubs -d $T/app $R $(find shared/src yawl-ev/app/src tests/ev/app -name '*.java') $H/src/com/yawl/ev/gpm/Lib.java
 java -cp $T/run:$T/app:$T/stubs:$AJ -Dev.post=yawl-ev/pkg/scripts/post.sh $LIBS -Dev.hooks=$H/src/com/yawl/ev HookTests com.yawl.ev.AppEvTests || fails=$((fails + 1))
 
 [ $fails = 0 ] && echo "EV tests: all passed" || { echo "EV tests: $fails group(s) FAILED"; exit 1; }

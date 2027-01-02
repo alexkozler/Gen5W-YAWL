@@ -4,14 +4,15 @@ id=yawl.ev
 name=YAWL EV
 favicon=files/icon.png
 type=application
-package-version=0.5.14
-changelog="Goes with YAWL Wireless 0.5.14"
+package-version=0.5.17
+changelog="Battery in Google Maps on more cars; goes with Wireless 0.5.17"
 short-desc="CarPlay and Android Auto know the car is electric."
 detailed-desc="Adds your EV to YAWL Wireless (required). Google Maps and Apple Maps get battery, plugs, energy use and charging speed, to plan charging stops and the charge on arrival. An Expert page takes what the car cannot say. Warms the battery before a fast charger."
-os=any
+; the same cars as YAWL Wireless
+os=*.2602??,*.2604??,*.2605??,*.2606??,*.2607??,*.2608??,*.2609??,*.261???,*.27????,*.28????,*.29????
 models=any
-; the old EV routing package changes the same apps and libraries
-depends=usb-handler@>=1.17.4,yawl.wireless@>=0.3.0,!projection.ev-routing
+; other packages for an electric car's route planning change the same apps and libraries; the wireless ones YAWL Wireless shuts out
+depends=usb-handler@>=1.17.4,yawl.wireless@>=0.3.0,!projection.ev-routing,!aa.ev.model,!hmgapi.egmp-aa-ev,!hmgapi.egmp-aa-ev-standalone
 preinstall=scripts/pre.sh
 postinstall=scripts/post.sh
 preuninstall=scripts/preun.sh

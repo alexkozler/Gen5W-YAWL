@@ -16,6 +16,7 @@ abstract class Page {
 	Rows rows;
 	Wait empty;
 	private View view;
+	private LinearLayout bar;
 
 	Page(MainActivity a) {
 		this.a = a;
@@ -35,6 +36,12 @@ abstract class Page {
 
 	/** On screen with the app in front, or not any more: a page that listens starts and stops here. */
 	void shown(boolean on) {
+	}
+
+	/** Its buttons, made once as well, so they come back as they were; null for none. */
+	final View bar() {
+		if (bar == null) tools(bar = new LinearLayout(a));
+		return bar.getChildCount() > 0 ? bar : null;
 	}
 
 	final View view() {

@@ -134,7 +134,7 @@ final class SettingsPage extends Page {
 				if (!x.ok) a.note("Not saved: " + x.head, true, false);
 				else if (x.head.equals("restart")) a.note("Saved. It takes effect after the head unit restarts.", false, true);
 				else if (x.head.equals("replug")) a.note("Saved. It takes effect when the phone is plugged in again.", false, false);
-				else if (x.head.equals("reconnect")) a.ask("Saved. It takes effect when the phone connects again.", "Reconnect now", reconnect);
+				else if (x.head.equals("reconnect")) a.ask("Saved. It takes effect when the phone connects again.", false, "Reconnect now", reconnect);
 				refresh();
 			}
 		});

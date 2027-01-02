@@ -44,7 +44,7 @@
                 android:gravity="center_vertical"
                 android:visibility="gone"
                 android:paddingLeft="@dimen/page_pad"
-                android:paddingRight="6dp"
+                android:paddingRight="@dimen/note_close_pad"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
                 <TextView
@@ -65,14 +65,15 @@
                     style="@style/Btn.Small"
                     android:text="Restart now"
                     android:visibility="gone"
+                    android:layout_height="38dp"
                     android:layout_marginLeft="@dimen/gap" />
                 <ImageView
                     android:id="@+id/note_close"
                     android:contentDescription="@string/close"
                     android:scaleType="center"
-                    android:layout_marginLeft="@dimen/gap"
-                    android:layout_width="52dp"
-                    android:layout_height="52dp" />
+                    android:layout_marginLeft="9dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp" />
             </LinearLayout>
             <FrameLayout
                 android:id="@+id/page_body"

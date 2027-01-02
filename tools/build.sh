@@ -21,12 +21,12 @@ jc -d b/daemon $(find shared/src yawl-wireless/daemon/src -name '*.java')
 d8 --output b/daemon-dex $(find b/daemon -name '*.class')
 (cd b/daemon-dex && zip -q -X ../yawld.jar classes.dex)
 
-app() { # <project> <apk name> [classes to compile against only]
+app() { # <project> <apk name> [classes to compile against only] [a hook's source it uses too]
 	local A=$1/app O=b/$1
 	echo "== app: $2"
 	mkdir -p $O/gen $O/classes $O/dex
 	aapt package -f -M $A/AndroidManifest.xml -S $A/res -I $AJ -J $O/gen -F $O/unsigned.apk
-	jc ${3:+-cp $3} -d $O/classes $O/gen/R.java $(find shared/src $A/src -name '*.java')
+	jc ${3:+-cp $3} -d $O/classes $O/gen/R.java $(find shared/src $A/src -name '*.java') $4
 	d8 ${3:+--classpath $3} --output $O/dex $(find $O/classes -name '*.class')
 	(cd $O/dex && zip -q -X ../unsigned.apk classes.dex)
 	jarsigner -J-Djava.security.properties=/work/tools/allow-sha1.security -sigalg SHA1withRSA -digestalg SHA1 \
@@ -36,7 +36,7 @@ app() { # <project> <apk name> [classes to compile against only]
 app yawl-wireless YawlWireless
 # the car's own electric-car service: its real classes are there on the car
 mkdir -p b/ev-stubs && jc -d b/ev-stubs yawl-ev/hooks/stubs/car/com/hkmc/hev/*.java
-app yawl-ev YawlEv b/ev-stubs
+app yawl-ev YawlEv b/ev-stubs yawl-ev/hooks/src/com/yawl/ev/gpm/Lib.java
 
 bash tests/host/run.sh b/test-host
 bash tests/hooks/run.sh b/test-hooks

@@ -41,7 +41,7 @@ final class ExpertPage extends Page {
 					a.note("Nothing of yours is filled in.", false, false);
 					return;
 				}
-				a.ask("Clear your " + own.count() + (own.count() == 1 ? " value" : " values") + "? The car's own values stay.", "Clear all", new Runnable() {
+				a.ask("Clear your " + own.count() + (own.count() == 1 ? " value" : " values") + "? The car's own values stay.", true, "Clear all", new Runnable() {
 					public void run() {
 						if (!own.clear()) a.note("Not cleared: this app could not write its file.", true, false);
 						ask();
@@ -223,7 +223,7 @@ final class ExpertPage extends Page {
 				+ (charges > 0 ? ", " + Own.text(charges) + (charges == 1 ? " charge" : " charges") : "");
 		return Row.tall("What was recorded", note).value(value, 0).tap(new Runnable() {
 			public void run() {
-				a.ask("Forget the drives recorded so far and start over?", "Start over", new Runnable() {
+				a.ask("Forget the drives recorded so far and start over?", true, "Start over", new Runnable() {
 					public void run() {
 						save(Own.FORGET, String.valueOf(System.currentTimeMillis() / 60000));
 					}

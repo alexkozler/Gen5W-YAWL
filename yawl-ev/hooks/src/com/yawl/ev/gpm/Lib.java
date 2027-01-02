@@ -1,52 +1,52 @@
 package com.yawl.ev.gpm;
 
 import java.io.RandomAccessFile;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 
 /**
- * Whether YAWL EV's changes to the factory libraries are in. LivePatch mounts the changed copy
- * over the stock file, so the bytes at the changed places tell. Made for factory build 260903; on
- * another build the bytes differ and the features that need the change stay off.
+ * Whether YAWL EV's change to the factory's Android Auto library is in; the app's Status page asks here as well. LivePatch
+ * mounts the changed copy over the stock file, and binpatch.sh puts in the whole change or none of it. The code it adds is the
+ * last in the library and begins with the look for Model.MARK, in every factory build alike, though at other places.
  */
-final class Lib {
-	static final String AA = "/system/lib/libautoreceiver_infobank.so";
-
-	// places in the files, and the bytes there once changed
-	static final long[] AA_AT = {0x144ec0, 0xbb29e, 0xadcb4, 0x1a60f0};
-	static final byte[][] AA_BYTES = {
-		{0x01, 0x38, 0x19, 0x28},
-		{(byte) 0xea, (byte) 0xf0, 0x6a, (byte) 0xbf},
-		{(byte) 0xf8, (byte) 0xf0, 0x1c, (byte) 0xfa},
-		{0x08, 0x2a, 0x0b, (byte) 0xdb, 0x0b, 0x78, 0x4e, 0x2b},
-	};
+public final class Lib {
+	private static final String AA = "/system/lib/libautoreceiver_infobank.so";
+	/** cmp r2, #8; blt +22; ldrb r3, [r1]; cmp r3, #'N' */
+	private static final String ADDED = "\b*\13\333\13xN+";
+	/** More than is added (246 bytes), and than the headers at the library's start. */
+	private static final int ROOM = 512;
 
 	private static Boolean aa;
 
 	private Lib() {}
 
-	static synchronized boolean aa() {
-		if (aa == null) aa = has(AA, AA_AT, AA_BYTES);
+	public static synchronized boolean aa() {
+		if (aa == null) aa = aa(AA);
 		return aa;
 	}
 
-	static boolean has(String path, long[] at, byte[][] want) {
-		RandomAccessFile f = null;
+	public static boolean aa(String path) {
 		try {
-			f = new RandomAccessFile(path, "r");
-			for (int i = 0; i < at.length; i++) {
-				byte[] b = new byte[want[i].length];
-				f.seek(at[i]);
-				f.readFully(b);
-				for (int j = 0; j < b.length; j++) if (b[j] != want[i][j]) return false;
-			}
-			return true;
-		} catch (Exception e) {
-			return false;
-		} finally {
+			RandomAccessFile f = new RandomAccessFile(path, "r");
 			try {
-				if (f != null) f.close();
-			} catch (Exception e) {
-				// read already
+				ByteBuffer head = ByteBuffer.wrap(read(f, 0)).order(ByteOrder.LITTLE_ENDIAN);
+				int at = head.getInt(0x1c);
+				for (int n = head.getShort(0x2c); n > 0; n--, at += 32)
+					if (head.getInt(at) == 1 && head.getInt(at + 4) == 0) // loaded, from the file's start: the code
+						return new String(read(f, head.getInt(at + 16) - ROOM), "ISO-8859-1").contains(ADDED);
+			} finally {
+				f.close();
 			}
+		} catch (Exception e) {
+			// not a library we know
 		}
+		return false;
+	}
+
+	private static byte[] read(RandomAccessFile f, int at) throws Exception {
+		byte[] b = new byte[ROOM];
+		f.seek(at);
+		f.readFully(b);
+		return b;
 	}
 }

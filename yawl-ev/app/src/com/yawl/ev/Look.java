@@ -30,31 +30,29 @@ final class Look {
 		return new Bevel(c, R.color.btn_top, R.color.btn_bottom, R.color.btn_edge, 6);
 	}
 
-	/** Behind the X that closes: nothing, and a round light while it is pressed. */
-	static Drawable close(Context c) {
-		ShapeDrawable light = new ShapeDrawable(new OvalShape());
-		light.getPaint().setColor(c.getResources().getColor(R.color.press));
+	/** Behind the X that closes: nothing or, with ring, a faint circle; and a round light while it is pressed. */
+	static Drawable close(Context c, boolean ring) {
 		StateListDrawable d = new StateListDrawable();
-		d.addState(new int[] {android.R.attr.state_pressed}, light);
-		d.addState(new int[0], new ColorDrawable(0));
+		d.addState(new int[] {android.R.attr.state_pressed}, disc(c, R.color.press));
+		d.addState(new int[0], ring ? disc(c, R.color.ring) : new ColorDrawable(0));
 		return d;
 	}
 
+	private static Drawable disc(Context c, int color) {
+		ShapeDrawable d = new ShapeDrawable(new OvalShape());
+		d.getPaint().setColor(c.getResources().getColor(color));
+		return d;
+	}
 
-
-
-	/** A raised surface: a top to bottom gradient, an edge, and a light line under the top edge. Or the same
-	 *  one sunk in: darker, in the shadow of its top edge, and lit along its foot. Or the one of
-	 *  a switch that stands up: rounded off toward its foot, which is in shade. */
+	/** A raised surface: a top to bottom gradient, an edge, and a light line under the top edge. */
 	static final class Bevel extends Drawable {
 		private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final Path outer = new Path(), inner = new Path();
 		private final RectF r = new RectF();
-		private final int top, bottom, edge, light, press, sunkTop, sunkBottom, shade;
-		private final int[] keyFill;
-		private final float dp, radius, edgeW;
-		private Shader fill, sunkFill, keyShade;
-		private boolean left = true, right = true, sunk, key, pressed;
+		private final int top, bottom, edge, light, press;
+		private final float radius, edgeW;
+		private Shader fill;
+		private boolean pressed;
 
 		Bevel(Context c, int top, int bottom, int edge, float radiusDp) {
 			Resources res = c.getResources();
@@ -63,30 +61,8 @@ final class Look {
 			this.edge = res.getColor(edge);
 			light = res.getColor(R.color.btn_light);
 			press = res.getColor(R.color.press);
-			sunkTop = res.getColor(R.color.sunk_top);
-			sunkBottom = res.getColor(R.color.sunk_bottom);
-			shade = res.getColor(R.color.sunk_shade);
-			keyFill = new int[] {res.getColor(R.color.key_top), res.getColor(R.color.key_mid), res.getColor(R.color.key_low),
-					res.getColor(R.color.key_foot)};
-			dp = res.getDisplayMetrics().density;
-			radius = radiusDp < 0 ? radiusDp / 100 : radiusDp * dp;
-			edgeW = dp;
-		}
-
-		/** Buttons side by side share one shape: only its ends are rounded. */
-		Bevel ends(boolean l, boolean rt) {
-			left = l;
-			right = rt;
-			onBoundsChange(getBounds());
-			return this;
-		}
-
-		/** One of a switch: the key, or the ground beside it. */
-		void key(boolean v) {
-			if (key == v && sunk == !v) return;
-			key = v;
-			sunk = !v;
-			invalidateSelf();
+			edgeW = res.getDisplayMetrics().density;
+			radius = radiusDp * edgeW;
 		}
 
 		@Override
@@ -94,38 +70,25 @@ final class Look {
 			shape(outer, b, 0);
 			shape(inner, b, edgeW);
 			fill = new LinearGradient(0, b.top, 0, b.bottom, top, bottom, Shader.TileMode.CLAMP);
-			sunkFill = new LinearGradient(0, b.top, 0, b.bottom, sunkTop, sunkBottom, Shader.TileMode.CLAMP);
-			keyShade = new LinearGradient(0, b.top, 0, b.bottom, keyFill, new float[] {0, 0.5f, 0.8f, 1}, Shader.TileMode.CLAMP);
 		}
 
 		private void shape(Path path, Rect b, float in) {
-			// Joined to its neighbour: the edge between them is drawn once, by the left one.
-			r.set(b.left + (left ? in : 0), b.top + in, b.right - in, b.bottom - in);
-			float rad = radius < 0 ? -radius * b.width() : radius;
-			rad = Math.max(0, Math.min(rad, Math.min(b.width(), b.height()) / 2f) - in);
-			float l = left ? rad : 0, t = right ? rad : 0;
+			r.set(b.left + in, b.top + in, b.right - in, b.bottom - in);
+			float round = Math.max(0, Math.min(radius, Math.min(b.width(), b.height()) / 2f) - in);
 			path.reset();
-			path.addRoundRect(r, new float[] {l, l, t, t, t, t, l, l}, Path.Direction.CW);
+			path.addRoundRect(r, round, round, Path.Direction.CW);
 		}
 
 		@Override
 		public void draw(Canvas c) {
 			Rect b = getBounds();
-			p.setShader(null);
-			if ((edge >>> 24) != 0) {
-				p.setColor(edge);
-				c.drawPath(outer, p);
-			}
+			p.setColor(edge);
+			c.drawPath(outer, p);
 			p.setColor(0xFF000000);
-			p.setShader(sunk ? sunkFill : key ? keyShade : fill);
+			p.setShader(fill);
 			c.drawPath(inner, p);
 			p.setShader(null);
-			if (sunk) {
-				for (int i = 1; i <= 3; i++) band(c, b.top, b.top + edgeW + i * dp, shade);
-				band(c, b.bottom - edgeW - dp, b.bottom, light);
-			} else {
-				band(c, b.top, b.top + edgeW + dp, light);
-			}
+			band(c, b.top, b.top + 2 * edgeW, light);
 			if (pressed) band(c, b.top, b.bottom, press);
 		}
 
@@ -175,16 +138,17 @@ final class Look {
 		private static Bitmap light;
 		private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG), foot = new Paint(Paint.ANTI_ALIAS_FLAG);
 		private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-		private final int line, accent, warn;
+		private final Resources res;
+		private final int line, accent;
 		private final float dp;
-		private boolean on, pressed, banner;
+		private int ground;
+		private boolean on, pressed;
 
 		/** line: a colour resource, 0 for none. */
 		Glow(Context c, int line) {
-			Resources res = c.getResources();
+			res = c.getResources();
 			glow.setColor(res.getColor(R.color.glow));
 			accent = res.getColor(R.color.accent);
-			warn = res.getColor(R.color.warn_ground);
 			this.line = line == 0 ? 0 : res.getColor(line);
 			dp = res.getDisplayMetrics().density;
 		}
@@ -195,9 +159,11 @@ final class Look {
 			invalidateSelf();
 		}
 
-		void banner(boolean v) {
-			if (banner == v) return;
-			banner = v;
+		/** A colour resource, behind it all. */
+		void ground(int color) {
+			int now = res.getColor(color);
+			if (ground == now) return;
+			ground = now;
 			invalidateSelf();
 		}
 
@@ -229,8 +195,8 @@ final class Look {
 		@Override
 		public void draw(Canvas c) {
 			Rect b = getBounds();
-			if (banner) {
-				p.setColor(warn);
+			if (ground != 0) {
+				p.setColor(ground);
 				c.drawRect(b, p);
 			}
 			if (on || pressed) c.drawBitmap(light(), null, b, glow);

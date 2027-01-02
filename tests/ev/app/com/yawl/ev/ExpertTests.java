@@ -1,5 +1,7 @@
 package com.yawl.ev;
 
+import com.yawl.ev.gpm.Lib;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -11,11 +13,17 @@ final class ExpertTests {
 		boolean libs = System.getProperty("ev.both.aa") != null;
 		if (!libs) System.out.println("     (no library files given: their checks skipped)");
 		if (libs) for (String w : new String[] {"stock", "patched"}) {
-			eq(w + " Android Auto library seen as changed", w.equals("patched"), CarData.aa(System.getProperty("ev." + w + ".aa")));
+			eq(w + " Android Auto library seen as changed", w.equals("patched"), Lib.aa(System.getProperty("ev." + w + ".aa")));
 		}
 		// YAWL Wireless changes the same Android Auto library: alone it is not ours, with ours it is
-		if (libs) eq("YAWL Wireless's change alone", false, CarData.aa(System.getProperty("ev.pp.aa")));
-		if (libs) eq("both changes in", true, CarData.aa(System.getProperty("ev.both.aa")));
+		if (libs) eq("YAWL Wireless's change alone", false, Lib.aa(System.getProperty("ev.pp.aa")));
+		if (libs) eq("both changes in", true, Lib.aa(System.getProperty("ev.both.aa")));
+		int others = 0;
+		if (libs) for (File o : new File(System.getProperty("ev.libs")).listFiles()) if (o.getName().startsWith("other-")) {
+			eq("in, in the library " + o.getName(), true, Lib.aa(o.getPath()));
+			others++;
+		}
+		if (libs) eq("other factory builds looked at", true, others > 0);
 		// every key the app offers is one the hooks read, with the same limits
 		String expert = hook("car/Expert"), all = expert + hook("car/Live") + hook("gpm/Model");
 		for (Spec s : Spec.ALL) {

@@ -31,6 +31,8 @@ public final class MainActivity extends Activity {
 	private boolean notedBad, notedRestart;
 	/** What the bar's button does while the bar asks (ask); null: it restarts the head unit. */
 	private Runnable asked;
+	/** Closed by the driver, and not off the screen yet. */
+	private boolean left;
 	private boolean resumed; // between onResume and onPause
 	private CarData car;
 
@@ -64,6 +66,7 @@ public final class MainActivity extends Activity {
 	@Override
 	protected void onSaveInstanceState(Bundle out) {
 		super.onSaveInstanceState(out);
+		if (left) return;
 		for (int i = 0; i < pages.length; i++) if (pages[i] == section(current)) out.putInt("page", i);
 		out.putCharSequence("note", noted);
 		out.putBoolean("note_bad", notedBad);
@@ -73,6 +76,7 @@ public final class MainActivity extends Activity {
 	@Override
 	protected void onResume() {
 		super.onResume();
+		left = false;
 		// a sticky STATE comes straight back and redraws; without one (no daemon yet) read once here
 		if (registerReceiver(state, new IntentFilter(Proto.STATE)) == null) current.refresh();
 		resumed = true;
@@ -88,9 +92,24 @@ public final class MainActivity extends Activity {
 	}
 
 	@Override
+	protected void onStop() {
+		super.onStop();
+		if (!left) return;
+		left = false;
+		note(null, false, false);
+		if (current != pages[0]) show(pages[0]);
+	}
+
+	@Override
 	public void onBackPressed() {
 		if (current.parent != null) show(current.parent);
-		else super.onBackPressed();
+		else leave();
+	}
+
+	/** Closes the app but keeps it in memory, so that the next opening finds everything made. It opens with the first section, as a new one does. */
+	private void leave() {
+		left = moveTaskToBack(true);
+		if (!left) finish();
 	}
 
 	private void bindBar() {
@@ -103,7 +122,7 @@ public final class MainActivity extends Activity {
 		brand.setCompoundDrawables(icon, null, null, null);
 		brand.setOnClickListener(new View.OnClickListener() {
 			public void onClick(View v) {
-				show(pages[0]);
+				go(pages[0]);
 			}
 		});
 		back = (Btn) findViewById(R.id.btn_back);
@@ -117,10 +136,10 @@ public final class MainActivity extends Activity {
 		tools = (LinearLayout) findViewById(R.id.title_bar_tools);
 		body = (FrameLayout) findViewById(R.id.page_body);
 		ImageView close = (ImageView) findViewById(R.id.btn_close);
-		Ui.closeButton(close, 46);
+		Ui.closeButton(close, 46, false);
 		close.setOnClickListener(new View.OnClickListener() {
 			public void onClick(View v) {
-				finish();
+				leave();
 			}
 		});
 	}
@@ -133,7 +152,7 @@ public final class MainActivity extends Activity {
 			v.setBackgroundDrawable(new Look.Glow(this, 0));
 			v.setOnClickListener(new View.OnClickListener() {
 				public void onClick(View b) {
-					show(p);
+					go(p);
 				}
 			});
 			rail.addView(v);
@@ -143,7 +162,7 @@ public final class MainActivity extends Activity {
 	private void bindNote() {
 		findViewById(R.id.note).setBackgroundDrawable(new Look.Glow(this, R.color.line));
 		ImageView close = (ImageView) findViewById(R.id.note_close);
-		Ui.closeButton(close, 42);
+		Ui.closeButton(close, 34, true);
 		close.setOnClickListener(new View.OnClickListener() {
 			public void onClick(View v) {
 				note(null, false, false);
@@ -167,8 +186,8 @@ public final class MainActivity extends Activity {
 		});
 	}
 
-	/** A message over the page, until closed or another section is chosen; null takes it away. Always on the
-	 *  warning's ground, as the Manager's banner. bad: kept for after a rotation. restart: with Restart now. */
+	/** A message over the page, until closed or another section is chosen; null takes it away. bad: something is wrong, so it
+	 *  stands on the warning's ground. restart: with Restart now. */
 	void note(CharSequence text, boolean bad, boolean restart) {
 		noted = text;
 		notedBad = bad;
@@ -176,15 +195,16 @@ public final class MainActivity extends Activity {
 		asked = null;
 		((TextView) findViewById(R.id.note_restart)).setText("Restart now");
 		View bar = findViewById(R.id.note);
-		((Look.Glow) bar.getBackground()).banner(true);
+		((Look.Glow) bar.getBackground()).ground(bad ? R.color.warn_ground : R.color.info_ground);
 		((TextView) findViewById(R.id.note_text)).setText(text);
 		findViewById(R.id.note_restart).setVisibility(restart ? View.VISIBLE : View.GONE);
 		bar.setVisibility(text == null ? View.GONE : View.VISIBLE);
 	}
 
-	/** A question over the page with one button, which runs yes; closing the bar is no. Not kept after a rotation. */
-	void ask(CharSequence text, String button, Runnable yes) {
-		note(text, true, true);
+	/** A question over the page with one button, which runs yes; closing the bar is no. bad: yes cannot be undone. Not kept after a
+	 *  rotation. */
+	void ask(CharSequence text, boolean bad, String button, Runnable yes) {
+		note(text, bad, true);
 		noted = null;
 		asked = yes;
 		((TextView) findViewById(R.id.note_restart)).setText(button);
@@ -205,24 +225,39 @@ public final class MainActivity extends Activity {
 		if (current == p && p.parent != null) show(p.parent);
 	}
 
-	private void show(Page p) {
-		// A note stays while its section does: a choice saved on its own page is answered on the section's.
-		if (current != null && section(current) != section(p)) note(null, false, false);
-		if (current != null && current != p && resumed) current.shown(false);
-		Page was = current;
-		current = p;
+	/** A section was tapped: it lights up at once, and its page, which takes longer to make, comes behind that frame. */
+	private void go(final Page p) {
+		light(p);
+		rail.post(new Runnable() {
+			public void run() {
+				show(p);
+			}
+		});
+	}
+
+	private void light(Page p) {
 		for (int i = 0; i < pages.length; i++) {
 			View v = rail.getChildAt(i);
 			boolean on = pages[i] == section(p);
 			((Look.Glow) v.getBackground()).on(on);
 			((TextView) v.findViewById(R.id.rail_name)).setTextColor(getResources().getColor(on ? R.color.ink : R.color.sub));
 		}
+	}
+
+	private void show(Page p) {
+		// A note stays while its section does: a choice saved on its own page is answered on the section's.
+		if (current != null && section(current) != section(p)) note(null, false, false);
+		if (current != null && current != p && resumed) current.shown(false);
+		Page was = current;
+		current = p;
+		light(p);
 		boolean sub = p.parent != null;
 		back.setVisibility(sub ? View.VISIBLE : View.GONE);
 		title.setText(p.name());
 		tools.removeAllViews();
-		p.tools(tools);
-		boolean has = tools.getChildCount() > 0;
+		View bar = p.bar();
+		boolean has = bar != null;
+		if (has) tools.addView(bar);
 		LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) title.getLayoutParams();
 		lp.leftMargin = sub ? Ui.dp(this, 12) : getResources().getDimensionPixelSize(R.dimen.page_pad);
 		// Nothing beside it: a long name gets the whole bar, and ends in "…" before close.

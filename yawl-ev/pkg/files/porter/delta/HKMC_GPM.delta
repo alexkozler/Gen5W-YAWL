@@ -8570,152 +8570,48 @@ N Lcom/yawl/ev/gpm/Ev; com/yawl/ev/gpm/Ev.smali 1008
     return-object v0
 .end method
 
-N Lcom/yawl/ev/gpm/Lib; com/yawl/ev/gpm/Lib.smali 315
-.class final Lcom/yawl/ev/gpm/Lib;
+N Lcom/yawl/ev/gpm/Lib; com/yawl/ev/gpm/Lib.smali 224
+.class public final Lcom/yawl/ev/gpm/Lib;
 .super Ljava/lang/Object;
 .source "Lib.java"
 
 
 # static fields
-.field static final AA:Ljava/lang/String; = "/system/lib/libautoreceiver_infobank.so"
+.field private static final AA:Ljava/lang/String; = "/system/lib/libautoreceiver_infobank.so"
 
-.field static final AA_AT:[J
+.field private static final ADDED:Ljava/lang/String; = "\u0008*\u000b\u00db\u000bxN+"
 
-.field static final AA_BYTES:[[B
+.field private static final ROOM:I = 0x200
 
 .field private static aa:Ljava/lang/Boolean;
 
 
 # direct methods
-.method static constructor <clinit>()V
-    .registers 6
-
-    const/4 v0, 0x4
-
-    .line 14
-    new-array v1, v0, [J
-
-    fill-array-data v1, :array_30
-
-    sput-object v1, Lcom/yawl/ev/gpm/Lib;->AA_AT:[J
-
-    .line 15
-    new-array v1, v0, [B
-
-    fill-array-data v1, :array_44
-
-    new-array v2, v0, [B
-
-    fill-array-data v2, :array_4a
-
-    new-array v3, v0, [B
-
-    fill-array-data v3, :array_50
-
-    const/16 v4, 0x8
-
-    new-array v4, v4, [B
-
-    fill-array-data v4, :array_56
-
-    new-array v0, v0, [[B
-
-    const/4 v5, 0x0
-
-    aput-object v1, v0, v5
-
-    const/4 v1, 0x1
-
-    aput-object v2, v0, v1
-
-    const/4 v1, 0x2
-
-    aput-object v3, v0, v1
-
-    const/4 v1, 0x3
-
-    aput-object v4, v0, v1
-
-    sput-object v0, Lcom/yawl/ev/gpm/Lib;->AA_BYTES:[[B
-
-    return-void
-
-    nop
-
-    :array_30
-    .array-data 8
-        0x144ec0
-        0xbb29e
-        0xadcb4
-        0x1a60f0
-    .end array-data
-
-    :array_44
-    .array-data 1
-        0x1t
-        0x38t
-        0x19t
-        0x28t
-    .end array-data
-
-    :array_4a
-    .array-data 1
-        -0x16t
-        -0x10t
-        0x6at
-        -0x41t
-    .end array-data
-
-    :array_50
-    .array-data 1
-        -0x8t
-        -0x10t
-        0x1ct
-        -0x6t
-    .end array-data
-
-    :array_56
-    .array-data 1
-        0x8t
-        0x2at
-        0xbt
-        -0x25t
-        0xbt
-        0x78t
-        0x4et
-        0x2bt
-    .end array-data
-.end method
-
 .method private constructor <init>()V
     .registers 1
 
-    .line 24
+    .line 21
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 
     return-void
 .end method
 
-.method static declared-synchronized aa()Z
-    .registers 4
+.method public static declared-synchronized aa()Z
+    .registers 2
 
     const-class v0, Lcom/yawl/ev/gpm/Lib;
 
     monitor-enter v0
 
-    .line 27
+    .line 24
     :try_start_3
     sget-object v1, Lcom/yawl/ev/gpm/Lib;->aa:Ljava/lang/Boolean;
 
-    if-nez v1, :cond_17
+    if-nez v1, :cond_13
 
     const-string v1, "/system/lib/libautoreceiver_infobank.so"
 
-    sget-object v2, Lcom/yawl/ev/gpm/Lib;->AA_AT:[J
-
-    sget-object v3, Lcom/yawl/ev/gpm/Lib;->AA_BYTES:[[B
-
-    invoke-static {v1, v2, v3}, Lcom/yawl/ev/gpm/Lib;->has(Ljava/lang/String;[J[[B)Z
+    invoke-static {v1}, Lcom/yawl/ev/gpm/Lib;->aa(Ljava/lang/String;)Z
 
     move-result v1
 
@@ -8725,165 +8621,178 @@ N Lcom/yawl/ev/gpm/Lib; com/yawl/ev/gpm/Lib.smali 315
 
     sput-object v1, Lcom/yawl/ev/gpm/Lib;->aa:Ljava/lang/Boolean;
 
-    .line 28
-    :cond_17
+    .line 25
+    :cond_13
     sget-object v1, Lcom/yawl/ev/gpm/Lib;->aa:Ljava/lang/Boolean;
 
     invoke-virtual {v1}, Ljava/lang/Boolean;->booleanValue()Z
 
     move-result v1
-    :try_end_1d
-    .catchall {:try_start_3 .. :try_end_1d} :catchall_1f
+    :try_end_19
+    .catchall {:try_start_3 .. :try_end_19} :catchall_1b
 
     monitor-exit v0
 
     return v1
 
-    :catchall_1f
+    :catchall_1b
     move-exception v1
 
-    :try_start_20
+    :try_start_1c
     monitor-exit v0
-    :try_end_21
-    .catchall {:try_start_20 .. :try_end_21} :catchall_1f
+    :try_end_1d
+    .catchall {:try_start_1c .. :try_end_1d} :catchall_1b
 
     throw v1
 .end method
 
-.method static has(Ljava/lang/String;[J[[B)Z
-    .registers 10
+.method public static aa(Ljava/lang/String;)Z
+    .registers 7
 
     const/4 v0, 0x0
 
-    const/4 v1, 0x0
+    .line 30
+    :try_start_1
+    new-instance v1, Ljava/io/RandomAccessFile;
+
+    const-string v2, "r"
+
+    invoke-direct {v1, p0, v2}, Ljava/io/RandomAccessFile;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_8
+    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_8} :catch_5e
+
+    .line 32
+    :try_start_8
+    invoke-static {v1, v0}, Lcom/yawl/ev/gpm/Lib;->read(Ljava/io/RandomAccessFile;I)[B
+
+    move-result-object p0
+
+    invoke-static {p0}, Ljava/nio/ByteBuffer;->wrap([B)Ljava/nio/ByteBuffer;
+
+    move-result-object p0
+
+    sget-object v2, Ljava/nio/ByteOrder;->LITTLE_ENDIAN:Ljava/nio/ByteOrder;
+
+    invoke-virtual {p0, v2}, Ljava/nio/ByteBuffer;->order(Ljava/nio/ByteOrder;)Ljava/nio/ByteBuffer;
+
+    move-result-object p0
+
+    const/16 v2, 0x1c
+
+    .line 33
+    invoke-virtual {p0, v2}, Ljava/nio/ByteBuffer;->getInt(I)I
+
+    move-result v2
+
+    const/16 v3, 0x2c
 
     .line 34
-    :try_start_2
-    new-instance v2, Ljava/io/RandomAccessFile;
+    invoke-virtual {p0, v3}, Ljava/nio/ByteBuffer;->getShort(I)S
 
-    const-string v3, "r"
+    move-result v3
 
-    invoke-direct {v2, p0, v3}, Ljava/io/RandomAccessFile;-><init>(Ljava/lang/String;Ljava/lang/String;)V
-    :try_end_9
-    .catch Ljava/lang/Exception; {:try_start_2 .. :try_end_9} :catch_41
-    .catchall {:try_start_2 .. :try_end_9} :catchall_3a
-
-    const/4 p0, 0x0
+    :goto_22
+    if-lez v3, :cond_55
 
     .line 35
-    :goto_a
-    :try_start_a
-    array-length v1, p1
+    invoke-virtual {p0, v2}, Ljava/nio/ByteBuffer;->getInt(I)I
 
-    if-ge p0, v1, :cond_2f
+    move-result v4
+
+    const/4 v5, 0x1
+
+    if-ne v4, v5, :cond_50
+
+    add-int/lit8 v4, v2, 0x4
+
+    invoke-virtual {p0, v4}, Ljava/nio/ByteBuffer;->getInt(I)I
+
+    move-result v4
+
+    if-nez v4, :cond_50
 
     .line 36
-    aget-object v1, p2, p0
+    new-instance v3, Ljava/lang/String;
 
-    array-length v1, v1
+    add-int/lit8 v2, v2, 0x10
 
-    new-array v3, v1, [B
+    invoke-virtual {p0, v2}, Ljava/nio/ByteBuffer;->getInt(I)I
 
-    .line 37
-    aget-wide v4, p1, p0
+    move-result p0
 
-    invoke-virtual {v2, v4, v5}, Ljava/io/RandomAccessFile;->seek(J)V
+    add-int/lit16 p0, p0, -0x200
+
+    invoke-static {v1, p0}, Lcom/yawl/ev/gpm/Lib;->read(Ljava/io/RandomAccessFile;I)[B
+
+    move-result-object p0
+
+    const-string v2, "ISO-8859-1"
+
+    invoke-direct {v3, p0, v2}, Ljava/lang/String;-><init>([BLjava/lang/String;)V
+
+    const-string p0, "\u0008*\u000b\u00db\u000bxN+"
+
+    invoke-virtual {v3, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result p0
+    :try_end_4c
+    .catchall {:try_start_8 .. :try_end_4c} :catchall_59
 
     .line 38
-    invoke-virtual {v2, v3}, Ljava/io/RandomAccessFile;->readFully([B)V
+    :try_start_4c
+    invoke-virtual {v1}, Ljava/io/RandomAccessFile;->close()V
 
-    const/4 v4, 0x0
-
-    :goto_1b
-    if-ge v4, v1, :cond_2c
-
-    .line 39
-    aget-byte v5, v3, v4
-
-    aget-object v6, p2, p0
-
-    aget-byte v6, v6, v4
-    :try_end_23
-    .catch Ljava/lang/Exception; {:try_start_a .. :try_end_23} :catch_37
-    .catchall {:try_start_a .. :try_end_23} :catchall_34
-
-    if-eq v5, v6, :cond_29
-
-    .line 46
-    :try_start_25
-    invoke-virtual {v2}, Ljava/io/RandomAccessFile;->close()V
-    :try_end_28
-    .catch Ljava/lang/Exception; {:try_start_25 .. :try_end_28} :catch_28
-
-    :catch_28
-    return v0
-
-    :cond_29
-    add-int/lit8 v4, v4, 0x1
-
-    goto :goto_1b
-
-    :cond_2c
-    add-int/lit8 p0, p0, 0x1
-
-    goto :goto_a
-
-    :cond_2f
-    const/4 p0, 0x1
-
-    :try_start_30
-    invoke-virtual {v2}, Ljava/io/RandomAccessFile;->close()V
-    :try_end_33
-    .catch Ljava/lang/Exception; {:try_start_30 .. :try_end_33} :catch_33
-
-    :catch_33
     return p0
 
-    :catchall_34
-    move-exception p0
+    :cond_50
+    add-int/lit8 v3, v3, -0x1
 
-    move-object v1, v2
+    add-int/lit8 v2, v2, 0x20
 
-    goto :goto_3b
+    goto :goto_22
 
-    :catch_37
-    nop
-
-    move-object v1, v2
-
-    goto :goto_42
-
-    :catchall_3a
-    move-exception p0
-
-    :goto_3b
-    if-eqz v1, :cond_40
-
-    :try_start_3d
+    :cond_55
     invoke-virtual {v1}, Ljava/io/RandomAccessFile;->close()V
-    :try_end_40
-    .catch Ljava/lang/Exception; {:try_start_3d .. :try_end_40} :catch_40
 
-    .line 50
-    :catch_40
-    :cond_40
+    goto :goto_5e
+
+    :catchall_59
+    move-exception p0
+
+    invoke-virtual {v1}, Ljava/io/RandomAccessFile;->close()V
+
+    .line 39
     throw p0
+    :try_end_5e
+    .catch Ljava/lang/Exception; {:try_start_4c .. :try_end_5e} :catch_5e
 
-    :catch_41
-    nop
-
-    :goto_42
-    if-eqz v1, :cond_47
-
-    .line 46
-    :try_start_44
-    invoke-virtual {v1}, Ljava/io/RandomAccessFile;->close()V
-    :try_end_47
-    .catch Ljava/lang/Exception; {:try_start_44 .. :try_end_47} :catch_47
-
-    :catch_47
-    :cond_47
+    :catch_5e
+    :goto_5e
     return v0
+.end method
+
+.method private static read(Ljava/io/RandomAccessFile;I)[B
+    .registers 5
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/lang/Exception;
+        }
+    .end annotation
+
+    const/16 v0, 0x200
+
+    .line 47
+    new-array v0, v0, [B
+
+    int-to-long v1, p1
+
+    .line 48
+    invoke-virtual {p0, v1, v2}, Ljava/io/RandomAccessFile;->seek(J)V
+
+    .line 49
+    invoke-virtual {p0, v0}, Ljava/io/RandomAccessFile;->readFully([B)V
+
+    return-object v0
 .end method
 
 N Lcom/yawl/ev/gpm/Model$Msg; com/yawl/ev/gpm/Model$Msg.smali 209
@@ -12816,11 +12725,10 @@ R Lcom/yawl/ev/gpm/Ev; sentWarn:I
 R Lcom/yawl/ev/gpm/Ev; src:Ljava/lang/Object;
 R Lcom/yawl/ev/gpm/Ev; started(Landroid/content/Context;)V
 R Lcom/yawl/ev/gpm/Ev; stop(Ljava/lang/Object;)Ljava/lang/Object;
-R Lcom/yawl/ev/gpm/Lib; AA_AT:[J
-R Lcom/yawl/ev/gpm/Lib; AA_BYTES:[[B
 R Lcom/yawl/ev/gpm/Lib; aa()Z
+R Lcom/yawl/ev/gpm/Lib; aa(Ljava/lang/String;)Z
 R Lcom/yawl/ev/gpm/Lib; aa:Ljava/lang/Boolean;
-R Lcom/yawl/ev/gpm/Lib; has(Ljava/lang/String;[J[[B)Z
+R Lcom/yawl/ev/gpm/Lib; read(Ljava/io/RandomAccessFile;I)[B
 R Lcom/yawl/ev/gpm/Model$Msg; <init>()V
 R Lcom/yawl/ev/gpm/Model$Msg; bytes()[B
 R Lcom/yawl/ev/gpm/Model$Msg; number(IJ)Lcom/yawl/ev/gpm/Model$Msg;
@@ -12958,6 +12866,7 @@ R Ljava/lang/Math; sqrt(D)D
 R Ljava/lang/Object; <init>()V
 R Ljava/lang/Object; getClass()Ljava/lang/Class;
 R Ljava/lang/Runnable; run()V
+R Ljava/lang/String; <init>([BLjava/lang/String;)V
 R Ljava/lang/String; contains(Ljava/lang/CharSequence;)Z
 R Ljava/lang/String; equals(Ljava/lang/Object;)Z
 R Ljava/lang/String; getBytes(Ljava/lang/String;)[B
@@ -12985,6 +12894,11 @@ R Ljava/lang/System; arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
 R Ljava/lang/System; currentTimeMillis()J
 R Ljava/lang/reflect/Method; invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
 R Ljava/lang/reflect/Method; setAccessible(Z)V
+R Ljava/nio/ByteBuffer; getInt(I)I
+R Ljava/nio/ByteBuffer; getShort(I)S
+R Ljava/nio/ByteBuffer; order(Ljava/nio/ByteOrder;)Ljava/nio/ByteBuffer;
+R Ljava/nio/ByteBuffer; wrap([B)Ljava/nio/ByteBuffer;
+R Ljava/nio/ByteOrder; LITTLE_ENDIAN:Ljava/nio/ByteOrder;
 R Ljava/util/ArrayList; <init>()V
 R Ljava/util/Arrays; equals([B[B)Z
 R Ljava/util/Collections; EMPTY_MAP:Ljava/util/Map;

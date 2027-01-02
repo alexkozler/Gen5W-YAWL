@@ -8,4 +8,6 @@
     <dimen name="brand_icon">28dp</dimen>
     <dimen name="page_pad">18dp</dimen>
     <dimen name="gap">14dp</dimen>
+    <!-- Right of a message's X, so that its circle ends where the rows do -->
+    <dimen name="note_close_pad">11dp</dimen>
 </resources>

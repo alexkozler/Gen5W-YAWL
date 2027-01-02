@@ -119,9 +119,7 @@ final class Rows extends BaseAdapter implements AdapterView.OnItemClickListener 
 		mark(v, R.id.row_box, r.box);
 		v.findViewById(R.id.row_box).setAlpha(r.off ? .4f : 1);
 		mark(v, R.id.row_radio, r.radio);
-		ImageView sign = (ImageView) v.findViewById(R.id.row_sign);
-		sign.setVisibility(r.more ? View.VISIBLE : View.GONE);
-		if (r.more) sign.setImageDrawable(new Glyph(c, Glyph.MORE, 26, color(R.color.dim), 2));
+		v.findViewById(R.id.row_sign).setVisibility(r.more ? View.VISIBLE : View.GONE);
 		return v;
 	}
 
@@ -130,6 +128,7 @@ final class Rows extends BaseAdapter implements AdapterView.OnItemClickListener 
 		View v = inf.inflate(layout, parent, false);
 		v.setBackgroundDrawable(new Look.Glow(c, R.color.line));
 		if (kind == Row.HEAD || kind == Row.NOTE) return v;
+		((ImageView) v.findViewById(R.id.row_sign)).setImageDrawable(new Glyph(c, Glyph.MORE, 26, color(R.color.dim), 2));
 		TextView sum = text(v, R.id.row_summary);
 		if (kind == TALL) {
 			int pad = Ui.dp(c, 5);

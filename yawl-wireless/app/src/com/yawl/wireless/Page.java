@@ -16,6 +16,7 @@ abstract class Page {
 	Rows rows;
 	Wait empty;
 	private View view;
+	private LinearLayout bar;
 
 	Page(MainActivity a) {
 		this.a = a;
@@ -31,6 +32,12 @@ abstract class Page {
 
 	/** Asks the daemon again. */
 	void refresh() {
+	}
+
+	/** Its buttons, made once as well, so they come back as they were; null for none. */
+	final View bar() {
+		if (bar == null) tools(bar = new LinearLayout(a));
+		return bar.getChildCount() > 0 ? bar : null;
 	}
 
 	final View view() {
